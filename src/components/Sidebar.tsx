@@ -20,7 +20,7 @@ import {
 import type { AppView, ThemeId } from '../types/recipe';
 import { isModifiedClick, paths } from '../lib/routes';
 import { AirbnbIcon3D, collectionToIcon3D } from './AirbnbIcons3D';
-import { CrossedKnivesCrest, RamenLightboxMark, SendNoodsWordmark } from './BrandMotifs';
+import { RamenLightboxMark, SendNoodsWordmark } from './BrandMotifs';
 
 interface SidebarProps {
   view: AppView;
@@ -267,18 +267,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        {/* Footer Utilities + Plant-Based Crossed Knives Crest */}
-        {!collapsed && (
-          <div
-            className="mx-3 mb-2 flex items-center gap-2 rounded-xl border px-2.5 py-1.5"
-            style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
-          >
-            <CrossedKnivesCrest size={20} color="var(--ink)" />
-            <span className="text-[10.5px] font-bold tracking-[0.06em] uppercase" style={{ color: 'var(--ink-2)' }}>
-              Plant-Based Kitchen
-            </span>
-          </div>
-        )}
+        {/* Footer Utilities */}
         <div
           className="mt-auto flex items-center justify-between gap-1 border-t p-3"
           style={{ borderColor: 'var(--hairline)', flexDirection: collapsed ? 'column' : 'row' }}
