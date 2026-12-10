@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutGroup, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import type { ActiveTimer, CardMode, Recipe, RecipeProgress } from '../types/recipe';
 import {
   assignCooks,
@@ -20,7 +20,7 @@ import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
 import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
-import { ArrowLeft, ArrowLeftRight, CheckCircle2, Image as ImageIcon, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, CheckCircle2, Image as ImageIcon, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
 import { OriginalCardModal } from './OriginalCardModal';
 import { CocktailsNeonBarBanner, YesChefNeonSign } from './BrandMotifs';
 import { canonicalName } from '../lib/ingredients';
@@ -344,7 +344,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           el.style.setProperty('--mx', '-400px');
           el.style.setProperty('--my', '-400px');
         }}
-        className="hero-spotlight relative overflow-hidden rounded-[16px] border sm:rounded-[24px]"
+        className="hero-spotlight relative overflow-clip rounded-[16px] border sm:rounded-[24px]"
         style={{
           background: 'var(--surface)',
           color: 'var(--ink)',
@@ -1079,44 +1079,87 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           </div>
         </div>
 
-        {/* Dish Complete Celebration Banner — Glowing Crimson Neon "yes, chef!" Sign */}
-        {isAllDone && (
-          <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-            className="relative mx-4 mb-6 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[18px] border p-5 sm:mx-6 sm:p-6"
-            style={{
-              backgroundColor: '#0C080B',
-              backgroundImage:
-                'linear-gradient(rgba(255, 42, 95, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 42, 95, 0.16) 1px, transparent 1px), radial-gradient(48% 85% at 16% 42%, #240B14 0%, #10080C 62%, #0A070A 100%)',
-              backgroundSize: '22px 22px, 22px 22px, 100% 100%',
-              borderColor: 'rgba(255, 46, 99, 0.45)',
-              boxShadow: '0 16px 38px -14px rgba(0, 0, 0, 0.65)',
-            }}
-          >
-            <div className="space-y-1">
-              <YesChefNeonSign compact />
-              <div className="pt-0.5 text-[15.5px] font-bold text-white">
-                {recipe.title} is {doneVerb}.
-              </div>
-              <p className="m-0 text-[12.5px] font-medium" style={{ color: 'rgba(255, 232, 238, 0.84)' }}>
-                100% flow · +50 completion bonus · {progress.pts} total points
-              </p>
-            </div>
-            <button
-              onClick={onNextRecipe}
-              className="cursor-pointer rounded-full border-0 px-5 py-3 text-[13px] font-bold transition-transform active:scale-[0.97]"
+        {/* Dish Complete Celebration Overlay — Blurred Backdrop + Glowing Crimson Neon "yes, chef!" Card */}
+        <AnimatePresence>
+          {isAllDone && (
+            <motion.div
+              key="dish-complete-overlay"
+              data-testid="dish-complete-overlay"
+              role="dialog"
+              aria-label={`${recipe.title} complete`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+              className="absolute inset-0 z-30 flex items-center justify-center p-3.5 sm:p-6"
               style={{
-                background: '#FFFFFF',
-                color: '#18181B',
-                boxShadow: '0 0 18px rgba(255, 46, 99, 0.38)',
+                background: 'rgba(12, 8, 11, 0.36)',
+                backdropFilter: 'blur(10px) saturate(1.15)',
+                WebkitBackdropFilter: 'blur(10px) saturate(1.15)',
               }}
             >
-              Next Recipe →
-            </button>
-          </motion.div>
-        )}
+              <motion.div
+                initial={{ opacity: 0, y: 14, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
+                className="sticky top-[18dvh] bottom-[max(112px,24dvh)] my-auto flex w-full max-w-[520px] flex-col items-center overflow-hidden rounded-[20px] border px-5 py-6 text-center sm:rounded-[22px] sm:px-8 sm:py-7 lg:top-[22dvh] lg:bottom-[22dvh]"
+                style={{
+                  backgroundColor: '#0C080B',
+                  backgroundImage:
+                    'linear-gradient(rgba(255, 42, 95, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 42, 95, 0.16) 1px, transparent 1px), radial-gradient(62% 72% at 50% 24%, #280B16 0%, #11080C 62%, #0A070A 100%)',
+                  backgroundSize: '22px 22px, 22px 22px, 100% 100%',
+                  borderColor: 'rgba(255, 46, 99, 0.5)',
+                  boxShadow:
+                    '0 24px 60px -12px rgba(0, 0, 0, 0.78), 0 0 32px -8px rgba(255, 46, 99, 0.32)',
+                }}
+              >
+                <YesChefNeonSign />
+                <div
+                  className="mt-1 text-[16px] leading-snug font-bold text-white sm:text-[18px]"
+                  style={{ textWrap: 'balance' }}
+                >
+                  {recipe.title} is {doneVerb}.
+                </div>
+                <p
+                  className="m-0 mt-1.5 text-[12.5px] font-medium sm:text-[13px]"
+                  style={{ color: 'rgba(255, 232, 238, 0.84)' }}
+                >
+                  100% flow · +50 completion bonus · {progress.pts} total points
+                </p>
+
+                <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-2.5 sm:mt-6 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={onReset}
+                    className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-bold transition-all hover:bg-white/15 active:scale-[0.97] sm:text-[13.5px]"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.08)',
+                      borderColor: 'rgba(255, 232, 238, 0.3)',
+                      color: '#FFF5F7',
+                    }}
+                  >
+                    <RotateCcw className="h-4 w-4 shrink-0" />
+                    <span>Reset</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onNextRecipe}
+                    className="group inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-6 py-2.5 text-[13px] font-bold transition-transform hover:scale-[1.02] active:scale-[0.97] sm:text-[13.5px]"
+                    style={{
+                      background: '#FFFFFF',
+                      color: '#18181B',
+                      boxShadow: '0 0 22px rgba(255, 46, 99, 0.44)',
+                    }}
+                  >
+                    <span>Next Recipe</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </article>
 
       {/* === TAPCOOK VISUAL INGREDIENTS + PHASED DIRECTIONS === */}

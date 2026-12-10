@@ -295,13 +295,16 @@ export const SendNoodsHeroBanner: React.FC<{ count?: number }> = ({ count }) => 
  * 8. "yes, chef!" Neon Celebration Sign (Dish Complete Banner)
  * Inspired by the Howlin' Ray's hot-crimson neon cursive script on dark grid.
  */
-export const YesChefNeonSign: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
+export const YesChefNeonSign: React.FC<{ compact?: boolean; className?: string }> = ({
+  compact = false,
+  className = '',
+}) => (
   <div
-    className="neon-flicker-in mb-1.5 inline-flex flex-col items-start select-none"
+    className={`neon-flicker-in mb-1.5 inline-flex flex-col items-center select-none ${className}`}
   >
     <span
       className={`font-neon-script neon-pink-text inline-block -rotate-2 leading-[1.15] ${
-        compact ? 'text-[30px] sm:text-[36px]' : 'text-[36px] sm:text-[44px]'
+        compact ? 'text-[30px] sm:text-[36px]' : 'text-[38px] sm:text-[46px]'
       }`}
     >
       yes, chef!
