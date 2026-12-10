@@ -12,10 +12,42 @@
  */
 import { gemini, geminiText, handle, HttpError, requirePasscode, slugify } from './_lib/server.js';
 import { COMMON_RULES, draftSchema, normalizeDraft, type RecipeDraftResponse } from './_lib/recipeDraft.js';
-import { discoverSections, parseRecipePage, searchAllPages, undash } from './_lib/notion.js';
+import { discoverSections, parseInlineDrinksPage, parseRecipePage, searchAllPages, undash } from './_lib/notion.js';
 import { readAllRecipes, readDoc, saveRecipe, writeDoc, type StoredRecipe } from './_lib/store.js';
 import { generateDishPhoto } from './_lib/dishPhoto.js';
 import { buildRecipeFromDraft } from '../shared/buildRecipe.js';
+
+/** Slugs of the 28 built-in cocktails bundled in src/data/cocktails.ts so inline sync never duplicates them. */
+const BUILTIN_COCKTAIL_SLUGS = new Set([
+  'spicy-mango-margarita',
+  'cardamom-espresso-martini',
+  'masala-chai-old-fashioned',
+  'temperance',
+  'blakes-margherita',
+  'electric-youth',
+  'paper-plane',
+  'carajillo-batched',
+  'golden-detox',
+  'the-night-manager',
+  'chai-tea-ni',
+  'lychee-on-the-beach',
+  'paanwala',
+  'miss-narangi',
+  'the-neighbors-wife',
+  'lets-get-cozy',
+  'calcutta-express',
+  'mr-figgin',
+  'mint-remedy',
+  'mimosa-bar',
+  'aperol-spritz',
+  'ananas-nimbu-pani',
+  'bumble-bee-cooler',
+  'lilikoi-jaljeera',
+  'kesari-shikanji',
+  'mango-lassi',
+  'bees-knees',
+  'espresso-martini-tequila',
+]);
 
 export const maxDuration = 300;
 
@@ -107,18 +139,22 @@ async function draftFromNotion(title: string, collection: string, parsed: Awaite
 async function run(request: Request, opts: { dryRun?: boolean; limit?: number; resync?: string[] }) {
   const started = Date.now();
   const origin = new URL(request.url).origin;
-  const [sections, pages, builtIns, cloud, stateDoc] = await Promise.all([
-    discoverSections(ROOT),
+  const [pages, builtIns, cloud, stateDoc] = await Promise.all([
     searchAllPages(),
     loadBuiltIns(origin),
     readAllRecipes(),
     readDoc<SyncState>('notion-sync'),
   ]);
+  const sections = await discoverSections(ROOT, pages);
   const state: SyncState = stateDoc || { initialized: false, pages: {} };
   const sectionById = new Map(sections.map(s => [s.id, s.title]));
   const collections = [...new Set([...sections.map(s => SECTION_TO_COLLECTION[s.title] || s.title), ...[...builtIns.values()].flatMap(b => b.collections)])];
   const cloudBySlug = new Map(cloud.map(r => [r.slug, r]));
-  const usedSlugs = new Set([...[...builtIns.values()].map(b => b.slug), ...cloud.map(r => r.slug)]);
+  const usedSlugs = new Set([
+    ...[...builtIns.values()].map(b => b.slug),
+    ...BUILTIN_COCKTAIL_SLUGS,
+    ...cloud.map(r => r.slug),
+  ]);
 
   const recipePages = pages.filter(p => p.parentId && sectionById.has(p.parentId));
   const todo: Array<{ page: (typeof recipePages)[number]; kind: 'add' | 'update' }> = [];
@@ -138,21 +174,49 @@ async function run(request: Request, opts: { dryRun?: boolean; limit?: number; r
       todo.push({ page, kind: 'update' });
     }
   }
+
+  // Also discover inline drinks inside "Cocktails to Try" (heading-delimited entries in a single page)
+  const cocktailsSection = sections.find(s => /^cocktails to try$/i.test(s.title));
+  const inlineDrinkTodos: Array<{
+    drink: Awaited<ReturnType<typeof parseInlineDrinksPage>>[number];
+    stateKey: string;
+    kind: 'add' | 'update';
+  }> = [];
+  if (cocktailsSection) {
+    const inlineDrinks = await parseInlineDrinksPage(cocktailsSection.id);
+    for (const drink of inlineDrinks) {
+      const baseSlug = slugify(drink.title) || 'cocktail';
+      const strippedSlug = slugify(drink.title.replace(/\s*\([^)]*\)\s*/g, ' ').trim());
+      if (BUILTIN_COCKTAIL_SLUGS.has(baseSlug) || BUILTIN_COCKTAIL_SLUGS.has(strippedSlug)) continue;
+      const stateKey = `cocktail:${baseSlug}`;
+      const known = state.pages[stateKey];
+      if (!known) {
+        inlineDrinkTodos.push({ drink, stateKey, kind: cloudBySlug.has(baseSlug) ? 'update' : 'add' });
+      } else if (known.lastEdited !== drink.hash || opts.resync?.includes(known.slug)) {
+        inlineDrinkTodos.push({ drink, stateKey, kind: 'update' });
+      }
+    }
+  }
   state.initialized = true;
 
-  const seenIds = new Set(recipePages.map(p => undash(p.id)));
+  const seenIds = new Set([
+    ...recipePages.map(p => undash(p.id)),
+    ...inlineDrinkTodos.map(d => d.stateKey),
+  ]);
   const missing = Object.entries(state.pages)
-    .filter(([id]) => !seenIds.has(id))
+    .filter(([id]) => !id.startsWith('cocktail:') && !seenIds.has(id))
     .map(([, v]) => v.slug);
 
   const added: string[] = [];
   const updated: string[] = [];
   const failed: Array<{ title: string; error: string }> = [];
-  const limit = Math.max(1, Math.min(opts.limit ?? 5, 20));
+  const limit = Math.max(1, Math.min(opts.limit ?? 10, 50));
 
   if (!opts.dryRun) {
-    for (const { page, kind } of todo.slice(0, limit)) {
-      if (Date.now() - started > TIME_BUDGET_MS) break;
+    let processed = 0;
+    for (const { page, kind } of todo) {
+      if (processed >= limit || Date.now() - started > TIME_BUDGET_MS) break;
+      processed++;
       const id = undash(page.id);
       const sectionTitle = sectionById.get(page.parentId!)!;
       const collection = SECTION_TO_COLLECTION[sectionTitle] || sectionTitle;
@@ -216,9 +280,93 @@ async function run(request: Request, opts: { dryRun?: boolean; limit?: number; r
         failed.push({ title: page.title, error: e instanceof Error ? e.message : String(e) });
       }
     }
+
+    // Sync inline cocktails from "Cocktails to Try"
+    for (const { drink, stateKey, kind } of inlineDrinkTodos) {
+      if (processed >= limit || Date.now() - started > TIME_BUDGET_MS) break;
+      processed++;
+      try {
+        const base = slugify(drink.title) || 'cocktail';
+        let slug = state.pages[stateKey]?.slug || (cloudBySlug.has(base) ? base : undefined);
+        if (!slug) {
+          slug = base;
+          for (let n = 2; usedSlugs.has(slug); n++) slug = `${base}-${n}`;
+        }
+        usedSlugs.add(slug);
+
+        const collection = 'Cocktails & Drinks';
+        const draft = normalizeDraft(
+          {
+            title: drink.title,
+            summary: drink.sourceText || '',
+            servings: parseMinutes(/(?:makes|serves)\s+(\d+)/i, drink.servesText) ?? 1,
+            prepMinutes: parseMinutes(/prep\s+(\d+)/i, drink.servesText) ?? 5,
+            cookMinutes: 0,
+            suggestedCollection: collection,
+            vegetarian: true,
+            nonVegetarianItems: [],
+            ingredientSections: [{ name: null, items: drink.ingredients }],
+            steps: drink.steps.map(text => ({
+              text,
+              label: '',
+              startSeconds: null,
+              endSeconds: null,
+              timerMinutes: parseMinutes(/(\d+)\s*(?:–|-|to)?\s*\d*\s*min/i, text),
+            })),
+            tips: [],
+            isRecipe: true,
+          },
+          { origin: 'name' },
+          collections,
+          drink.title
+        );
+
+        const recipe = buildRecipeFromDraft(
+          {
+            title: drink.title,
+            collection,
+            servings: draft.servings,
+            prepMinutes: draft.prepMinutes,
+            cookMinutes: draft.cookMinutes,
+            ingredientsText: drink.ingredients.join('\n'),
+            steps: draft.steps.map(s => ({ text: s.text, label: s.label, startSeconds: null, timerMinutes: s.timerMinutes })),
+          },
+          { origin: 'notion', title: drink.title, summary: drink.sourceText || '', tips: draft.tips },
+          { slug, servesText: drink.servesText || undefined }
+        ) as unknown as StoredRecipe;
+
+        const previous = cloudBySlug.get(slug);
+        if (previous?.photoUrl) recipe.photoUrl = previous.photoUrl;
+        if (!recipe.photoUrl) {
+          try {
+            recipe.photoUrl = await generateDishPhoto({
+              slug,
+              title: drink.title,
+              collections: [collection],
+              lines: drink.ingredients,
+              steps: drink.steps,
+            });
+          } catch {
+            /* photo is optional */
+          }
+        }
+        recipe.notionId = stateKey;
+        await saveRecipe(recipe);
+        state.pages[stateKey] = { slug, lastEdited: drink.hash };
+        (kind === 'add' ? added : updated).push(drink.title);
+      } catch (e) {
+        failed.push({ title: drink.title, error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+
     state.lastRun = new Date().toISOString();
     await writeDoc('notion-sync', state);
   }
+
+  const allPending = [
+    ...todo.map(t => `${t.page.title} (${t.kind})`),
+    ...inlineDrinkTodos.map(d => `${d.drink.title} (${d.kind})`),
+  ];
 
   return {
     dryRun: !!opts.dryRun,
@@ -226,7 +374,7 @@ async function run(request: Request, opts: { dryRun?: boolean; limit?: number; r
     added,
     updated,
     failed,
-    pending: todo.slice(opts.dryRun ? 0 : added.length + updated.length + failed.length).map(t => `${t.page.title} (${t.kind})`),
+    pending: allPending.slice(opts.dryRun ? 0 : added.length + updated.length + failed.length),
     removedInNotion: missing,
     tookMs: Date.now() - started,
   };

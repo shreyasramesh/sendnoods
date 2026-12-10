@@ -15,7 +15,7 @@ import type { DayKey, MealSlot, MealSlotType, PlanSettings, SlotStatus, WeekPlan
 import { enrichRecipe, getNextOfficeDay, getWeekDateLabel } from '../lib/planner';
 import { getRecipeFreezeHint } from '../lib/ingredients';
 import { DishImage } from './DishImage';
-import { AirbnbCategoryBar } from './AirbnbIcons3D';
+import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
 import { Button, PageHeader } from './ui';
 import { AirbnbRecipeCard, AirbnbRecipeShelf } from './AirbnbRecipeShelf';
 import { SwapDishModal } from './SwapDishModal';
@@ -186,6 +186,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
     }
     return out;
   }, [recipes, collections]);
+
+  const homePills = useMemo(() => {
+    const existingIds = new Set(HOME_PILLS.map(p => p.id));
+    const extras = collections
+      .filter(c => c !== 'All' && !existingIds.has(c))
+      .map(c => ({ id: c, label: c, kind: collectionToIcon3D(c) }));
+    return [...HOME_PILLS, ...extras];
+  }, [collections]);
 
   const filteredByPill = useMemo(() => {
     if (selectedPill === 'All') return recipes;
@@ -497,7 +505,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* === SECTION 2: AIRBNB 3D ANIMATED CATEGORIES & RECIPE CAROUSELS === */}
       <section className="space-y-6 border-t pt-8" style={{ borderColor: 'var(--hairline)' }}>
         <AirbnbCategoryBar
-          items={HOME_PILLS}
+          items={homePills}
           activeId={selectedPill}
           onSelect={setSelectedPill}
           variant="pills"

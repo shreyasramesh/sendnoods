@@ -88,6 +88,8 @@ export const NON_MEAL_COLLECTIONS = new Set([
   'cocktails & drinks',
   'chutneys, raitas & sides',
   'indian breakfast & snacks',
+  'starters',
+  'salads & sides',
 ]);
 
 /**

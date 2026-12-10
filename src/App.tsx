@@ -289,6 +289,17 @@ export const App: React.FC = () => {
     [customRecipes, recipes]
   );
 
+  // Dynamically include any new Notion categories synced to the cloud (e.g. Starters, Salads & Sides, or future sections)
+  const allCollections = useMemo(() => {
+    const set = new Set<string>(collections);
+    for (const r of allRecipes) {
+      for (const c of r.collections || []) {
+        if (c && c.trim()) set.add(c.trim());
+      }
+    }
+    return [...set];
+  }, [collections, allRecipes]);
+
   const existingSlugs = useMemo(() => new Set(allRecipes.map(r => r.slug)), [allRecipes]);
 
   /* ---------- Cloud library sync (Vercel Blob via /api/recipes) ---------- */
@@ -916,7 +927,7 @@ export const App: React.FC = () => {
           pendingCollectionRef.current = null;
           setSelectedCollection('All');
         } else {
-          const name = findCollectionBySlug(collections, route.collection);
+          const name = findCollectionBySlug(allCollections, route.collection);
           if (name) {
             pendingCollectionRef.current = null;
             setSelectedCollection(name);
@@ -930,7 +941,7 @@ export const App: React.FC = () => {
         pendingModeRef.current = { slug: route.slug, mode: route.mode };
       }
     },
-    [collections]
+    [allCollections]
   );
 
   // Unknown URL on first load
@@ -949,18 +960,18 @@ export const App: React.FC = () => {
   useEffect(() => {
     const pending = pendingCollectionRef.current;
     if (!pending) return;
-    const name = findCollectionBySlug(collections, pending);
+    const name = findCollectionBySlug(allCollections, pending);
     if (name) {
       pendingCollectionRef.current = null;
       setSelectedCollection(name);
       setRouteTick(t => t + 1);
-    } else if (recipesLoaded) {
+    } else if (recipesLoaded && cloudReady) {
       pendingCollectionRef.current = null;
       setSelectedCollection('All');
       setRouteTick(t => t + 1);
       showToast('Collection not found');
     }
-  }, [collections, recipesLoaded, showToast]);
+  }, [allCollections, recipesLoaded, cloudReady, showToast]);
 
   // Recipe from the URL that doesn't exist
   const activeSlugMissing = view === 'cook' && !bySlug[activeSlug];
@@ -1031,7 +1042,7 @@ export const App: React.FC = () => {
       <Sidebar
         view={view}
         onViewChange={setView}
-        collections={collections}
+        collections={allCollections}
         countsByCollection={countsByCollection}
         selectedCollection={selectedCollection}
         onSelectCollection={setSelectedCollection}
@@ -1070,7 +1081,7 @@ export const App: React.FC = () => {
                 plan={currentPlan}
                 settings={settings}
                 recipes={allRecipes}
-                collections={collections}
+                collections={allCollections}
                 bySlug={bySlug}
                 onShiftWeek={d => setWeekOffset(w => w + d)}
                 onRebuildWeek={handleRebuildWeek}
@@ -1093,7 +1104,7 @@ export const App: React.FC = () => {
               <LibraryView
                 key="library"
                 recipes={allRecipes}
-                collections={collections}
+                collections={allCollections}
                 selectedCollection={selectedCollection}
                 onSelectCollection={setSelectedCollection}
                 query={libraryQuery}
@@ -1308,7 +1319,7 @@ export const App: React.FC = () => {
 
       <AddRecipeModal
         open={videoModalOpen}
-        collections={collections}
+        collections={allCollections}
         existingSlugs={existingSlugs}
         onClose={() => setVideoModalOpen(false)}
         onSaved={newRecipe => {

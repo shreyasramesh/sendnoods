@@ -78,19 +78,217 @@ export async function searchAllPages(): Promise<NotionPageMeta[]> {
   return out;
 }
 
-/** Section pages under the cookbook root (child pages under the Recipes / Meal Planning / Drinks headings). */
-export async function discoverSections(rootId: string): Promise<Array<{ id: string; title: string }>> {
-  const RECIPE_HEADINGS = /^(recipes|meal planning|drinks)$/i;
+/**
+ * Section pages under the cookbook root:
+ * - Always includes child pages under Recipes / Meal Planning / Drinks (excluding non-recipe docs).
+ * - Future-proof: ALSO includes any child page under ANY heading (e.g. Day-to-day → Starters, Salads & Sides,
+ *   or any future category heading) whenever it contains child recipe pages!
+ */
+export async function discoverSections(
+  rootId: string,
+  allPages?: NotionPageMeta[]
+): Promise<Array<{ id: string; title: string }>> {
+  const RECIPE_HEADINGS = /^(recipes|meal planning|drinks|starters|salads|sides|cocktails|beverages|snacks|mains|entrees|desserts)$/i;
   const SKIP = /wine|app build spec|groceries|whole foods|teardown|standards|plant based/i;
-  const sections: Array<{ id: string; title: string }> = [];
-  let inRecipes = false;
-  for (const b of await listChildren(rootId)) {
-    if (b.type.startsWith('heading_')) inRecipes = RECIPE_HEADINGS.test(plain(b[b.type].rich_text));
-    else if (b.type === 'child_page' && inRecipes && !SKIP.test(b.child_page.title)) {
-      sections.push({ id: b.id, title: b.child_page.title });
+
+  const parentIdsWithChildren = new Set<string>();
+  if (allPages) {
+    for (const p of allPages) {
+      if (p.parentId) parentIdsWithChildren.add(undash(p.parentId));
     }
   }
+
+  const sections: Array<{ id: string; title: string }> = [];
+  const seen = new Set<string>();
+  let inRecipes = false;
+
+  const collect = async (blocks: Block[]) => {
+    for (const b of blocks) {
+      if (b.type.startsWith('heading_')) {
+        inRecipes = RECIPE_HEADINGS.test(plain(b[b.type].rich_text));
+      } else if (b.type === 'column_list') {
+        const cols = await listChildren(b.id);
+        for (const col of cols) {
+          await collect(await listChildren(col.id));
+        }
+      } else if (b.type === 'child_page') {
+        const title = b.child_page.title;
+        const cleanId = undash(b.id);
+        if (seen.has(cleanId) || SKIP.test(title)) continue;
+        const hasChildRecipes = parentIdsWithChildren.has(cleanId);
+        if (inRecipes || hasChildRecipes) {
+          seen.add(cleanId);
+          sections.push({ id: b.id, title });
+        }
+      }
+    }
+  };
+
+  await collect(await listChildren(rootId));
   return sections;
+}
+
+export interface InlineNotionDrink {
+  title: string;
+  servesText: string | null;
+  sourceText: string | null;
+  ingredients: string[];
+  steps: string[];
+  hash: string;
+}
+
+function quickHash(input: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+const DRINK_METHOD_START_RE =
+  /^(dry\s+shake|shake|stir|combine|warm|milk-clarify|strain|fine[- ]strain|pour|build|muddle|top\s+with|garnish|fat-wash|serve|layer|blend|whisk|add\s+all|add\s+the|make\s+the)\b/i;
+
+/**
+ * Parses inline cocktail/drink recipes written inside a single Notion page ("Cocktails to Try"),
+ * supporting both structured (heading + Ingredients + Steps) and compact (heading + bullets / middle-dot paragraph) entries.
+ */
+export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotionDrink[]> {
+  const blocks = await listChildren(pageId);
+  const drinks: InlineNotionDrink[] = [];
+
+  type DraftDrink = {
+    title: string;
+    servesText: string | null;
+    sourceText: string | null;
+    mode: 'auto' | 'ing' | 'steps';
+    ingredients: string[];
+    steps: string[];
+    raw: string[];
+  };
+
+  let cur: DraftDrink | null = null;
+
+  const flush = () => {
+    if (!cur) return;
+    if (cur.ingredients.length > 0 && cur.steps.length > 0) {
+      drinks.push({
+        title: cur.title,
+        servesText: cur.servesText || 'Makes 1 · Prep 5 min',
+        sourceText: cur.sourceText,
+        ingredients: cur.ingredients,
+        steps: cur.steps,
+        hash: quickHash(cur.raw.join('\n')),
+      });
+    }
+    cur = null;
+  };
+
+  const GROUP_BANNER_RE = /^kricket club\b|^crossroads kitchen\b|^drifter'?s joint\b|^non-alcoholic\b|^spiritless\b|^mocktails?\b/i;
+
+  for (const b of blocks) {
+    const data = b[b.type] || {};
+    const t = plain(data.rich_text);
+    if (!t) continue;
+
+    if (b.type === 'heading_2' || b.type === 'heading_3') {
+      if (/^ingredients?$/i.test(t)) {
+        if (cur) cur.mode = 'ing';
+        continue;
+      }
+      if (/^(steps?|method|directions?)$/i.test(t)) {
+        if (cur) cur.mode = 'steps';
+        continue;
+      }
+      if (GROUP_BANNER_RE.test(t) && !/\(/.test(t)) {
+        flush();
+        continue;
+      }
+      flush();
+      cur = {
+        title: t.replace(/:$/, '').trim(),
+        servesText: null,
+        sourceText: null,
+        mode: 'auto',
+        ingredients: [],
+        steps: [],
+        raw: [t],
+      };
+      continue;
+    }
+
+    if (!cur) continue;
+    cur.raw.push(t);
+
+    if (/^(shopping|fat|meal|tags?)\s*:/i.test(t)) continue;
+    if (/^source\s*:/i.test(t)) {
+      if (!cur.sourceText) cur.sourceText = t.replace(/^source:\s*/i, '').trim();
+      continue;
+    }
+    if (/^(makes|serves)\b/i.test(t) && t.length < 70) {
+      if (!cur.servesText) cur.servesText = t;
+      continue;
+    }
+
+    if (cur.mode === 'ing') {
+      if (b.type === 'bulleted_list_item' || b.type === 'numbered_list_item' || b.type === 'paragraph') {
+        cur.ingredients.push(t);
+      }
+      continue;
+    }
+    if (cur.mode === 'steps') {
+      if (b.type === 'numbered_list_item' || b.type === 'bulleted_list_item' || b.type === 'paragraph') {
+        cur.steps.push(t);
+      }
+      continue;
+    }
+
+    // Compact auto-mode (Kricket Club / Drifter's Joint style)
+    if (b.type === 'bulleted_list_item') {
+      // Single-bullet full spec like "Gold Rush — 2 oz bourbon, 1 oz fresh lemon juice, 3/4 oz honey syrup. Shake with ice..."
+      if (t.includes('—') && /\.\s+(?:shake|stir|combine|dry\s+shake|strain|pour)/i.test(t)) {
+        const afterDash = t.split('—').slice(1).join('—').trim();
+        const dotIdx = afterDash.search(/\.\s+(?:shake|stir|combine|dry\s+shake|strain|pour)/i);
+        if (dotIdx !== -1) {
+          const ingPart = afterDash.slice(0, dotIdx);
+          const stepPart = afterDash.slice(dotIdx + 1).trim();
+          ingPart
+            .split(/,\s*/)
+            .map(s => s.trim())
+            .filter(Boolean)
+            .forEach(item => cur!.ingredients.push(item));
+          if (stepPart) cur.steps.push(stepPart);
+          continue;
+        }
+      }
+      if (DRINK_METHOD_START_RE.test(t)) cur.steps.push(t);
+      else cur.ingredients.push(t);
+    } else if (b.type === 'numbered_list_item') {
+      cur.steps.push(t);
+    } else if (b.type === 'paragraph') {
+      const lines = t
+        .split(/\n+/)
+        .map(l => l.trim())
+        .filter(Boolean);
+      for (const ln of lines) {
+        if (/^source\s*:/i.test(ln)) {
+          if (!cur.sourceText) cur.sourceText = ln.replace(/^source:\s*/i, '').trim();
+        } else if (ln.includes('·') && !DRINK_METHOD_START_RE.test(ln)) {
+          ln.split('·')
+            .map(s => s.trim())
+            .filter(Boolean)
+            .forEach(item => cur!.ingredients.push(item));
+        } else if (DRINK_METHOD_START_RE.test(ln)) {
+          cur.steps.push(ln);
+        } else if (cur.ingredients.length > 0) {
+          cur.steps.push(ln);
+        }
+      }
+    }
+  }
+
+  flush();
+  return drinks;
 }
 
 export interface ParsedNotionRecipe {

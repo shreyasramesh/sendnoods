@@ -53,8 +53,8 @@ export function collectionToIcon3D(name: string): Icon3DKind {
   if (n.includes('cocktail') || n.includes('drink')) return 'cocktails';
   if (n.includes('dessert')) return 'desserts';
   if (n.includes('brunch')) return 'brunch';
-  if (n.includes('breakfast') || n.includes('snack')) return 'indian-snacks';
-  if (n.includes('chutney') || n.includes('raita') || n.includes('side')) return 'chutneys';
+  if (n.includes('breakfast') || n.includes('snack') || n.includes('starter') || n.includes('appetizer')) return 'indian-snacks';
+  if (n.includes('salad') || n.includes('chutney') || n.includes('raita') || n.includes('side')) return 'chutneys';
   if (n.includes('south indian')) return 'south-indian';
   if (n.includes('bread') || n.includes('rice')) return 'breads-rice';
   if (n.includes('paneer')) return 'paneer';
