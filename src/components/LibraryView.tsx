@@ -154,7 +154,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         <CocktailsNeonBarBanner />
       )}
       {selectedCollection === 'Asian' && !query.trim() && (
-        <SendNoodsHeroBanner count={filtered.length} />
+        <SendNoodsHeroBanner />
       )}
 
       {/* Shelves (All) or Grid (Filtered / Single Collection) */}

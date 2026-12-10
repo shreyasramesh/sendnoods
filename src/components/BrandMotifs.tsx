@@ -249,18 +249,18 @@ export const CocktailsNeonBarBanner: React.FC<{
 /**
  * 7. "Send NOODS" Neon Sign Banner (Asian / Noodles Collection Hero)
  */
-export const SendNoodsHeroBanner: React.FC<{ count?: number }> = ({ count }) => (
+export const SendNoodsHeroBanner: React.FC = () => (
   <div
-    className="relative overflow-hidden rounded-[20px] border px-5 py-6 text-center sm:px-8 sm:py-7"
+    className="relative overflow-hidden rounded-[20px] border px-5 py-5 text-center sm:px-8 sm:py-6"
     style={{
       backgroundColor: '#100907',
       backgroundImage:
-        'radial-gradient(60% 80% at 50% 45%, #2B150E 0%, #160B08 62%, #0C0605 100%)',
+        'radial-gradient(60% 80% at 50% 50%, #2B150E 0%, #160B08 62%, #0C0605 100%)',
       borderColor: 'rgba(255, 77, 130, 0.34)',
       boxShadow: '0 16px 38px -18px rgba(0, 0, 0, 0.72)',
     }}
   >
-    <div className="relative z-10 flex flex-col items-center justify-center gap-2">
+    <div className="relative z-10 flex flex-col items-center justify-center">
       <div className="neon-flicker-in inline-flex flex-col items-center">
         <div className="flex items-end gap-3">
           <span
@@ -276,9 +276,6 @@ export const SendNoodsHeroBanner: React.FC<{ count?: number }> = ({ count }) => 
           NOODS
         </span>
       </div>
-      <p className="m-0 mt-1.5 text-[12.5px] font-medium" style={{ color: 'rgba(255, 240, 244, 0.84)' }}>
-        {count ? `${count} slurp-worthy bowls, stir-fries & dumplings · store-bought noodles assumed.` : 'Slurp-worthy bowls, stir-fries & dumplings.'}
-      </p>
     </div>
   </div>
 );
