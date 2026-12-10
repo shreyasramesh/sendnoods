@@ -190,147 +190,101 @@ export const LightboxPlaque: React.FC<{
 export const CocktailsNeonBarBanner: React.FC<{
   subtitle?: string;
   compact?: boolean;
-}> = ({ subtitle = 'Plant-based. Spirit-forward. Shake, don’t stress.', compact = false }) => (
-  <div
-    className={`relative overflow-hidden rounded-[20px] border text-center ${
-      compact ? 'px-4 py-3.5 sm:px-6 sm:py-4' : 'px-5 py-5 sm:px-8 sm:py-6'
-    }`}
-    style={{
-      background:
-        'radial-gradient(60% 90% at 50% 28%, rgba(195, 22, 42, 0.34) 0%, rgba(28, 12, 18, 0.96) 62%, #130B0F 100%)',
-      borderColor: 'rgba(255, 60, 80, 0.30)',
-      boxShadow: '0 16px 40px -16px rgba(0, 0, 0, 0.65)',
-    }}
-  >
-    {/* Subtle ambient neon wall wash */}
+}> = ({ subtitle = 'Plant-based. Spirit-forward. Shake, don’t stress.', compact = false }) => {
+  const neonPaths = (
+    <>
+      {/* Left splash drop */}
+      <path d="M52 24 C47 18, 40 20, 44 26 C47 29, 51 27, 52 24 Z" />
+      {/* Left martini glass tilted right */}
+      <path d="M58 24 C74 18, 92 31, 118 35 L86 62 L58 24 Z" />
+      {/* Left stem & base */}
+      <path d="M86 62 L76 92 M61 93 L91 91" />
+      {/* Left hand cuff & fingers gripping stem */}
+      <path d="M20 100 L52 63 C59 56, 70 54, 83 55 C95 56, 102 58, 102 62 C102 66, 94 67, 83 66 M84 66 C96 67, 103 69, 102 73 C101 76, 93 76, 82 75 M82 75 C92 76, 98 78, 96 82 C94 85, 86 85, 76 83 M43 102 L61 81" />
+      {/* Right splash drop */}
+      <path d="M174 16 C177 10, 184 12, 181 18 C179 22, 175 20, 174 16 Z" />
+      {/* Right martini glass tilted left, clinking rims */}
+      <path d="M126 37 L169 27 L157 62 L126 37 Z" />
+      {/* Right olive/garnish line inside glass */}
+      <path d="M141 37 L156 44" />
+      {/* Right stem & base */}
+      <path d="M157 62 L168 92 M153 91 L183 93" />
+      {/* Right hand cuff & fingers gripping stem */}
+      <path d="M228 100 L194 62 C187 55, 176 54, 162 55 C150 56, 143 58, 144 62 C145 66, 153 67, 164 66 M163 66 C151 67, 144 69, 145 73 C146 76, 154 76, 165 75 M165 75 C155 76, 149 78, 151 82 C153 85, 161 85, 171 83 M204 102 L185 81" />
+    </>
+  );
+
+  return (
     <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-60"
+      className={`relative overflow-hidden rounded-[20px] border text-center ${
+        compact ? 'px-4 py-4 sm:px-6 sm:py-5' : 'px-5 py-6 sm:px-8 sm:py-7'
+      }`}
       style={{
-        background: 'radial-gradient(ellipse at 50% 0%, rgba(255, 45, 70, 0.42), transparent 72%)',
+        backgroundColor: '#0E0A0D',
+        backgroundImage:
+          'radial-gradient(52% 68% at 50% 34%, #260B11 0%, #14090D 52%, #0B080B 100%)',
+        borderColor: 'rgba(255, 50, 68, 0.34)',
+        boxShadow: '0 16px 40px -16px rgba(0, 0, 0, 0.72)',
       }}
-    />
+    >
+      <div className="relative z-10 flex flex-col items-center justify-center gap-3">
+        {/* Dual-layer true neon glass tube SVG: outer vivid red halo + white-hot inner filament */}
+        <svg
+          viewBox="0 0 260 112"
+          className={`neon-red-svg neon-flicker-in ${compact ? 'h-[68px] w-auto sm:h-[80px]' : 'h-[86px] w-auto sm:h-[102px]'}`}
+          fill="none"
+          aria-hidden="true"
+        >
+          <g stroke="#FF1E2D" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round">
+            {neonPaths}
+          </g>
+          <g stroke="#FFD8DB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            {neonPaths}
+          </g>
+        </svg>
 
-    <div className="relative z-10 flex flex-col items-center justify-center gap-3">
-      {/* Continuous Red Neon Tube Clinking Martini Glasses SVG */}
-      <svg
-        viewBox="0 0 260 112"
-        className={`neon-red-svg neon-flicker-in ${compact ? 'h-[66px] w-auto sm:h-[78px]' : 'h-[82px] w-auto sm:h-[98px]'}`}
-        fill="none"
-        aria-hidden="true"
-      >
-        {/* Left splash drop */}
-        <path
-          d="M52 24 C47 18, 40 20, 44 26 C47 29, 51 27, 52 24 Z"
-          stroke="#FF4136"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Left martini glass tilted right */}
-        <path
-          d="M58 24 C74 18, 92 31, 118 35 L86 62 L58 24 Z"
-          stroke="#FF4136"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Left stem & base */}
-        <path
-          d="M86 62 L76 92 M61 93 L91 91"
-          stroke="#FF4136"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-        />
-        {/* Left hand cuff & fingers gripping stem */}
-        <path
-          d="M20 100 L52 63 C59 56, 70 54, 83 55 C95 56, 102 58, 102 62 C102 66, 94 67, 83 66 M84 66 C96 67, 103 69, 102 73 C101 76, 93 76, 82 75 M82 75 C92 76, 98 78, 96 82 C94 85, 86 85, 76 83 M43 102 L61 81"
-          stroke="#FF4136"
-          strokeWidth="3.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+        {/* Warm Backlit Deadpan Signboard Plaque */}
+        <LightboxPlaque size={compact ? 'sm' : 'md'}>It&apos;s a bar.</LightboxPlaque>
 
-        {/* Right splash drop */}
-        <path
-          d="M174 16 C177 10, 184 12, 181 18 C179 22, 175 20, 174 16 Z"
-          stroke="#FF4136"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Right martini glass tilted left, clinking rims! */}
-        <path
-          d="M126 37 L169 27 L157 62 L126 37 Z"
-          stroke="#FF4136"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Right olive/garnish line inside glass */}
-        <path
-          d="M141 37 L156 44"
-          stroke="#FF786E"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-        {/* Right stem & base */}
-        <path
-          d="M157 62 L168 92 M153 91 L183 93"
-          stroke="#FF4136"
-          strokeWidth="3.4"
-          strokeLinecap="round"
-        />
-        {/* Right hand cuff & fingers gripping stem */}
-        <path
-          d="M228 100 L194 62 C187 55, 176 54, 162 55 C150 56, 143 58, 144 62 C145 66, 153 67, 164 66 M163 66 C151 67, 144 69, 145 73 C146 76, 154 76, 165 75 M165 75 C155 76, 149 78, 151 82 C153 85, 161 85, 171 83 M204 102 L185 81"
-          stroke="#FF4136"
-          strokeWidth="3.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-
-      {/* Warm Backlit Deadpan Signboard Plaque */}
-      <LightboxPlaque size={compact ? 'sm' : 'md'}>It&apos;s a bar.</LightboxPlaque>
-
-      <p className="m-0 max-w-[420px] text-[12.5px] font-medium" style={{ color: 'rgba(255, 226, 230, 0.78)' }}>
-        {subtitle}
-      </p>
+        <p className="m-0 max-w-[420px] text-[12.5px] font-medium" style={{ color: 'rgba(255, 232, 236, 0.84)' }}>
+          {subtitle}
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /**
  * 7. "Send NOODS" Neon Sign Banner (Asian / Noodles Collection Hero)
  */
 export const SendNoodsHeroBanner: React.FC<{ count?: number }> = ({ count }) => (
   <div
-    className="relative overflow-hidden rounded-[20px] border px-5 py-5 text-center sm:px-8 sm:py-6"
+    className="relative overflow-hidden rounded-[20px] border px-5 py-6 text-center sm:px-8 sm:py-7"
     style={{
-      background:
-        'radial-gradient(65% 85% at 50% 45%, rgba(72, 34, 24, 0.96) 0%, #24130D 68%, #160B08 100%)',
-      borderColor: 'rgba(255, 77, 130, 0.28)',
-      boxShadow: '0 16px 38px -18px rgba(0, 0, 0, 0.6)',
+      backgroundColor: '#100907',
+      backgroundImage:
+        'radial-gradient(60% 80% at 50% 45%, #2B150E 0%, #160B08 62%, #0C0605 100%)',
+      borderColor: 'rgba(255, 77, 130, 0.34)',
+      boxShadow: '0 16px 38px -18px rgba(0, 0, 0, 0.72)',
     }}
   >
     <div className="relative z-10 flex flex-col items-center justify-center gap-2">
       <div className="neon-flicker-in inline-flex flex-col items-center">
         <div className="flex items-end gap-3">
           <span
-            className="font-neon-script neon-pink-text -rotate-6 text-[34px] leading-none sm:text-[42px]"
+            className="font-neon-script neon-pink-text -rotate-6 text-[36px] leading-none sm:text-[44px]"
           >
             Send
           </span>
-          <NeonLipsNoodlesSvg width={56} className="-mb-3" />
+          <NeonLipsNoodlesSvg width={58} className="-mb-3" />
         </div>
         <span
-          className="font-neon-block neon-cyan-text -mt-1 text-[42px] leading-none tracking-[0.06em] uppercase sm:text-[52px]"
+          className="font-neon-block neon-cyan-text -mt-1 text-[44px] leading-none tracking-[0.06em] uppercase sm:text-[54px]"
         >
           NOODS
         </span>
       </div>
-      <p className="m-0 mt-1 text-[12.5px] font-medium" style={{ color: 'rgba(255, 238, 242, 0.78)' }}>
+      <p className="m-0 mt-1.5 text-[12.5px] font-medium" style={{ color: 'rgba(255, 240, 244, 0.84)' }}>
         {count ? `${count} slurp-worthy bowls, stir-fries & dumplings · store-bought noodles assumed.` : 'Slurp-worthy bowls, stir-fries & dumplings.'}
       </p>
     </div>
@@ -343,11 +297,11 @@ export const SendNoodsHeroBanner: React.FC<{ count?: number }> = ({ count }) => 
  */
 export const YesChefNeonSign: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
   <div
-    className={`neon-flicker-in inline-flex flex-col items-start select-none ${compact ? 'leading-[0.92]' : 'leading-[0.88]'}`}
+    className="neon-flicker-in mb-1.5 inline-flex flex-col items-start select-none"
   >
     <span
-      className={`font-neon-script neon-pink-text -rotate-2 ${
-        compact ? 'text-[28px] sm:text-[32px]' : 'text-[34px] sm:text-[42px]'
+      className={`font-neon-script neon-pink-text inline-block -rotate-2 leading-[1.15] ${
+        compact ? 'text-[30px] sm:text-[36px]' : 'text-[36px] sm:text-[44px]'
       }`}
     >
       yes, chef!

@@ -1087,21 +1087,20 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
             className="relative mx-4 mb-6 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[18px] border p-5 sm:mx-6 sm:p-6"
             style={{
-              background:
-                'linear-gradient(135deg, rgba(28, 10, 16, 0.98), rgba(14, 10, 14, 0.98))',
+              backgroundColor: '#0C080B',
               backgroundImage:
-                'linear-gradient(rgba(255,46,99,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,46,99,0.14) 1px, transparent 1px), radial-gradient(60% 90% at 20% 50%, rgba(255, 36, 90, 0.28), rgba(16, 10, 14, 0.98))',
+                'linear-gradient(rgba(255, 42, 95, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 42, 95, 0.16) 1px, transparent 1px), radial-gradient(48% 85% at 16% 42%, #240B14 0%, #10080C 62%, #0A070A 100%)',
               backgroundSize: '22px 22px, 22px 22px, 100% 100%',
-              borderColor: 'rgba(255, 46, 99, 0.42)',
-              boxShadow: '0 14px 36px -14px rgba(255, 36, 90, 0.45)',
+              borderColor: 'rgba(255, 46, 99, 0.45)',
+              boxShadow: '0 16px 38px -14px rgba(0, 0, 0, 0.65)',
             }}
           >
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <YesChefNeonSign compact />
-              <div className="text-[15px] font-bold text-white">
+              <div className="pt-0.5 text-[15.5px] font-bold text-white">
                 {recipe.title} is {doneVerb}.
               </div>
-              <p className="m-0 text-[12.5px]" style={{ color: 'rgba(255, 226, 234, 0.78)' }}>
+              <p className="m-0 text-[12.5px] font-medium" style={{ color: 'rgba(255, 232, 238, 0.84)' }}>
                 100% flow · +50 completion bonus · {progress.pts} total points
               </p>
             </div>

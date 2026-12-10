@@ -330,32 +330,35 @@ textarea:focus-visible {
 .font-neon-block { font-family: var(--font-neon-block); }
 
 .neon-pink-text {
-  color: #FF2E63;
+  color: #FFE0EA;
   text-shadow:
-    0 0 6px rgba(255, 46, 99, 0.85),
-    0 0 18px rgba(255, 46, 99, 0.65),
-    0 0 36px rgba(255, 20, 80, 0.45);
+    0 0 2px #FFFFFF,
+    0 0 6px #FF1E56,
+    0 0 14px #FF1E56,
+    0 0 28px rgba(255, 20, 80, 0.82),
+    0 0 44px rgba(220, 10, 65, 0.45);
 }
 
 .neon-cyan-text {
-  color: #25F4E6;
+  color: #E6FFFD;
   text-shadow:
-    0 0 6px rgba(37, 244, 230, 0.85),
-    0 0 18px rgba(37, 244, 230, 0.60),
-    0 0 34px rgba(0, 210, 200, 0.40);
+    0 0 2px #FFFFFF,
+    0 0 6px #00E5D4,
+    0 0 14px #00D8C8,
+    0 0 28px rgba(0, 216, 200, 0.72);
 }
 
 .neon-red-svg {
   filter:
-    drop-shadow(0 0 3px rgba(255, 65, 54, 0.95))
-    drop-shadow(0 0 10px rgba(255, 36, 52, 0.72))
-    drop-shadow(0 0 22px rgba(220, 18, 36, 0.45));
+    drop-shadow(0 0 2px rgba(255, 60, 60, 1))
+    drop-shadow(0 0 8px rgba(255, 24, 38, 0.88))
+    drop-shadow(0 0 20px rgba(220, 10, 28, 0.62));
 }
 
 .neon-pink-svg {
   filter:
-    drop-shadow(0 0 3px rgba(255, 70, 125, 0.92))
-    drop-shadow(0 0 10px rgba(255, 36, 96, 0.65));
+    drop-shadow(0 0 2px rgba(255, 85, 138, 0.96))
+    drop-shadow(0 0 9px rgba(255, 28, 92, 0.75));
 }
 
 @keyframes neonSignOn {
