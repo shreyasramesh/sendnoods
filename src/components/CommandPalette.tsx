@@ -3,7 +3,7 @@ import { Command } from 'cmdk';
 import { AnimatePresence, motion } from 'motion/react';
 import { Search } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
-import { COLLECTION_ICON, FoodIcon } from './Icons';
+import { getDishImage } from '../lib/dishPhotos';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -11,6 +11,41 @@ interface CommandPaletteProps {
   recipes: Recipe[];
   onSelect: (slug: string) => void;
 }
+
+const SearchThumb: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
+  const img = getDishImage(recipe);
+  return (
+    <span
+      className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-[10px] border"
+      style={{ borderColor: 'var(--hairline)', background: 'var(--bg-subtle)' }}
+    >
+      <img
+        src={img.src}
+        alt=""
+        width={40}
+        height={40}
+        loading="lazy"
+        decoding="async"
+        onError={e => {
+          if (img.fallback && e.currentTarget.src !== new URL(img.fallback, window.location.origin).href) {
+            e.currentTarget.src = img.fallback;
+            e.currentTarget.style.transform = '';
+            e.currentTarget.style.objectPosition = '';
+          }
+        }}
+        className="h-full w-full object-cover"
+        style={
+          img.crop
+            ? {
+                objectPosition: `${img.crop.x}% ${img.crop.y}%`,
+                transform: img.crop.z !== 1 ? `scale(${img.crop.z})` : undefined,
+              }
+            : undefined
+        }
+      />
+    </span>
+  );
+};
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
@@ -91,10 +126,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         onSelect(r.slug);
                         onClose();
                       }}
-                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-[14px] aria-selected:bg-[var(--bg-subtle)]"
+                      className="flex cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-[14px] aria-selected:bg-[var(--bg-subtle)]"
                     >
                       <span className="flex min-w-0 items-center gap-3">
-                        <FoodIcon name={COLLECTION_ICON[col] || 'bowl'} className="h-5 w-5 shrink-0" />
+                        <SearchThumb recipe={r} />
                         <span className="truncate font-semibold">{r.title}</span>
                       </span>
                       <span className="shrink-0 text-[12px]" style={{ color: 'var(--ink-3)' }}>
