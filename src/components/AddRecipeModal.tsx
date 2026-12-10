@@ -225,7 +225,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ open, collection
           const { url: photoUrl } = await requestDishPhoto(recipe, { image: photo.data, mimeType: photo.mimeType });
           recipe = { ...recipe, photoUrl };
         } else if (photoChoice === 'generate') {
-          setSaveStep("Creating a photo in the Shef's Kitchen style");
+          setSaveStep('Creating a photo in the Send Noods style');
           try {
             const { url: photoUrl } = await requestDishPhoto(recipe);
             recipe = { ...recipe, photoUrl };
@@ -614,7 +614,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ open, collection
                       <div className="flex flex-wrap gap-1.5">
                         {(
                           [
-                            ['generate', "Create one in Shef's Kitchen style"],
+                            ['generate', 'Create one in Send Noods style'],
                             ...(photo && extracted.origin === 'photo' ? [['own', 'Use my photo'] as const] : []),
                             ...(isVideo ? [['video', 'Use the video thumbnail'] as const] : []),
                           ] as Array<readonly [PhotoChoice, string]>

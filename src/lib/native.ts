@@ -187,7 +187,7 @@ export async function syncPlanReminders(cookingDays: DayKey[], officeDays: DayKe
   for (const day of cookingDays) {
     notifications.push({
       id: nextId++,
-      title: "Shef's Kitchen · Grocery check",
+      title: 'Send Noods · Grocery check',
       body: `Cooking tonight (${DAY_LABEL[day]}) — check your grocery list before 2:00 PM.`,
       schedule: {
         on: { weekday: DAY_TO_CAP_WEEKDAY[day], hour: 13, minute: 45 },

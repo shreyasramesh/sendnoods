@@ -3,12 +3,11 @@
   "appName": "Send Noods",
   "webDir": "dist",
   "server": {
-    "url": "https://shefskitchen.vercel.app",
+    "url": "https://send-noods.vercel.app",
     "cleartext": false,
     "androidScheme": "https",
     "allowNavigation": [
-      "shefskitchen.vercel.app",
-      "yesschef.vercel.app",
+      "send-noods.vercel.app",
       "*.vercel.app"
     ]
   },
