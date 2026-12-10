@@ -348,7 +348,7 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ open, collection
                     <>
                       <p className="m-0 text-[14px] leading-relaxed" style={{ color: 'var(--ink-2)' }}>
                         Type any dish and Shef&apos;s Kitchen writes the full recipe, makes a photo in the house style, and files it in the right
-                        collection. You review everything before it&apos;s saved.
+                        category. You review everything before it&apos;s saved.
                       </p>
                       <input
                         autoFocus
@@ -733,10 +733,10 @@ export const AddRecipeModal: React.FC<AddRecipeModalProps> = ({ open, collection
                     <div className="flex flex-wrap items-end gap-3">
                       <div>
                         <span className={labelCls} style={{ color: 'var(--ink-2)' }}>
-                          Collection
+                          Category
                         </span>
                         <SelectPill
-                          label="Collection"
+                          label="Category"
                           value={draft.collection}
                           onChange={v => setDraft({ ...draft, collection: v })}
                           options={collections.map(c => ({ value: c, label: c }))}

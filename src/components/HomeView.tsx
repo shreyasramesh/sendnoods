@@ -16,6 +16,7 @@ import { enrichRecipe, getNextOfficeDay, getWeekDateLabel } from '../lib/planner
 import { getRecipeFreezeHint } from '../lib/ingredients';
 import { DishImage } from './DishImage';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
+import { CategoryNeonSign } from './CategoryNeonIcons';
 import { Button, PageHeader } from './ui';
 import { AirbnbRecipeCard, AirbnbRecipeShelf } from './AirbnbRecipeShelf';
 import { SwapDishModal } from './SwapDishModal';
@@ -514,13 +515,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {selectedPill !== 'All' ? (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="m-0 text-[24px] font-bold tracking-[-0.02em]" style={{ color: 'var(--ink)' }}>
-                  {selectedPill}
-                </h2>
-                <p className="mt-0.5 mb-0 text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
-                  {filteredByPill.length} recipes in your Notion collection
-                </p>
+              <div className="flex items-center gap-3 sm:gap-3.5">
+                <CategoryNeonSign category={selectedPill} compact />
+                <div>
+                  <h2 className="m-0 text-[24px] font-bold tracking-[-0.02em]" style={{ color: 'var(--ink)' }}>
+                    {selectedPill}
+                  </h2>
+                  <p className="mt-0.5 mb-0 text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
+                    {filteredByPill.length} recipes in this category
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

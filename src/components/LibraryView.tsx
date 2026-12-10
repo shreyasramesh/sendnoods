@@ -5,7 +5,8 @@ import { PageFrame, PageHeader } from './ui';
 import type { Recipe, RecipeProgress } from '../types/recipe';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
 import { AirbnbRecipeCard, AirbnbRecipeShelf } from './AirbnbRecipeShelf';
-import { CocktailsNeonBarBanner, LightboxPlaque, SendNoodsHeroBanner } from './BrandMotifs';
+import { LightboxPlaque } from './BrandMotifs';
+import { CategoryNeonSign } from './CategoryNeonIcons';
 
 interface LibraryViewProps {
   recipes: Recipe[];
@@ -89,15 +90,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     <PageFrame>
       <PageHeader
         title={
-          selectedCollection === 'Cocktails & Drinks' && !query.trim() ? (
+          selectedCollection !== 'All' && !query.trim() ? (
             <span className="inline-flex flex-wrap items-center gap-3 sm:gap-3.5">
-              <CocktailsNeonBarBanner />
-              <span>Cocktails &amp; Drinks</span>
-            </span>
-          ) : selectedCollection === 'Asian' && !query.trim() ? (
-            <span className="inline-flex flex-wrap items-center gap-3 sm:gap-3.5">
-              <SendNoodsHeroBanner />
-              <span>Asian</span>
+              <CategoryNeonSign category={selectedCollection} />
+              <span>{selectedCollection}</span>
             </span>
           ) : selectedCollection === 'All' ? (
             'Library'
@@ -109,7 +105,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           query.trim()
             ? `${filtered.length} ${filtered.length === 1 ? 'recipe matches' : 'recipes match'} “${query.trim()}”`
             : selectedCollection === 'All'
-            ? `${filtered.length} recipes across ${collections.length} collections`
+            ? `${filtered.length} recipes across ${collections.length} categories`
             : `${filtered.length} ${filtered.length === 1 ? 'recipe' : 'recipes'}`
         }
         actions={
@@ -175,7 +171,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             {query.trim() ? 'Zero matches.' : 'Empty shelf.'}
           </LightboxPlaque>
           <p className="m-0 text-[14.5px] font-medium" style={{ color: 'var(--ink-2)' }}>
-            {query.trim() ? <>Nothing matched &ldquo;{query}&rdquo; — try another craving.</> : 'No recipes in this collection yet.'}
+            {query.trim() ? <>Nothing matched &ldquo;{query}&rdquo; — try another craving.</> : 'No recipes in this category yet.'}
           </p>
           {(query || selectedCollection !== 'All') && (
             <button

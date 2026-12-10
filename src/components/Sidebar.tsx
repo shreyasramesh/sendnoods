@@ -218,11 +218,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           })}
         </nav>
 
-        {/* Notion Collections Tree */}
+        {/* Categories Tree */}
         {!collapsed && (
           <div className="no-scrollbar mt-4 flex-1 overflow-y-auto px-3 pb-4">
             <div className="mb-1.5 px-3 text-[11.5px] font-semibold" style={{ color: 'var(--ink-3)' }}>
-              Notion Collections
+              Category
             </div>
             <div className="space-y-0.5">
               {orderedCols.map(col => {

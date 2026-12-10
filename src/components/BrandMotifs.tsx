@@ -274,12 +274,16 @@ export const CocktailsNeonBarBanner: React.FC<{
 };
 
 /**
- * 7. "Send NOODS" Neon Sign Plaque (Asian / Noodles Collection Emblem)
+ * 7. "Send NOODS" Neon Sign Plaque (Asian / Noodles Category Emblem)
  * Tightly framed around the buzzing neon artwork (no dead empty black band).
  */
-export const SendNoodsHeroBanner: React.FC = () => (
+export const SendNoodsHeroBanner: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
   <span
-    className="relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden rounded-[16px] border px-3.5 py-2 align-middle sm:rounded-[18px] sm:px-4.5 sm:py-2.5"
+    className={`relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
+      compact
+        ? 'rounded-[14px] px-2.5 py-1.5 sm:rounded-[16px] sm:px-3.5 sm:py-2'
+        : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4.5 sm:py-2.5'
+    }`}
     style={{
       backgroundColor: '#100907',
       backgroundImage:
@@ -301,15 +305,19 @@ export const SendNoodsHeroBanner: React.FC = () => (
       <span className="flex items-end gap-1.5">
         <span className="neon-buzz inline-block">
           <span
-            className="font-neon-script neon-pink-text inline-block -rotate-6 text-[20px] leading-none sm:text-[23px]"
+            className={`font-neon-script neon-pink-text inline-block -rotate-6 leading-none ${
+              compact ? 'text-[17px] sm:text-[20px]' : 'text-[20px] sm:text-[23px]'
+            }`}
           >
             Send
           </span>
         </span>
-        <NeonLipsNoodlesSvg width={30} className="neon-buzz-alt -mb-1.5" />
+        <NeonLipsNoodlesSvg width={compact ? 25 : 30} className="neon-buzz-alt -mb-1.5" />
       </span>
       <span
-        className="font-neon-block neon-cyan-text neon-buzz-alt -mt-0.5 text-[22px] leading-none tracking-[0.06em] uppercase sm:text-[26px]"
+        className={`font-neon-block neon-cyan-text neon-buzz-alt -mt-0.5 leading-none tracking-[0.06em] uppercase ${
+          compact ? 'text-[19px] sm:text-[22px]' : 'text-[22px] sm:text-[26px]'
+        }`}
         style={{ animationDelay: '0ms, -2.4s' }}
       >
         NOODS

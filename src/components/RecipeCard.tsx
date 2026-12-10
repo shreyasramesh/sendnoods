@@ -22,7 +22,8 @@ import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
 import { ArrowLeft, ArrowLeftRight, ArrowRight, CheckCircle2, Image as ImageIcon, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
 import { OriginalCardModal } from './OriginalCardModal';
-import { CocktailsNeonBarBanner, YesChefNeonSign } from './BrandMotifs';
+import { YesChefNeonSign } from './BrandMotifs';
+import { CategoryNeonSign } from './CategoryNeonIcons';
 import { canonicalName } from '../lib/ingredients';
 import {
   getDefaultCellLabel,
@@ -368,7 +369,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           style={{ borderColor: 'var(--hairline)' }}
         >
           <div className="flex min-w-0 flex-[1_1_220px] items-center gap-3 sm:flex-[1_1_320px] sm:gap-4">
-            {kind === 'drink' && <CocktailsNeonBarBanner compact />}
+            <CategoryNeonSign category={recipe.collections?.[0]} compact />
             <div className="min-w-0 flex-1">
               <div className="mb-0.5 text-[11px] font-bold tracking-[0.04em] uppercase sm:mb-1 sm:text-[12px]" style={{ color: 'var(--accent)' }}>
                 {(recipe.collections || ['Cookbook']).join(' · ')}

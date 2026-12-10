@@ -237,7 +237,7 @@ export const AirbnbCategoryBar: React.FC<AirbnbCategoryBarProps> = ({
       className="flex items-center gap-5 overflow-x-auto border-b pb-1"
       style={{ borderColor: 'var(--hairline)', scrollbarWidth: 'none' }}
       role="tablist"
-      aria-label="Recipe collections"
+      aria-label="Recipe categories"
     >
       {items.map(item => {
         const active = activeId === item.id;
