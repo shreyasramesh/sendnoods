@@ -228,7 +228,7 @@ export const GroceryView: React.FC<GroceryViewProps> = ({
             Nothing in the cart yet
           </h2>
           <p className="m-0 mx-auto max-w-[420px] text-[14px]" style={{ color: 'var(--ink-2)' }}>
-            Open any recipe and tap <b>Add to cart</b> — we&apos;ll combine everything (including your frozen &amp; store-bought shortcuts) into one clean list.
+            Open any recipe and tap <b>Add to cart</b>. Add as many as you like — their ingredients are combined into one list here.
           </p>
           {weekDinnerCount > 0 && (
             <div className="mt-5">

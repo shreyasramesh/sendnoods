@@ -20,15 +20,14 @@ import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
 import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
-import { ArrowLeft, ArrowLeftRight, CheckCircle2, Image as ImageIcon, Plus, RotateCcw, ShoppingBasket, Snowflake, Trash2, UtensilsCrossed, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, CheckCircle2, Image as ImageIcon, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
 import { OriginalCardModal } from './OriginalCardModal';
 import { CocktailsNeonBarBanner, YesChefNeonSign } from './BrandMotifs';
 import { canonicalName } from '../lib/ingredients';
 import {
-  matchCellShortcut,
-  matchIngredientShortcut,
-  totalMinutesSaved,
-  type ResolvedShortcut,
+  getDefaultCellLabel,
+  getDefaultIngredientHint,
+  getSmartDefaultsForRecipe,
 } from '../lib/shortcuts';
 
 interface RecipeCardProps {
@@ -50,8 +49,6 @@ interface RecipeCardProps {
   onGoToCart?: () => void;
   substitutions?: Record<string, string>;
   onOpenSubstitutions?: (ingredient: string) => void;
-  shortcuts?: ResolvedShortcut[];
-  onOpenShortcut?: (target: ResolvedShortcut | 'custom') => void;
   onMarkCooked?: () => void;
   onNextRecipe: () => void;
 }
@@ -68,8 +65,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onGoToCart,
   substitutions,
   onOpenSubstitutions,
-  shortcuts = [],
-  onOpenShortcut,
   onMarkCooked,
   onModeChange,
   onServingsChange,
@@ -101,9 +96,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     }
   };
   const headerEnriched = useMemo(() => enrichRecipe(recipe), [recipe]);
-  const savedMinutes = useMemo(() => totalMinutesSaved(shortcuts), [shortcuts]);
-  const activeShortcuts = useMemo(() => shortcuts.filter(s => s.mode === 'shortcut'), [shortcuts]);
-  const effectiveTimeMinutes = Math.max(5, headerEnriched.timeMinutes - Math.min(savedMinutes, Math.floor(headerEnriched.timeMinutes * 0.55)));
+  const smartDefaults = useMemo(() => getSmartDefaultsForRecipe(recipe), [recipe]);
   const [videoStart, setVideoStart] = useState<{ t: number; n: number } | null>(null);
   const videoRef = useRef<HTMLDivElement>(null);
   const seekVideo = (t: number) => {
@@ -459,29 +452,17 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           style={{ borderColor: 'var(--hairline)', background: 'var(--surface)' }}
         >
           {[
-            {
-              label: 'Make in',
-              value: savedMinutes > 0 ? `${effectiveTimeMinutes}m` : `${headerEnriched.timeMinutes}m`,
-              badge: savedMinutes > 0 ? `-${headerEnriched.timeMinutes - effectiveTimeMinutes}m` : null,
-            },
-            { label: 'Difficulty', value: headerEnriched.difficulty, badge: null },
-            { label: 'Items', value: `${headerEnriched.itemCount}`, badge: null },
-            { label: 'Cleanup', value: headerEnriched.cleanupLevel, badge: null },
+            { label: 'Make in', value: `${headerEnriched.timeMinutes}m` },
+            { label: 'Difficulty', value: headerEnriched.difficulty },
+            { label: 'Items', value: `${headerEnriched.itemCount}` },
+            { label: 'Cleanup', value: headerEnriched.cleanupLevel },
           ].map(stat => (
             <div key={stat.label} className="px-2.5 py-2 text-center sm:px-5 sm:py-2.5" style={{ borderColor: 'var(--hairline)' }}>
               <div className="text-[10px] font-bold tracking-[0.06em] uppercase sm:text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
                 {stat.label}
               </div>
-              <div className="font-mono-num mt-0.5 flex items-center justify-center gap-1 text-[12.5px] font-extrabold sm:text-[14px]" style={{ color: 'var(--ink)' }}>
-                <span>{stat.value}</span>
-                {stat.badge && (
-                  <span
-                    className="rounded-full px-1.5 py-px text-[10px] font-bold"
-                    style={{ background: 'var(--herb-soft)', color: 'var(--herb-deep)' }}
-                  >
-                    {stat.badge}
-                  </span>
-                )}
+              <div className="font-mono-num mt-0.5 text-[12.5px] font-extrabold sm:text-[14px]" style={{ color: 'var(--ink)' }}>
+                {stat.value}
               </div>
             </div>
           ))}
@@ -588,95 +569,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             )}
           </div>
         </div>
-
-        {/* Row 2b: Store-Bought & Frozen Shortcuts Strip (single-line swipe on outer phone, wraps cleanly on inner/desktop) */}
-        {onOpenShortcut && (
-          <div
-            className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b px-3.5 py-2 md:flex-wrap md:gap-2 md:px-6 md:py-2.5 lg:px-7"
-            style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
-          >
-            <span
-              className="mr-0.5 shrink-0 text-[10.5px] font-bold tracking-[0.05em] uppercase sm:text-[11px]"
-              style={{ color: 'var(--ink-3)' }}
-            >
-              Shortcuts
-            </span>
-            {shortcuts.map(sc => {
-              const isOn = sc.mode === 'shortcut';
-              const isFrozen = isOn && (Boolean(sc.opportunity.isFrozen) || /\bfrozen\b/i.test(sc.choice));
-              const scopeBadge =
-                sc.source === 'one-time'
-                  ? '1×'
-                  : sc.source === 'recipe-always'
-                    ? 'Recipe'
-                    : sc.source === 'all-always'
-                      ? 'All'
-                      : null;
-              const shortChoice =
-                sc.choice.length > 24 ? `${sc.choice.slice(0, 22).trim()}…` : sc.choice;
-              return (
-                <button
-                  key={sc.opportunity.id}
-                  type="button"
-                  onClick={() => onOpenShortcut(sc)}
-                  title={isOn ? `Using: ${sc.choice} (click to change)` : `Making from scratch (click to use store-bought/frozen)`}
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold whitespace-nowrap transition-all active:scale-95"
-                  style={{
-                    background: isOn
-                      ? isFrozen
-                        ? '#EFF6FF'
-                        : 'var(--herb-soft)'
-                      : 'var(--surface-raised)',
-                    borderColor: isOn
-                      ? isFrozen
-                        ? '#BFDBFE'
-                        : 'var(--herb-border)'
-                      : 'var(--hairline-strong)',
-                    color: isOn
-                      ? isFrozen
-                        ? '#1D4ED8'
-                        : 'var(--herb-deep)'
-                      : 'var(--ink-2)',
-                  }}
-                >
-                  {isOn ? (
-                    isFrozen ? (
-                      <Snowflake className="h-3 w-3 shrink-0" />
-                    ) : (
-                      <Zap className="h-3 w-3 shrink-0" />
-                    )
-                  ) : (
-                    <UtensilsCrossed className="h-3 w-3 shrink-0 opacity-70" />
-                  )}
-                  <span>
-                    {sc.opportunity.title}
-                    {isOn ? `: ${shortChoice}` : ': Scratch'}
-                  </span>
-                  {scopeBadge && (
-                    <span
-                      className="rounded-full px-1.5 py-px text-[9.5px] font-bold"
-                      style={{
-                        background: isOn ? 'rgba(0,0,0,0.08)' : 'var(--surface-muted)',
-                        color: 'inherit',
-                      }}
-                    >
-                      {scopeBadge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => onOpenShortcut('custom')}
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-dashed bg-transparent px-2.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors hover:opacity-80 active:scale-95"
-              style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
-            >
-              <Plus className="h-3 w-3" />
-              <span>Custom</span>
-            </button>
-          </div>
-        )}
 
         {/* Interactive Grid + Gmail AI-Inbox Frosted Haze Curtain */}
         <div data-rich-sound className="overflow-x-auto px-2 pt-2.5 pb-3 sm:px-6 sm:pt-5 sm:pb-6">
@@ -873,11 +765,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   const [spanStart, spanEnd] = cumulativeSpans[ci];
                   const rowStyle = `${spanStart + 1} / ${spanEnd + 2}`;
                   const verbIcon = locked ? 'lock' : classifyAction(c.label, kind);
-                  const cellShortcut = matchCellShortcut(c.label, shortcuts);
-                  const displayCellLabel =
-                    cellShortcut && cellShortcut.opportunity.cellShortcutLabel
-                      ? cellShortcut.opportunity.cellShortcutLabel(cellShortcut.choice)
-                      : c.label;
+                  const displayCellLabel = getDefaultCellLabel(c.label, smartDefaults);
                   const tm = timers[ci];
                   const timerLabel = tm ? fmtClock(tm.remainingSec) : c.timer ? `${c.timer} min` : null;
 
@@ -1022,17 +910,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                         >
                           {displayCellLabel}
                         </span>
-                        {cellShortcut && !locked && (
-                          <span
-                            className="inline-flex items-center gap-0.5 rounded-full px-1.5 py-px text-[9px] font-bold"
-                            style={{
-                              background: cellShortcut.opportunity.isFrozen ? '#EFF6FF' : 'var(--herb-soft)',
-                              color: cellShortcut.opportunity.isFrozen ? '#1D4ED8' : 'var(--herb-deep)',
-                            }}
-                          >
-                            {cellShortcut.opportunity.isFrozen ? '❄' : '⚡'} Shortcut
-                          </span>
-                        )}
 
                         {locked && c.merge && (
                           <span className="max-w-[74px] text-[9.5px] font-semibold leading-tight sm:max-w-[92px] sm:text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
@@ -1334,27 +1211,17 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                       {section.items.map((item, i) => {
                         const subKey = canonicalName(item.name) || item.name.toLowerCase().trim();
                         const activeSub = substitutions?.[subKey];
-                        const ingShortcut = !activeSub ? matchIngredientShortcut(`${item.name} ${item.note}`, shortcuts) : null;
-                        const isFrozenSc = Boolean(ingShortcut && (ingShortcut.opportunity.isFrozen || /\bfrozen\b/i.test(ingShortcut.choice)));
+                        const defaultHint = !activeSub ? getDefaultIngredientHint(`${item.name} ${item.note}`, smartDefaults) : null;
+                        const noteWithDefault = [item.note, defaultHint && !item.note.toLowerCase().includes(defaultHint.split(' ')[0]) ? defaultHint : null]
+                          .filter(Boolean)
+                          .join(' · ');
                         return (
                           <div
                             key={`ing-row-${sIdx}-${i}`}
                             className="flex min-h-[68px] items-center gap-3 rounded-2xl border px-3.5 py-2.5"
                             style={{
-                              borderColor: activeSub
-                                ? 'var(--herb-border)'
-                                : ingShortcut
-                                  ? isFrozenSc
-                                    ? '#BFDBFE'
-                                    : 'var(--herb-border)'
-                                  : 'var(--hairline)',
-                              background: activeSub
-                                ? 'color-mix(in srgb, var(--herb-soft) 45%, transparent)'
-                                : ingShortcut
-                                  ? isFrozenSc
-                                    ? 'color-mix(in srgb, #EFF6FF 55%, transparent)'
-                                    : 'color-mix(in srgb, var(--herb-soft) 32%, transparent)'
-                                  : 'transparent',
+                              borderColor: activeSub ? 'var(--herb-border)' : 'var(--hairline)',
+                              background: activeSub ? 'color-mix(in srgb, var(--herb-soft) 45%, transparent)' : 'transparent',
                             }}
                           >
                             <div
@@ -1371,24 +1238,10 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                                 <div className="mt-0.5 text-[12.5px] font-semibold" style={{ color: 'var(--herb-deep)' }}>
                                   → Using {activeSub}
                                 </div>
-                              ) : ingShortcut ? (
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenShortcut?.(ingShortcut)}
-                                  className="mt-0.5 inline-flex max-w-full cursor-pointer items-center gap-1 border-0 bg-transparent p-0 text-left text-[12px] font-semibold hover:underline"
-                                  style={{ color: isFrozenSc ? '#1D4ED8' : 'var(--herb-deep)' }}
-                                >
-                                  {isFrozenSc ? (
-                                    <Snowflake className="h-3 w-3 shrink-0" />
-                                  ) : (
-                                    <Zap className="h-3 w-3 shrink-0" />
-                                  )}
-                                  <span className="truncate">{ingShortcut.choice}</span>
-                                </button>
                               ) : (
-                                item.note && (
+                                noteWithDefault && (
                                   <div className="mt-0.5 line-clamp-2 text-[13px]" style={{ color: 'var(--ink-3)' }}>
-                                    {item.note}
+                                    {noteWithDefault}
                                   </div>
                                 )
                               )}
@@ -1481,56 +1334,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   })}
                 </div>
               </div>
-
-              {/* Active Store-Bought & Frozen Shortcut Notes */}
-              {activeShortcuts.length > 0 && (
-                <div
-                  className="rounded-2xl border p-4"
-                  style={{
-                    background: 'color-mix(in srgb, var(--herb-soft) 55%, var(--surface))',
-                    borderColor: 'var(--herb-border)',
-                  }}
-                >
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span
-                      className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase"
-                      style={{ color: 'var(--herb-deep)' }}
-                    >
-                      <Zap className="h-3.5 w-3.5" />
-                      Active shortcuts ({activeShortcuts.length})
-                    </span>
-                    {savedMinutes > 0 && (
-                      <span className="font-mono-num text-[11.5px] font-bold" style={{ color: 'var(--herb-deep)' }}>
-                        Saves ~{headerEnriched.timeMinutes - effectiveTimeMinutes}m
-                      </span>
-                    )}
-                  </div>
-                  <div className="space-y-1.5">
-                    {activeShortcuts.map(sc => (
-                      <div
-                        key={sc.opportunity.id}
-                        className="flex items-start justify-between gap-2 text-[13px] leading-snug"
-                        style={{ color: 'var(--ink)' }}
-                      >
-                        <span>
-                          <strong className="font-bold">{sc.opportunity.title}:</strong>{' '}
-                          {sc.opportunity.directionTip(sc.choice)}
-                        </span>
-                        {onOpenShortcut && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenShortcut(sc)}
-                            className="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[12px] font-semibold underline"
-                            style={{ color: 'var(--herb-deep)' }}
-                          >
-                            Edit
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {/* TapCook Phased Direction Cards */}
               <div className="space-y-4">
