@@ -151,9 +151,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
       {/* Signature Neon Collection Banners */}
       {selectedCollection === 'Cocktails & Drinks' && !query.trim() && (
-        <CocktailsNeonBarBanner
-          subtitle={`${filtered.length} house cocktails & drinks · shake, stir, clink.`}
-        />
+        <CocktailsNeonBarBanner />
       )}
       {selectedCollection === 'Asian' && !query.trim() && (
         <SendNoodsHeroBanner count={filtered.length} />

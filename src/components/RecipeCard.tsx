@@ -365,7 +365,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
         {/* Cocktails After-Hours Neon Bar Strip */}
         {kind === 'drink' && (
           <div className="px-3.5 pt-3.5 sm:px-7 sm:pt-5">
-            <CocktailsNeonBarBanner compact subtitle="House bar menu · shake hard, strain clean, clink glasses." />
+            <CocktailsNeonBarBanner compact />
           </div>
         )}
 

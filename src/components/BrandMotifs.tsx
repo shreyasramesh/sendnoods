@@ -184,13 +184,12 @@ export const LightboxPlaque: React.FC<{
 );
 
 /**
- * 6. Cocktails "It's a bar." Dark Velvet Neon Banner
- * Inspired directly by the glowing red clinking martini glasses neon + backlit "It's a bar." plaque.
+ * 6. Cocktails Dark Velvet Neon Banner
+ * Pure glowing red clinking martini glasses neon sign on opaque dark velvet.
  */
 export const CocktailsNeonBarBanner: React.FC<{
-  subtitle?: string;
   compact?: boolean;
-}> = ({ subtitle = 'Plant-based. Spirit-forward. Shake, don’t stress.', compact = false }) => {
+}> = ({ compact = false }) => {
   const neonPaths = (
     <>
       {/* Left splash drop */}
@@ -217,21 +216,21 @@ export const CocktailsNeonBarBanner: React.FC<{
   return (
     <div
       className={`relative overflow-hidden rounded-[20px] border text-center ${
-        compact ? 'px-4 py-4 sm:px-6 sm:py-5' : 'px-5 py-6 sm:px-8 sm:py-7'
+        compact ? 'px-4 py-3.5 sm:px-6 sm:py-4' : 'px-5 py-5 sm:px-8 sm:py-6'
       }`}
       style={{
         backgroundColor: '#0E0A0D',
         backgroundImage:
-          'radial-gradient(52% 68% at 50% 34%, #260B11 0%, #14090D 52%, #0B080B 100%)',
+          'radial-gradient(52% 72% at 50% 50%, #260B11 0%, #14090D 56%, #0B080B 100%)',
         borderColor: 'rgba(255, 50, 68, 0.34)',
         boxShadow: '0 16px 40px -16px rgba(0, 0, 0, 0.72)',
       }}
     >
-      <div className="relative z-10 flex flex-col items-center justify-center gap-3">
+      <div className="relative z-10 flex flex-col items-center justify-center">
         {/* Dual-layer true neon glass tube SVG: outer vivid red halo + white-hot inner filament */}
         <svg
           viewBox="0 0 260 112"
-          className={`neon-red-svg neon-flicker-in ${compact ? 'h-[68px] w-auto sm:h-[80px]' : 'h-[86px] w-auto sm:h-[102px]'}`}
+          className={`neon-red-svg neon-flicker-in ${compact ? 'h-[66px] w-auto sm:h-[78px]' : 'h-[86px] w-auto sm:h-[102px]'}`}
           fill="none"
           aria-hidden="true"
         >
@@ -242,13 +241,6 @@ export const CocktailsNeonBarBanner: React.FC<{
             {neonPaths}
           </g>
         </svg>
-
-        {/* Warm Backlit Deadpan Signboard Plaque */}
-        <LightboxPlaque size={compact ? 'sm' : 'md'}>It&apos;s a bar.</LightboxPlaque>
-
-        <p className="m-0 max-w-[420px] text-[12.5px] font-medium" style={{ color: 'rgba(255, 232, 236, 0.84)' }}>
-          {subtitle}
-        </p>
       </div>
     </div>
   );
