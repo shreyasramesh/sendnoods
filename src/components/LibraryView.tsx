@@ -88,7 +88,23 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   return (
     <PageFrame>
       <PageHeader
-        title={selectedCollection === 'All' ? 'Library' : selectedCollection}
+        title={
+          selectedCollection === 'Cocktails & Drinks' && !query.trim() ? (
+            <span className="inline-flex flex-wrap items-center gap-3 sm:gap-3.5">
+              <CocktailsNeonBarBanner />
+              <span>Cocktails &amp; Drinks</span>
+            </span>
+          ) : selectedCollection === 'Asian' && !query.trim() ? (
+            <span className="inline-flex flex-wrap items-center gap-3 sm:gap-3.5">
+              <SendNoodsHeroBanner />
+              <span>Asian</span>
+            </span>
+          ) : selectedCollection === 'All' ? (
+            'Library'
+          ) : (
+            selectedCollection
+          )
+        }
         subtitle={
           query.trim()
             ? `${filtered.length} ${filtered.length === 1 ? 'recipe matches' : 'recipes match'} “${query.trim()}”`
@@ -148,14 +164,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         onSelect={onSelectCollection}
         variant="strip"
       />
-
-      {/* Signature Neon Collection Banners */}
-      {selectedCollection === 'Cocktails & Drinks' && !query.trim() && (
-        <CocktailsNeonBarBanner />
-      )}
-      {selectedCollection === 'Asian' && !query.trim() && (
-        <SendNoodsHeroBanner />
-      )}
 
       {/* Shelves (All) or Grid (Filtered / Single Collection) */}
       {filtered.length === 0 ? (

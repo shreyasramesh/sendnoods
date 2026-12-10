@@ -362,42 +362,38 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           />
         </div>
 
-        {/* Cocktails After-Hours Neon Bar Strip */}
-        {kind === 'drink' && (
-          <div className="px-3.5 pt-3.5 sm:px-7 sm:pt-5">
-            <CocktailsNeonBarBanner compact />
-          </div>
-        )}
-
-        {/* Row 1: Clean Editorial Title + Standardized Pill Toggle */}
+        {/* Row 1: Clean Editorial Title (+ compact Neon Emblem for drinks) + Standardized Pill Toggle */}
         <div
-          className="flex flex-wrap items-start justify-between gap-2.5 border-b px-3.5 pt-3.5 pb-3 sm:gap-4 sm:px-7 sm:pt-6 sm:pb-5"
+          className="flex flex-wrap items-center justify-between gap-2.5 border-b px-3.5 pt-3.5 pb-3 sm:gap-4 sm:px-7 sm:pt-6 sm:pb-5"
           style={{ borderColor: 'var(--hairline)' }}
         >
-          <div className="min-w-0 flex-[1_1_180px] sm:flex-[1_1_300px]">
-            <div className="mb-0.5 text-[11px] font-bold tracking-[0.04em] uppercase sm:mb-1 sm:text-[12px]" style={{ color: 'var(--accent)' }}>
-              {(recipe.collections || ['Cookbook']).join(' · ')}
-            </div>
-            <h1
-              className="m-0 mb-1 text-[20px] leading-[1.14] font-extrabold tracking-[-0.028em] sm:mb-1.5 sm:text-[32px]"
-              style={{ color: 'var(--ink)', textWrap: 'balance' }}
-            >
-              {recipe.title}
-            </h1>
-            <p className="m-0 text-[12px] sm:text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
-              {recipe.serves || `${recipe.cells.length} steps`}
-            </p>
-            {recipe.source && (
-              <button
-                type="button"
-                onClick={() => seekVideo(0)}
-                className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold sm:mt-2 sm:py-1 sm:text-[12.5px]"
-                style={{ borderColor: 'var(--hairline-strong)', background: 'transparent', color: 'var(--ink-2)' }}
+          <div className="flex min-w-0 flex-[1_1_220px] items-center gap-3 sm:flex-[1_1_320px] sm:gap-4">
+            {kind === 'drink' && <CocktailsNeonBarBanner compact />}
+            <div className="min-w-0 flex-1">
+              <div className="mb-0.5 text-[11px] font-bold tracking-[0.04em] uppercase sm:mb-1 sm:text-[12px]" style={{ color: 'var(--accent)' }}>
+                {(recipe.collections || ['Cookbook']).join(' · ')}
+              </div>
+              <h1
+                className="m-0 mb-1 text-[20px] leading-[1.14] font-extrabold tracking-[-0.028em] sm:mb-1.5 sm:text-[32px]"
+                style={{ color: 'var(--ink)', textWrap: 'balance' }}
               >
-                <span aria-hidden>▶</span> From {recipe.source.channel || 'YouTube'}
-                {recipe.source.isShort ? ' · Short' : ''}
-              </button>
-            )}
+                {recipe.title}
+              </h1>
+              <p className="m-0 text-[12px] sm:text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
+                {recipe.serves || `${recipe.cells.length} steps`}
+              </p>
+              {recipe.source && (
+                <button
+                  type="button"
+                  onClick={() => seekVideo(0)}
+                  className="mt-1.5 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold sm:mt-2 sm:py-1 sm:text-[12.5px]"
+                  style={{ borderColor: 'var(--hairline-strong)', background: 'transparent', color: 'var(--ink-2)' }}
+                >
+                  <span aria-hidden>▶</span> From {recipe.source.channel || 'YouTube'}
+                  {recipe.source.isShort ? ' · Short' : ''}
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
