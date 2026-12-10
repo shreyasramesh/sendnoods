@@ -192,8 +192,8 @@ export const CocktailsNeonBarBanner: React.FC<{
   compact?: boolean;
 }> = ({ subtitle = 'Plant-based. Spirit-forward. Shake, don’t stress.', compact = false }) => (
   <div
-    className={`relative overflow-hidden rounded-[22px] border text-center ${
-      compact ? 'px-5 py-5 sm:px-7 sm:py-6' : 'px-6 py-7 sm:px-10 sm:py-9'
+    className={`relative overflow-hidden rounded-[20px] border text-center ${
+      compact ? 'px-4 py-3.5 sm:px-6 sm:py-4' : 'px-5 py-5 sm:px-8 sm:py-6'
     }`}
     style={{
       background:
@@ -306,7 +306,7 @@ export const CocktailsNeonBarBanner: React.FC<{
  */
 export const SendNoodsHeroBanner: React.FC<{ count?: number }> = ({ count }) => (
   <div
-    className="relative overflow-hidden rounded-[22px] border px-6 py-6 text-center sm:px-10 sm:py-7"
+    className="relative overflow-hidden rounded-[20px] border px-5 py-5 text-center sm:px-8 sm:py-6"
     style={{
       background:
         'radial-gradient(65% 85% at 50% 45%, rgba(72, 34, 24, 0.96) 0%, #24130D 68%, #160B08 100%)',

@@ -69,7 +69,7 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
       data-href={paths.recipe(recipe.slug)}
       whileTap={{ scale: 0.985 }}
       className={`group flex shrink-0 cursor-pointer flex-col rounded-[20px] outline-offset-4 ${
-        compactWidth ? 'w-[176px] sm:w-[196px] lg:w-[208px]' : 'w-full'
+        compactWidth ? 'w-[158px] sm:w-[178px] md:w-[184px] lg:w-[208px]' : 'w-full'
       }`}
     >
       {/* Square Airbnb Photo Container */}

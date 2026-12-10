@@ -227,12 +227,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               else setSwapTarget({ day, slotType });
             }
           }}
-          className="group -mx-2 flex cursor-pointer items-center gap-3.5 rounded-2xl px-2 py-3.5 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03] sm:gap-4"
+          className="group -mx-1.5 flex cursor-pointer items-center gap-3 rounded-2xl px-1.5 py-2.5 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03] sm:gap-3.5 md:py-3"
         >
           {/* Recipe Photo (or quiet empty slot square) */}
           {recipe ? (
             <div
-              className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-[18px] shadow-sm transition-transform group-hover:scale-[1.03] sm:h-[92px] sm:w-[92px]"
+              className="relative h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[16px] shadow-sm transition-transform group-hover:scale-[1.03] md:h-[72px] md:w-[72px] lg:h-[84px] lg:w-[84px]"
               style={{ background: 'var(--surface-muted)' }}
             >
               <DishImage recipe={recipe} />
@@ -247,7 +247,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           ) : isBuyOutside ? (
             <div
-              className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-[18px] border sm:h-[92px] sm:w-[92px]"
+              className="grid h-[66px] w-[66px] shrink-0 place-items-center rounded-[16px] border md:h-[72px] md:w-[72px] lg:h-[84px] lg:w-[84px]"
               style={{
                 background: 'var(--surface-muted)',
                 borderColor: 'var(--hairline)',
@@ -258,7 +258,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           ) : (
             <div
-              className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-[18px] border border-dashed sm:h-[92px] sm:w-[92px]"
+              className="grid h-[66px] w-[66px] shrink-0 place-items-center rounded-[16px] border border-dashed md:h-[72px] md:w-[72px] lg:h-[84px] lg:w-[84px]"
               style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-3)' }}
             >
               <Icon className="h-6 w-6 opacity-60" />
@@ -459,8 +459,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           })}
         </div>
 
-        {/* Full-Width Frameless Editorial Day Sections (Mon → Sun, Morning · Lunch · Dinner) */}
-        <div className="space-y-8">
+        {/* Outer phone: 1-column Mon→Sun · Inner unfolded square Find N5 (md+) & Desktop: 2-column side-by-side days! */}
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 md:gap-x-7 md:gap-y-7">
           {plan.days.map((d, idx) => {
             const { dayNum, monthShort, isToday } = getDayMeta(plan.weekOffset, idx);
             return (

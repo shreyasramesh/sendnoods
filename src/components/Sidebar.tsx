@@ -87,7 +87,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'plan', label: 'Plan', icon: <SlidersHorizontal className="h-[17px] w-[17px] shrink-0" /> },
   ];
 
-  const mobileTabs = primaryItems.filter(p => p.id !== 'cook' && p.id !== 'plan');
+  // Outer phone screen (< md): 5 primary thumb tabs (Home, Library, Grocery, Kitchen, Plan)
+  // Inner unfolded square screen (md..lg): ALL 7 tabs fit comfortably across the 800px dock!
+  const outerHiddenIds = new Set<AppView>(['cook', 'calendar']);
 
   return (
     <>
@@ -313,48 +315,113 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </motion.aside>
 
-      {/* Mobile Top Header */}
+      {/* Mobile & Foldable Top Header (Outer 390px + Inner 800px Square) */}
       <header
-        className="sticky top-0 z-40 flex h-[56px] items-center justify-between border-b px-4 lg:hidden"
+        className="sticky top-0 z-40 flex h-[52px] items-center justify-between gap-2 border-b px-3.5 md:px-6 lg:hidden"
         style={{ background: 'var(--bg)', borderColor: 'var(--hairline)', paddingTop: 'env(safe-area-inset-top)' }}
       >
         <button
           onClick={() => onViewChange('home')}
           aria-label="Send Noods Home"
-          className="cursor-pointer border-0 bg-transparent p-0 leading-none"
+          className="shrink-0 cursor-pointer border-0 bg-transparent p-0 leading-none"
           style={{ color: 'var(--ink)' }}
         >
           <SendNoodsWordmark compact />
         </button>
-        <div className="flex items-center gap-1">
-          <button onClick={onOpenAddVideo} aria-label="Add recipe" className="grid h-9 w-9 place-items-center rounded-lg border-0 bg-transparent" style={{ color: 'var(--accent)' }}>
+
+        {/* Inner unfolded square screen gets a roomy quick-search pill right in the top bar */}
+        <button
+          type="button"
+          onClick={onOpenCmd}
+          className="hidden h-9 max-w-[260px] flex-1 cursor-pointer items-center justify-between rounded-full border px-3.5 text-[13px] md:flex"
+          style={{
+            background: 'var(--surface-muted)',
+            borderColor: 'var(--hairline-strong)',
+            color: 'var(--ink-3)',
+          }}
+        >
+          <span className="flex items-center gap-2">
+            <Search className="h-3.5 w-3.5" />
+            <span>Search recipes…</span>
+          </span>
+        </button>
+
+        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          {/* Quick Calendar jump on outer phone screen (shown in bottom dock on inner screen) */}
+          <button
+            onClick={() => onViewChange('calendar')}
+            aria-label="Cooking calendar"
+            title="Cooking calendar"
+            className="relative grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent md:hidden"
+            style={{ color: view === 'calendar' ? 'var(--accent)' : 'var(--ink-2)' }}
+          >
+            <CalendarDays className="h-[18px] w-[18px]" />
+            {currentStreak > 0 && (
+              <span
+                className="font-mono-num absolute top-1 right-1 min-w-[14px] rounded-full px-1 text-center text-[9px] leading-[14px] font-bold"
+                style={{ background: 'var(--accent)', color: '#fff' }}
+              >
+                {currentStreak}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={onOpenAddVideo}
+            aria-label="Add recipe"
+            title="Add recipe"
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent"
+            style={{ color: 'var(--accent)' }}
+          >
             <Video className="h-[18px] w-[18px]" />
           </button>
-          <button onClick={onOpenCmd} aria-label="Search" className="grid h-9 w-9 place-items-center rounded-lg border-0 bg-transparent" style={{ color: 'var(--ink-2)' }}>
+          <button
+            onClick={onOpenCmd}
+            aria-label="Search"
+            title="Search recipes"
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent md:hidden"
+            style={{ color: 'var(--ink-2)' }}
+          >
             <Search className="h-[18px] w-[18px]" />
           </button>
-          <button onClick={onToggleSound} aria-label="Toggle sound and vibration" className="grid h-9 w-9 place-items-center rounded-lg border-0 bg-transparent" style={{ color: 'var(--ink-2)', opacity: soundOn ? 1 : 0.45 }}>
+          <button
+            onClick={onToggleSound}
+            aria-label="Toggle sound and vibration"
+            title={soundOn ? 'Mute sound' : 'Unmute sound'}
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent"
+            style={{ color: 'var(--ink-2)', opacity: soundOn ? 1 : 0.45 }}
+          >
             {soundOn ? <Volume2 className="h-[18px] w-[18px]" /> : <VolumeX className="h-[18px] w-[18px]" />}
           </button>
-          <button onClick={onCycleTheme} aria-label="Switch theme" className="grid h-9 w-9 place-items-center rounded-lg border-0 bg-transparent" style={{ color: 'var(--ink-2)' }}>
+          <button
+            onClick={onCycleTheme}
+            aria-label="Switch theme"
+            title={`Theme: ${theme === 'atelier' ? 'Light' : 'Dark'}`}
+            className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent"
+            style={{ color: 'var(--ink-2)' }}
+          >
             <SunMoon className="h-[18px] w-[18px]" />
           </button>
         </div>
       </header>
 
-      {/* Mobile 21st.dev Tubelight 5-Tab Bottom Bar (Home · Kitchen · Plan · Grocery · Library) */}
+      {/* Mobile & Foldable Floating Bottom Dock
+          Outer screen (< md): 5 roomy thumb tabs (Home · Library · Grocery · Kitchen · Plan)
+          Inner unfolded square screen (md..lg): all 7 tabs spread cleanly across 680px */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-3 left-1/2 z-50 flex w-[calc(100%-24px)] max-w-[520px] -translate-x-1/2 items-center justify-around rounded-2xl border p-1.5 lg:hidden"
+        className="fixed bottom-2.5 left-1/2 z-50 flex w-[calc(100%-20px)] max-w-[440px] -translate-x-1/2 items-center justify-around rounded-2xl border p-1.5 md:max-w-[680px] lg:hidden"
         style={{
-          background: 'var(--surface-raised)',
+          background: 'color-mix(in srgb, var(--surface-raised) 94%, transparent)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
           borderColor: 'var(--hairline-strong)',
           boxShadow: 'var(--shadow-card)',
           marginBottom: 'env(safe-area-inset-bottom)',
         }}
       >
-        {mobileTabs.map(item => {
+        {primaryItems.map(item => {
           const active = view === item.id;
+          const hiddenOnOuter = outerHiddenIds.has(item.id);
           return (
             <a
               key={item.id}
@@ -364,7 +431,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 if (item.id === 'library') onSelectCollection('All');
                 onViewChange(item.id);
               })}
-              className="relative flex flex-1 cursor-pointer flex-col items-center gap-0.5 rounded-xl border-0 bg-transparent py-1.5 text-[10.5px] font-semibold no-underline"
+              className={`relative min-h-[44px] flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border-0 bg-transparent py-1.5 text-[10.5px] font-semibold no-underline ${
+                hiddenOnOuter ? 'hidden md:flex' : 'flex'
+              }`}
               style={{ color: active ? 'var(--ink)' : 'var(--ink-3)' }}
             >
               {active && (

@@ -209,7 +209,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:grid-cols-4 md:gap-x-4 md:gap-y-6 2xl:grid-cols-5">
           {filtered.map(r => (
             <AirbnbRecipeCard
               key={r.slug}

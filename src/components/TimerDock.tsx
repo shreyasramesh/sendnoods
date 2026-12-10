@@ -24,7 +24,7 @@ export const TimerDock: React.FC<TimerDockProps> = ({
   return (
     <aside
       aria-label="Active kitchen timers"
-      className="pointer-events-none fixed right-4 left-4 bottom-20 z-50 flex flex-col gap-3 lg:right-6 lg:left-auto lg:bottom-6 lg:w-[340px]"
+      className="pointer-events-none fixed right-3 left-3 bottom-[84px] z-50 flex flex-col gap-2.5 md:right-5 md:left-auto md:bottom-[84px] md:w-[330px] lg:right-6 lg:bottom-6 lg:w-[340px]"
     >
       <AnimatePresence mode="popLayout">
         {timers.map(tm => {

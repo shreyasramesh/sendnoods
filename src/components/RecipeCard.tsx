@@ -116,12 +116,25 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const [isPhone, setIsPhone] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
   );
+  const [isFoldInner, setIsFoldInner] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 640px) and (max-width: 1023px)').matches
+      : false
+  );
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const onChange = () => setIsPhone(mq.matches);
+    const mqPhone = window.matchMedia('(max-width: 639px)');
+    const mqInner = window.matchMedia('(min-width: 640px) and (max-width: 1023px)');
+    const onChange = () => {
+      setIsPhone(mqPhone.matches);
+      setIsFoldInner(mqInner.matches);
+    };
     onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mqPhone.addEventListener('change', onChange);
+    mqInner.addEventListener('change', onChange);
+    return () => {
+      mqPhone.removeEventListener('change', onChange);
+      mqInner.removeEventListener('change', onChange);
+    };
   }, []);
   const [cooks, setCooks] = useState<1 | 2>(() => {
     try {
@@ -228,12 +241,18 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
     ? ncols <= 4
       ? `minmax(112px, 1.35fr) ${Array.from({ length: ncols }, () => 'minmax(46px, 0.72fr)').join(' ')}`
       : `minmax(104px, 1.2fr) ${Array.from({ length: ncols }, () => 'minmax(44px, 0.68fr)').join(' ')}`
-    : `minmax(220px, 1.85fr) ${Array.from({ length: ncols }, () => 'minmax(84px, 0.72fr)').join(' ')}`;
+    : isFoldInner
+      ? `minmax(176px, 1.55fr) ${Array.from({ length: ncols }, () => 'minmax(68px, 0.72fr)').join(' ')}`
+      : `minmax(220px, 1.85fr) ${Array.from({ length: ncols }, () => 'minmax(84px, 0.72fr)').join(' ')}`;
   const gridMinWidth = isPhone
     ? ncols >= 6
       ? 104 + ncols * 46 + 4
       : undefined
-    : Math.max(580, 220 + ncols * 84 + 4);
+    : isFoldInner
+      ? ncols >= 8
+        ? 176 + ncols * 68 + 4
+        : undefined
+      : Math.max(580, 220 + ncols * 84 + 4);
 
   return (
     <motion.div
@@ -570,14 +589,14 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           </div>
         </div>
 
-        {/* Row 2b: Store-Bought & Frozen Shortcuts Strip */}
+        {/* Row 2b: Store-Bought & Frozen Shortcuts Strip (single-line swipe on outer phone, wraps cleanly on inner/desktop) */}
         {onOpenShortcut && (
           <div
-            className="flex flex-wrap items-center gap-1.5 border-b px-3.5 py-2 sm:gap-2 sm:px-7 sm:py-2.5"
+            className="no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b px-3.5 py-2 md:flex-wrap md:gap-2 md:px-6 md:py-2.5 lg:px-7"
             style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
           >
             <span
-              className="mr-0.5 text-[11px] font-bold tracking-[0.05em] uppercase"
+              className="mr-0.5 shrink-0 text-[10.5px] font-bold tracking-[0.05em] uppercase sm:text-[11px]"
               style={{ color: 'var(--ink-3)' }}
             >
               Shortcuts
@@ -594,14 +613,14 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                       ? 'All'
                       : null;
               const shortChoice =
-                sc.choice.length > 26 ? `${sc.choice.slice(0, 24).trim()}…` : sc.choice;
+                sc.choice.length > 24 ? `${sc.choice.slice(0, 22).trim()}…` : sc.choice;
               return (
                 <button
                   key={sc.opportunity.id}
                   type="button"
                   onClick={() => onOpenShortcut(sc)}
                   title={isOn ? `Using: ${sc.choice} (click to change)` : `Making from scratch (click to use store-bought/frozen)`}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold transition-all active:scale-95"
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold whitespace-nowrap transition-all active:scale-95"
                   style={{
                     background: isOn
                       ? isFrozen
@@ -650,7 +669,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             <button
               type="button"
               onClick={() => onOpenShortcut('custom')}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-dashed bg-transparent px-2.5 text-[11.5px] font-semibold transition-colors hover:opacity-80 active:scale-95"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-dashed bg-transparent px-2.5 text-[11.5px] font-semibold whitespace-nowrap transition-colors hover:opacity-80 active:scale-95"
               style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
             >
               <Plus className="h-3 w-3" />
@@ -1275,54 +1294,32 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
         return (
           <section
             ref={directionsRef}
-            className="mt-8 space-y-8 rounded-[28px] border p-5 sm:p-8"
+            className="mt-5 rounded-[22px] border p-4 md:mt-6 md:rounded-[26px] md:p-6 lg:mt-8 lg:p-8"
             style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
           >
-            {/* TapCook 3-Column Stats Strip */}
+            {/* Open-Cookbook 2-Column Spread on Oppo Find N5 Inner Square Display & Desktop:
+                Sticky Scaled Ingredients on the left · Phased Directions on the right! */}
             <div
-              className="grid grid-cols-3 gap-4 border-b pb-6"
-              style={{ borderColor: 'var(--hairline)' }}
+              className={
+                isCook
+                  ? 'grid grid-cols-1 gap-7 md:grid-cols-[minmax(255px,0.88fr)_minmax(340px,1.22fr)] md:items-start md:gap-6 lg:gap-8'
+                  : 'space-y-6'
+              }
             >
-              <div>
-                <div className="text-[11px] font-bold tracking-[0.09em] uppercase" style={{ color: 'var(--ink-3)' }}>
-                  DIFFICULTY
-                </div>
-                <div className="mt-1 text-[17px] font-bold" style={{ color: 'var(--ink)' }}>
-                  {enriched.timeMinutes <= 30 ? 'Easy' : 'Medium'}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-bold tracking-[0.09em] uppercase" style={{ color: 'var(--ink-3)' }}>
-                  ITEMS
-                </div>
-                <div className="font-mono-num mt-1 text-[17px] font-bold" style={{ color: 'var(--ink)' }}>
-                  {allParsedItems.length}
-                </div>
-              </div>
-              <div>
-                <div className="text-[11px] font-bold tracking-[0.09em] uppercase" style={{ color: 'var(--ink-3)' }}>
-                  CLEANUP
-                </div>
-                <div className="mt-1 text-[17px] font-bold" style={{ color: 'var(--ink)' }}>
-                  {recipe.tracks <= 1 ? 'Minimal' : 'Moderate'}
-                </div>
-              </div>
-            </div>
-
             {/* TapCook Visual Ingredients (hidden in Shop mode — the checklist above already lists them) */}
             {isCook && (
-            <div className="space-y-6">
+            <div className="space-y-4 md:sticky md:top-[64px] md:max-h-[calc(100dvh-150px)] md:overflow-y-auto md:pr-1.5 lg:top-6 lg:max-h-[calc(100dvh-64px)]">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="m-0 text-[24px] font-extrabold tracking-[-0.025em]" style={{ color: 'var(--ink)' }}>
+                <h2 className="m-0 text-[21px] font-extrabold tracking-[-0.025em] sm:text-[24px]" style={{ color: 'var(--ink)' }}>
                   Ingredients
                 </h2>
-                <span className="text-[13px]" style={{ color: 'var(--ink-3)' }}>
-                  {allParsedItems.length} items · scaled for {displayServ} {unitWord}
+                <span className="text-[12.5px]" style={{ color: 'var(--ink-3)' }}>
+                  {allParsedItems.length} items · {displayServ} {unitWord}
                 </span>
               </div>
 
               {/* Clean Separated & Grouped Scaled Ingredient List */}
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {ingSections.map((section, sIdx) => (
                   <div key={`ing-sec-${sIdx}`}>
                     {section.title && (
@@ -1333,7 +1330,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                         {section.title}
                       </div>
                     )}
-                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2">
                       {section.items.map((item, i) => {
                         const subKey = canonicalName(item.name) || item.name.toLowerCase().trim();
                         const activeSub = substitutions?.[subKey];
@@ -1432,11 +1429,13 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             </div>
             )}
 
+            {/* Right Column of Open-Cookbook Spread: Video + Phased Directions + CTA */}
+            <div className="min-w-0 space-y-5">
             {/* Imported-from-video panel (embedded player + key moments + transcript) */}
             {recipe.source && <RecipeVideoPanel ref={videoRef} recipe={recipe} start={videoStart} onSeek={seekVideo} />}
 
             {/* TapCook Directions Header + A A A A Font-Size Switcher */}
-            <div className="space-y-4 pt-2">
+            <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="m-0 text-[24px] font-extrabold tracking-[-0.025em]" style={{ color: 'var(--ink)' }}>
@@ -1675,6 +1674,8 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                 <CheckCircle2 className="h-5 w-5" />
                 <span>{cookedBanner ? 'Marked as cooked!' : 'I cooked it'}</span>
               </button>
+            </div>
+            </div>
             </div>
           </section>
         );

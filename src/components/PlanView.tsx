@@ -112,7 +112,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 md:gap-4">
         <Panel title="Cooking for">
           <div className="flex items-center gap-3">
             <button
@@ -181,7 +181,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
           </div>
         </Panel>
 
-        <Panel title="What you can cook with" className="lg:col-span-2">
+        <Panel title="What you can cook with" className="md:col-span-2">
           <div className="flex flex-wrap gap-2">
             {EQUIPMENT_LIST.map(eq => (
               <Chip key={eq} active={settings.equipment.includes(eq)} onClick={() => toggleEquip(eq)}>
@@ -195,7 +195,7 @@ export const PlanView: React.FC<PlanViewProps> = ({
         <Panel
           title="Store-bought & frozen shortcuts"
           description="Default assumptions across all recipes. You can still override any recipe one-time, always for that recipe, or globally on any recipe card."
-          className="lg:col-span-2"
+          className="md:col-span-2"
         >
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">

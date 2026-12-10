@@ -401,7 +401,7 @@ export const GroceryView: React.FC<GroceryViewProps> = ({
           <div
             role="tablist"
             aria-label="Filter grocery list by store"
-            className="flex items-center gap-2 overflow-x-auto pb-1"
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"
           >
             <button
               type="button"
@@ -501,8 +501,8 @@ export const GroceryView: React.FC<GroceryViewProps> = ({
             </Button>
           </form>
 
-          {/* Combined list, grouped by aisle */}
-          <div className="columns-1 gap-5 xl:columns-2">
+          {/* Combined list, grouped by aisle (1-col on outer phone, 2-col spread on unfolded Find N5 inner display) */}
+          <div className="columns-1 gap-4 md:columns-2 md:gap-5">
             {byAisle.map(group => {
               const done = group.items.filter(i => checked.has(i.key)).length;
               return (
