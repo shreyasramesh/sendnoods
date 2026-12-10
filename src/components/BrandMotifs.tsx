@@ -185,12 +185,13 @@ export const LightboxPlaque: React.FC<{
 
 /**
  * 6. Cocktails Dark Velvet Neon Banner
- * Pure glowing red clinking martini glasses neon sign on opaque dark velvet.
+ * Pure glowing red clinking martini glasses neon sign on opaque dark velvet
+ * with dual-transformer electric glass-tube buzz.
  */
 export const CocktailsNeonBarBanner: React.FC<{
   compact?: boolean;
 }> = ({ compact = false }) => {
-  const neonPaths = (
+  const leftGlassPaths = (
     <>
       {/* Left splash drop */}
       <path d="M52 24 C47 18, 40 20, 44 26 C47 29, 51 27, 52 24 Z" />
@@ -200,6 +201,11 @@ export const CocktailsNeonBarBanner: React.FC<{
       <path d="M86 62 L76 92 M61 93 L91 91" />
       {/* Left hand cuff & fingers gripping stem */}
       <path d="M20 100 L52 63 C59 56, 70 54, 83 55 C95 56, 102 58, 102 62 C102 66, 94 67, 83 66 M84 66 C96 67, 103 69, 102 73 C101 76, 93 76, 82 75 M82 75 C92 76, 98 78, 96 82 C94 85, 86 85, 76 83 M43 102 L61 81" />
+    </>
+  );
+
+  const rightGlassPaths = (
+    <>
       {/* Right splash drop */}
       <path d="M174 16 C177 10, 184 12, 181 18 C179 22, 175 20, 174 16 Z" />
       {/* Right martini glass tilted left, clinking rims */}
@@ -226,19 +232,38 @@ export const CocktailsNeonBarBanner: React.FC<{
         boxShadow: '0 16px 40px -16px rgba(0, 0, 0, 0.72)',
       }}
     >
+      {/* Subtle ambient crimson wall halo pulsing with the buzzing tubes */}
+      <div
+        aria-hidden="true"
+        className="neon-wall-halo pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(44% 72% at 50% 50%, rgba(255, 30, 52, 0.24) 0%, rgba(255, 20, 42, 0.06) 52%, transparent 78%)',
+        }}
+      />
       <div className="relative z-10 flex flex-col items-center justify-center">
         {/* Dual-layer true neon glass tube SVG: outer vivid red halo + white-hot inner filament */}
         <svg
           viewBox="0 0 260 112"
-          className={`neon-red-svg neon-flicker-in ${compact ? 'h-[66px] w-auto sm:h-[78px]' : 'h-[86px] w-auto sm:h-[102px]'}`}
+          className={`neon-red-svg overflow-visible ${compact ? 'h-[66px] w-auto sm:h-[78px]' : 'h-[86px] w-auto sm:h-[102px]'}`}
           fill="none"
           aria-hidden="true"
         >
-          <g stroke="#FF1E2D" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round">
-            {neonPaths}
+          <g className="neon-buzz">
+            <g stroke="#FF1E2D" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round">
+              {leftGlassPaths}
+            </g>
+            <g stroke="#FFD8DB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              {leftGlassPaths}
+            </g>
           </g>
-          <g stroke="#FFD8DB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            {neonPaths}
+          <g className="neon-buzz-alt">
+            <g stroke="#FF1E2D" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round">
+              {rightGlassPaths}
+            </g>
+            <g stroke="#FFD8DB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              {rightGlassPaths}
+            </g>
           </g>
         </svg>
       </div>
@@ -260,18 +285,30 @@ export const SendNoodsHeroBanner: React.FC = () => (
       boxShadow: '0 16px 38px -18px rgba(0, 0, 0, 0.72)',
     }}
   >
+    {/* Ambient pink + cyan wall halo shimmering behind the tubes */}
+    <div
+      aria-hidden="true"
+      className="neon-wall-halo pointer-events-none absolute inset-0"
+      style={{
+        background:
+          'radial-gradient(38% 58% at 44% 36%, rgba(255, 46, 118, 0.22) 0%, transparent 72%), radial-gradient(42% 58% at 54% 72%, rgba(0, 229, 212, 0.16) 0%, transparent 74%)',
+      }}
+    />
     <div className="relative z-10 flex flex-col items-center justify-center">
-      <div className="neon-flicker-in inline-flex flex-col items-center">
+      <div className="inline-flex flex-col items-center">
         <div className="flex items-end gap-3">
-          <span
-            className="font-neon-script neon-pink-text -rotate-6 text-[36px] leading-none sm:text-[44px]"
-          >
-            Send
+          <span className="neon-buzz inline-block">
+            <span
+              className="font-neon-script neon-pink-text inline-block -rotate-6 text-[36px] leading-none sm:text-[44px]"
+            >
+              Send
+            </span>
           </span>
-          <NeonLipsNoodlesSvg width={58} className="-mb-3" />
+          <NeonLipsNoodlesSvg width={58} className="neon-buzz-alt -mb-3" />
         </div>
         <span
-          className="font-neon-block neon-cyan-text -mt-1 text-[44px] leading-none tracking-[0.06em] uppercase sm:text-[54px]"
+          className="font-neon-block neon-cyan-text neon-buzz-alt -mt-1 text-[44px] leading-none tracking-[0.06em] uppercase sm:text-[54px]"
+          style={{ animationDelay: '0ms, -2.4s' }}
         >
           NOODS
         </span>
@@ -281,7 +318,7 @@ export const SendNoodsHeroBanner: React.FC = () => (
 );
 
 /**
- * 8. "yes, chef!" Neon Celebration Sign (Dish Complete Banner)
+ * 8. "yes, chef!" Neon Celebration Sign (Dish Complete Overlay)
  * Inspired by the Howlin' Ray's hot-crimson neon cursive script on dark grid.
  */
 export const YesChefNeonSign: React.FC<{ compact?: boolean; className?: string }> = ({
@@ -289,7 +326,7 @@ export const YesChefNeonSign: React.FC<{ compact?: boolean; className?: string }
   className = '',
 }) => (
   <div
-    className={`neon-flicker-in mb-1.5 inline-flex flex-col items-center select-none ${className}`}
+    className={`neon-buzz mb-1.5 inline-flex flex-col items-center select-none ${className}`}
   >
     <span
       className={`font-neon-script neon-pink-text inline-block -rotate-2 leading-[1.15] ${

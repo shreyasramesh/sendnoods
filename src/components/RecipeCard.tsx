@@ -1114,21 +1114,29 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                     '0 24px 60px -12px rgba(0, 0, 0, 0.78), 0 0 32px -8px rgba(255, 46, 99, 0.32)',
                 }}
               >
-                <YesChefNeonSign />
                 <div
-                  className="mt-1 text-[16px] leading-snug font-bold text-white sm:text-[18px]"
+                  aria-hidden="true"
+                  className="neon-wall-halo pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(56% 52% at 50% 24%, rgba(255, 36, 94, 0.24) 0%, rgba(255, 20, 74, 0.06) 54%, transparent 78%)',
+                  }}
+                />
+                <YesChefNeonSign className="relative z-10" />
+                <div
+                  className="relative z-10 mt-1 text-[16px] leading-snug font-bold text-white sm:text-[18px]"
                   style={{ textWrap: 'balance' }}
                 >
                   {recipe.title} is {doneVerb}.
                 </div>
                 <p
-                  className="m-0 mt-1.5 text-[12.5px] font-medium sm:text-[13px]"
+                  className="relative z-10 m-0 mt-1.5 text-[12.5px] font-medium sm:text-[13px]"
                   style={{ color: 'rgba(255, 232, 238, 0.84)' }}
                 >
                   100% flow · +50 completion bonus · {progress.pts} total points
                 </p>
 
-                <div className="mt-5 flex w-full flex-wrap items-center justify-center gap-2.5 sm:mt-6 sm:gap-3">
+                <div className="relative z-10 mt-5 flex w-full flex-wrap items-center justify-center gap-2.5 sm:mt-6 sm:gap-3">
                   <button
                     type="button"
                     onClick={onReset}

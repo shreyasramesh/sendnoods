@@ -370,8 +370,94 @@ textarea:focus-visible {
   100% { opacity: 1; }
 }
 
+/* Realistic glass-tube electric hum + periodic transformer buzz-flicker */
+@keyframes neonTubeBuzz {
+  0%, 100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  11% { opacity: 0.96; }
+  22% { opacity: 0.99; }
+  27% { opacity: 1; transform: translate3d(0, 0, 0); }
+  28% { opacity: 0.68; transform: translate3d(0.45px, -0.25px, 0); }
+  29.2% { opacity: 1; transform: translate3d(-0.35px, 0.2px, 0); }
+  30.2% { opacity: 0.54; transform: translate3d(0.5px, 0.2px, 0); }
+  31.6% { opacity: 1; transform: translate3d(0, 0, 0); }
+  48% { opacity: 0.95; }
+  61% { opacity: 1; }
+  75% { opacity: 0.98; transform: translate3d(0, 0, 0); }
+  76.2% { opacity: 0.62; transform: translate3d(-0.45px, 0.2px, 0); }
+  77.6% { opacity: 1; transform: translate3d(0.25px, -0.15px, 0); }
+  78.8% { opacity: 0.96; transform: translate3d(0, 0, 0); }
+  89% { opacity: 0.94; }
+}
+
+/* Secondary transformer cadence (slightly out of phase for multi-tube signs) */
+@keyframes neonTubeBuzzAlt {
+  0%, 100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  18% { opacity: 0.95; }
+  41% { opacity: 1; transform: translate3d(0, 0, 0); }
+  42.2% { opacity: 0.64; transform: translate3d(-0.4px, 0.25px, 0); }
+  43.4% { opacity: 1; transform: translate3d(0.3px, -0.2px, 0); }
+  44.3% { opacity: 0.72; transform: translate3d(-0.25px, 0, 0); }
+  45.6% { opacity: 1; transform: translate3d(0, 0, 0); }
+  66% { opacity: 0.96; }
+  84% { opacity: 1; transform: translate3d(0, 0, 0); }
+  85.1% { opacity: 0.58; transform: translate3d(0.45px, -0.2px, 0); }
+  86.5% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Ambient wall glow shimmering behind buzzing glass tubes */
+@keyframes neonHaloPulse {
+  0%, 100% { opacity: 0.76; transform: scale(1); }
+  28% { opacity: 0.5; transform: scale(0.97); }
+  31% { opacity: 0.92; transform: scale(1.03); }
+  55% { opacity: 0.84; transform: scale(1.01); }
+  76% { opacity: 0.56; transform: scale(0.98); }
+  78% { opacity: 0.9; transform: scale(1.02); }
+}
+
+/* Restrained electric hum for the Dark-mode header/sidebar wordmark */
+@keyframes neonWordmarkHum {
+  0%, 100% { opacity: 1; }
+  34% { opacity: 0.95; }
+  62% { opacity: 1; }
+  63.2% { opacity: 0.74; }
+  64.5% { opacity: 1; }
+  65.4% { opacity: 0.82; }
+  66.8% { opacity: 1; }
+  88% { opacity: 0.96; }
+}
+
 .neon-flicker-in {
   animation: neonSignOn 680ms ease-out both;
+}
+
+.neon-buzz {
+  animation:
+    neonSignOn 680ms ease-out 1 both,
+    neonTubeBuzz 5.6s linear 700ms infinite;
+  will-change: opacity, transform;
+}
+
+.neon-buzz-alt {
+  animation:
+    neonSignOn 720ms ease-out 1 both,
+    neonTubeBuzzAlt 6.8s linear 740ms infinite;
+  will-change: opacity, transform;
+}
+
+.neon-wall-halo {
+  animation: neonHaloPulse 5.6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-flicker-in,
+  .neon-buzz,
+  .neon-buzz-alt,
+  .neon-wall-halo,
+  [data-theme="hearth"] .wordmark-send,
+  [data-theme="hearth"] .wordmark-noods {
+    animation: none !important;
+  }
 }
 
 /* Circular Backlit White Lightbox Medallion (Ramen Bowl 3D depth effect) */
@@ -403,14 +489,16 @@ textarea:focus-visible {
     0 6px 16px rgba(0, 0, 0, 0.42);
 }
 
-/* Dark Mode ("Late-Night Neon Kitchen") subtle neon accents */
+/* Dark Mode ("Late-Night Neon Kitchen") subtle neon accents + gentle electric hum */
 [data-theme="hearth"] .wordmark-send {
   color: #FF3B6F;
   text-shadow: 0 0 10px rgba(255, 59, 111, 0.72), 0 0 22px rgba(255, 40, 95, 0.35);
+  animation: neonWordmarkHum 7.4s linear infinite;
 }
 [data-theme="hearth"] .wordmark-noods {
   color: #25F4E6;
   text-shadow: 0 0 10px rgba(37, 244, 230, 0.65), 0 0 20px rgba(37, 244, 230, 0.28);
+  animation: neonWordmarkHum 8.6s linear -3.1s infinite;
 }
 .wordmark-send {
   color: #E61E3A;
