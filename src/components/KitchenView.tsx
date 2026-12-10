@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeftRight, BookOpen, Check, ChevronDown, ChevronUp, Flame, Plus, Search, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Check, ChevronDown, ChevronUp, Flame, Plus, Search, Sparkles, X } from 'lucide-react';
 import {
   AISLES,
   EVERYDAY_BASICS,
@@ -8,6 +8,7 @@ import {
   type CatalogItem,
 } from '../lib/ingredients';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
+import { CrossedKnivesCrest, LightboxPlaque } from './BrandMotifs';
 import { Button, Chip, PageFrame, PageHeader, SelectPill } from './ui';
 
 const CLEAN_FATS = [
@@ -212,15 +213,15 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border"
-                  style={{ background: 'var(--herb-soft)', borderColor: 'var(--herb-border)', color: 'var(--herb-deep)' }}
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border"
+                  style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline-strong)', color: 'var(--ink)' }}
                 >
-                  <ShieldCheck className="h-4.5 w-4.5" />
+                  <CrossedKnivesCrest size={26} color="var(--ink)" />
                 </span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span className="text-[14.5px] font-bold" style={{ color: 'var(--ink)' }}>
-                      Kitchen Standards — Clean Fat System
+                      Plant-Based Kitchen — Clean Fat System
                     </span>
                     <span
                       className="font-mono-num rounded-full px-2 py-0.5 text-[11px] font-bold"
@@ -561,9 +562,12 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
           );
         })}
         {groups.length === 0 && (
-          <p className="py-8 text-center text-[14px]" style={{ color: 'var(--ink-3)' }}>
-            No ingredients match.
-          </p>
+          <div className="flex flex-col items-center gap-2.5 py-8 text-center">
+            <LightboxPlaque size="sm">86&apos;d.</LightboxPlaque>
+            <p className="m-0 text-[14px]" style={{ color: 'var(--ink-3)' }}>
+              No ingredients match that search.
+            </p>
+          </div>
         )}
       </div>
     </PageFrame>

@@ -5,6 +5,7 @@ import { PageFrame, PageHeader } from './ui';
 import type { Recipe, RecipeProgress } from '../types/recipe';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
 import { AirbnbRecipeCard, AirbnbRecipeShelf } from './AirbnbRecipeShelf';
+import { CocktailsNeonBarBanner, LightboxPlaque, SendNoodsHeroBanner } from './BrandMotifs';
 
 interface LibraryViewProps {
   recipes: Recipe[];
@@ -148,14 +149,27 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         variant="strip"
       />
 
+      {/* Signature Neon Collection Banners */}
+      {selectedCollection === 'Cocktails & Drinks' && !query.trim() && (
+        <CocktailsNeonBarBanner
+          subtitle={`${filtered.length} house cocktails & drinks · shake, stir, clink.`}
+        />
+      )}
+      {selectedCollection === 'Asian' && !query.trim() && (
+        <SendNoodsHeroBanner count={filtered.length} />
+      )}
+
       {/* Shelves (All) or Grid (Filtered / Single Collection) */}
       {filtered.length === 0 ? (
         <div
-          className="rounded-2xl border p-12 text-center"
+          className="flex flex-col items-center gap-3 rounded-2xl border p-12 text-center"
           style={{ borderColor: 'var(--hairline)', background: 'var(--surface-raised)' }}
         >
-          <p className="m-0 text-[15px] font-medium" style={{ color: 'var(--ink-2)' }}>
-            {query.trim() ? <>No recipes match &ldquo;{query}&rdquo;.</> : 'No recipes in this collection yet.'}
+          <LightboxPlaque size="sm">
+            {query.trim() ? 'Zero matches.' : 'Empty shelf.'}
+          </LightboxPlaque>
+          <p className="m-0 text-[14.5px] font-medium" style={{ color: 'var(--ink-2)' }}>
+            {query.trim() ? <>Nothing matched &ldquo;{query}&rdquo; — try another craving.</> : 'No recipes in this collection yet.'}
           </p>
           {(query || selectedCollection !== 'All') && (
             <button

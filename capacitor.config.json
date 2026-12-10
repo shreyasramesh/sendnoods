@@ -1,6 +1,6 @@
 {
   "appId": "app.shefskitchen.android",
-  "appName": "Shef's Kitchen",
+  "appName": "Send Noods",
   "webDir": "dist",
   "server": {
     "url": "https://shefskitchen.vercel.app",

@@ -22,6 +22,7 @@ import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
 import { ArrowLeft, ArrowLeftRight, CheckCircle2, Image as ImageIcon, Plus, RotateCcw, ShoppingBasket, Snowflake, Trash2, UtensilsCrossed, Zap } from 'lucide-react';
 import { OriginalCardModal } from './OriginalCardModal';
+import { CocktailsNeonBarBanner, YesChefNeonSign } from './BrandMotifs';
 import { canonicalName } from '../lib/ingredients';
 import {
   matchCellShortcut,
@@ -348,6 +349,13 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             style={{ background: 'var(--herb)' }}
           />
         </div>
+
+        {/* Cocktails After-Hours Neon Bar Strip */}
+        {kind === 'drink' && (
+          <div className="px-3.5 pt-3.5 sm:px-7 sm:pt-5">
+            <CocktailsNeonBarBanner compact subtitle="House bar menu · shake hard, strain clean, clink glasses." />
+          </div>
+        )}
 
         {/* Row 1: Clean Editorial Title + Standardized Pill Toggle */}
         <div
@@ -1175,30 +1183,40 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           </div>
         </div>
 
-        {/* Dish Complete Celebration Banner */}
+        {/* Dish Complete Celebration Banner — Glowing Crimson Neon "yes, chef!" Sign */}
         {isAllDone && (
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-            className="mx-4 mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[14px] p-5 sm:mx-6"
+            className="relative mx-4 mb-6 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[18px] border p-5 sm:mx-6 sm:p-6"
             style={{
-              background: 'linear-gradient(135deg, var(--herb-solid), var(--herb-deep))',
-              color: 'var(--on-herb)',
+              background:
+                'linear-gradient(135deg, rgba(28, 10, 16, 0.98), rgba(14, 10, 14, 0.98))',
+              backgroundImage:
+                'linear-gradient(rgba(255,46,99,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,46,99,0.14) 1px, transparent 1px), radial-gradient(60% 90% at 20% 50%, rgba(255, 36, 90, 0.28), rgba(16, 10, 14, 0.98))',
+              backgroundSize: '22px 22px, 22px 22px, 100% 100%',
+              borderColor: 'rgba(255, 46, 99, 0.42)',
+              boxShadow: '0 14px 36px -14px rgba(255, 36, 90, 0.45)',
             }}
           >
-            <div>
-              <div className="font-display mb-1 text-[20px] font-semibold">
+            <div className="space-y-1.5">
+              <YesChefNeonSign compact />
+              <div className="text-[15px] font-bold text-white">
                 {recipe.title} is {doneVerb}.
               </div>
-              <p className="m-0 text-[13px] opacity-90">
-                100% flow, +50 completion bonus, {progress.pts} total points.
+              <p className="m-0 text-[12.5px]" style={{ color: 'rgba(255, 226, 234, 0.78)' }}>
+                100% flow · +50 completion bonus · {progress.pts} total points
               </p>
             </div>
             <button
               onClick={onNextRecipe}
-              className="cursor-pointer rounded-xl border-0 px-5 py-3 text-[13px] font-bold transition-transform active:scale-[0.97]"
-              style={{ background: 'var(--on-herb)', color: 'var(--herb-solid)' }}
+              className="cursor-pointer rounded-full border-0 px-5 py-3 text-[13px] font-bold transition-transform active:scale-[0.97]"
+              style={{
+                background: '#FFFFFF',
+                color: '#18181B',
+                boxShadow: '0 0 18px rgba(255, 46, 99, 0.38)',
+              }}
             >
               Next Recipe →
             </button>

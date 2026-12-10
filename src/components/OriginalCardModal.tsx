@@ -165,7 +165,7 @@ export const OriginalCardModal: React.FC<OriginalCardModalProps> = ({ recipe, op
                     }}
                   >
                     <Share2 className="h-3.5 w-3.5" />
-                    Share
+                    Send Noods
                   </button>
                 )}
                 <button

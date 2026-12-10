@@ -20,6 +20,7 @@ import {
 import type { AppView, ThemeId } from '../types/recipe';
 import { isModifiedClick, paths } from '../lib/routes';
 import { AirbnbIcon3D, collectionToIcon3D } from './AirbnbIcons3D';
+import { CrossedKnivesCrest, RamenLightboxMark, SendNoodsWordmark } from './BrandMotifs';
 
 interface SidebarProps {
   view: AppView;
@@ -42,35 +43,6 @@ interface SidebarProps {
   /** Real URL for each nav item so links can be opened in a new tab / copied */
   hrefForView?: (v: AppView) => string;
 }
-
-const ShefsWordmark: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <span className={`inline-flex items-baseline font-extrabold tracking-[-0.03em] leading-none whitespace-nowrap select-none ${className}`}>
-    <span>Shef</span>
-    <svg
-      viewBox="0 0 18 32"
-      aria-hidden
-      className="inline-block shrink-0"
-      style={{
-        height: '0.88em',
-        width: 'auto',
-        marginLeft: '-0.03em',
-        marginRight: '-0.08em',
-        transform: 'translateY(-0.22em)',
-        overflow: 'visible',
-      }}
-    >
-      {/* Red chef's knife apostrophe: handle with 3 rivets + curved belly blade */}
-      <path
-        d="M3.2 2.2 L7.0 1.2 L16.2 30.2 C11.4 25.8 6.4 19.6 2.8 13.6 L6.2 12.8 L3.2 2.2 Z"
-        fill="#E61E2A"
-      />
-      <circle cx="5.7" cy="4.7" r="0.95" fill="var(--surface)" />
-      <circle cx="6.7" cy="7.9" r="0.95" fill="var(--surface)" />
-      <circle cx="7.7" cy="11.1" r="0.95" fill="var(--surface)" />
-    </svg>
-    <span>s Kitchen</span>
-  </span>
-);
 
 export const Sidebar: React.FC<SidebarProps> = ({
   view,
@@ -130,24 +102,34 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="flex h-[60px] items-center justify-between border-b px-4"
           style={{ borderColor: 'var(--hairline)' }}
         >
-          {!collapsed && (
+          {!collapsed ? (
             <button
               onClick={() => onViewChange('home')}
-              aria-label="Shef's Kitchen Home"
-              className="font-display cursor-pointer border-0 bg-transparent p-0 text-[20px] leading-none"
+              aria-label="Send Noods Home"
+              className="cursor-pointer border-0 bg-transparent p-0 leading-none"
               style={{ color: 'var(--ink)' }}
             >
-              <ShefsWordmark />
+              <SendNoodsWordmark />
+            </button>
+          ) : (
+            <button
+              onClick={() => onViewChange('home')}
+              aria-label="Send Noods Home"
+              className="mx-auto cursor-pointer border-0 bg-transparent p-0"
+            >
+              <RamenLightboxMark size={30} />
             </button>
           )}
           <button
             onClick={onToggleCollapse}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors active:scale-95"
-            style={{ color: 'var(--ink-3)', marginLeft: collapsed ? 'auto' : 0, marginRight: collapsed ? 'auto' : 0 }}
+            className={`grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors active:scale-95 ${
+              collapsed ? 'hidden' : ''
+            }`}
+            style={{ color: 'var(--ink-3)' }}
           >
-            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            <PanelLeftClose className="h-4 w-4" />
           </button>
         </div>
 
@@ -283,11 +265,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        {/* Footer Utilities */}
+        {/* Footer Utilities + Plant-Based Crossed Knives Crest */}
+        {!collapsed && (
+          <div
+            className="mx-3 mb-2 flex items-center gap-2 rounded-xl border px-2.5 py-1.5"
+            style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+          >
+            <CrossedKnivesCrest size={20} color="var(--ink)" />
+            <span className="text-[10.5px] font-bold tracking-[0.06em] uppercase" style={{ color: 'var(--ink-2)' }}>
+              Plant-Based Kitchen
+            </span>
+          </div>
+        )}
         <div
           className="mt-auto flex items-center justify-between gap-1 border-t p-3"
           style={{ borderColor: 'var(--hairline)', flexDirection: collapsed ? 'column' : 'row' }}
         >
+          {collapsed && (
+            <button
+              onClick={onToggleCollapse}
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+              className="mb-1 grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent"
+              style={{ color: 'var(--ink-3)' }}
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          )}
           <button
             onClick={onToggleSound}
             title={soundOn ? 'Mute sound' : 'Unmute sound'}
@@ -316,11 +320,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
       >
         <button
           onClick={() => onViewChange('home')}
-          aria-label="Shef's Kitchen Home"
-          className="font-display cursor-pointer border-0 bg-transparent p-0 text-[19px] leading-none"
+          aria-label="Send Noods Home"
+          className="cursor-pointer border-0 bg-transparent p-0 leading-none"
           style={{ color: 'var(--ink)' }}
         >
-          <ShefsWordmark />
+          <SendNoodsWordmark compact />
         </button>
         <div className="flex items-center gap-1">
           <button onClick={onOpenAddVideo} aria-label="Add recipe" className="grid h-9 w-9 place-items-center rounded-lg border-0 bg-transparent" style={{ color: 'var(--accent)' }}>

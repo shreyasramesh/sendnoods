@@ -4,6 +4,7 @@ import type { Recipe } from '../types/recipe';
 import { AISLES, getStorageTip, GROCERY_STORES, STORE_BY_ID, type CartGroceryItem, type GroceryStore, type StorageTip } from '../lib/ingredients';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { DishImage } from './DishImage';
+import { LightboxPlaque } from './BrandMotifs';
 import { Button, PageFrame, PageHeader, SelectPill } from './ui';
 
 type StoreFilter = 'all' | GroceryStore;
@@ -221,13 +222,13 @@ export const GroceryView: React.FC<GroceryViewProps> = ({
       />
 
       {empty ? (
-        <div className="rounded-2xl border p-10 text-center" style={{ borderColor: 'var(--hairline)', background: 'var(--surface)' }}>
-          <ShoppingBasket className="mx-auto h-8 w-8" style={{ color: 'var(--ink-3)' }} />
-          <h2 className="mt-3 mb-1 text-[17px] font-semibold" style={{ color: 'var(--ink)' }}>
-            Nothing to shop for yet
+        <div className="flex flex-col items-center rounded-2xl border p-10 text-center" style={{ borderColor: 'var(--hairline)', background: 'var(--surface)' }}>
+          <LightboxPlaque size="sm">Fridge looking tragic.</LightboxPlaque>
+          <h2 className="mt-4 mb-1 text-[17px] font-semibold" style={{ color: 'var(--ink)' }}>
+            Nothing in the cart yet
           </h2>
           <p className="m-0 mx-auto max-w-[420px] text-[14px]" style={{ color: 'var(--ink-2)' }}>
-            Open any recipe and tap <b>Add to cart</b>. Add as many as you like — their ingredients are combined into one list here.
+            Open any recipe and tap <b>Add to cart</b> — we&apos;ll combine everything (including your frozen &amp; store-bought shortcuts) into one clean list.
           </p>
           {weekDinnerCount > 0 && (
             <div className="mt-5">

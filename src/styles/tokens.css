@@ -5,6 +5,8 @@
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-neon-script: 'Pacifico', cursive;
+  --font-neon-block: 'Oswald', 'Plus Jakarta Sans', sans-serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
@@ -314,3 +316,96 @@ textarea:focus-visible {
   .ai-page-enter { animation: ai-fade 200ms ease-out backwards; }
 }
 @keyframes ai-fade { from { opacity: 0; } }
+
+/* ------------------------------------------------------------------
+   Send Noods — Neon Signage, Backlit Lightbox & After-Hours Dark Mode
+   ------------------------------------------------------------------ */
+.font-neon-script { font-family: var(--font-neon-script); }
+.font-neon-block { font-family: var(--font-neon-block); }
+
+.neon-pink-text {
+  color: #FF2E63;
+  text-shadow:
+    0 0 6px rgba(255, 46, 99, 0.85),
+    0 0 18px rgba(255, 46, 99, 0.65),
+    0 0 36px rgba(255, 20, 80, 0.45);
+}
+
+.neon-cyan-text {
+  color: #25F4E6;
+  text-shadow:
+    0 0 6px rgba(37, 244, 230, 0.85),
+    0 0 18px rgba(37, 244, 230, 0.60),
+    0 0 34px rgba(0, 210, 200, 0.40);
+}
+
+.neon-red-svg {
+  filter:
+    drop-shadow(0 0 3px rgba(255, 65, 54, 0.95))
+    drop-shadow(0 0 10px rgba(255, 36, 52, 0.72))
+    drop-shadow(0 0 22px rgba(220, 18, 36, 0.45));
+}
+
+.neon-pink-svg {
+  filter:
+    drop-shadow(0 0 3px rgba(255, 70, 125, 0.92))
+    drop-shadow(0 0 10px rgba(255, 36, 96, 0.65));
+}
+
+@keyframes neonSignOn {
+  0% { opacity: 0.25; }
+  14% { opacity: 1; }
+  22% { opacity: 0.42; }
+  34% { opacity: 1; }
+  42% { opacity: 0.78; }
+  100% { opacity: 1; }
+}
+
+.neon-flicker-in {
+  animation: neonSignOn 680ms ease-out both;
+}
+
+/* Circular Backlit White Lightbox Medallion (Ramen Bowl 3D depth effect) */
+.lightbox-medallion {
+  background: radial-gradient(circle at 46% 42%, #FFFFFF 0%, #FFFFFF 68%, #EEF1F4 100%);
+  box-shadow:
+    inset 0 0 10px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.22),
+    0 0 0 2.5px #18181B;
+}
+
+[data-theme="hearth"] .lightbox-medallion {
+  box-shadow:
+    inset 0 0 12px rgba(255, 255, 255, 1),
+    0 0 16px rgba(255, 255, 255, 0.26),
+    0 4px 14px rgba(0, 0, 0, 0.65),
+    0 0 0 2.5px #27272A;
+}
+
+/* Deadpan Backlit Plaque ("It's a bar.", witty empty states) */
+.plaque-sign {
+  background: linear-gradient(180deg, #FFFDF5 0%, #F7F1E1 100%);
+  color: #1F1E1C;
+  border: 2.5px solid #5A4232;
+  box-shadow:
+    inset 0 0 14px rgba(255, 245, 214, 0.92),
+    0 0 18px rgba(255, 232, 180, 0.24),
+    0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+/* Dark Mode ("Late-Night Neon Kitchen") subtle neon accents */
+[data-theme="hearth"] .wordmark-send {
+  color: #FF3B6F;
+  text-shadow: 0 0 10px rgba(255, 59, 111, 0.72), 0 0 22px rgba(255, 40, 95, 0.35);
+}
+[data-theme="hearth"] .wordmark-noods {
+  color: #25F4E6;
+  text-shadow: 0 0 10px rgba(37, 244, 230, 0.65), 0 0 20px rgba(37, 244, 230, 0.28);
+}
+.wordmark-send {
+  color: #E61E3A;
+}
+.wordmark-noods {
+  color: var(--ink);
+}

@@ -173,20 +173,53 @@ export async function svgToPngBlob(svgText: string): Promise<{ blob: Blob; width
       el.src = svgUrl;
     });
 
+    const footerH = Math.round(44 * scale);
     const canvas = document.createElement('canvas');
     canvas.width = outW;
-    canvas.height = outH;
+    canvas.height = outH + footerH;
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas 2D context unavailable');
 
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, outW, outH);
+    ctx.fillRect(0, 0, outW, outH + footerH);
     ctx.drawImage(img, 0, 0, outW, outH);
+
+    // Subtle Crossroads-inspired crossed chef's knives stamp + Send Noods plant-based footer
+    const cy = outH + footerH / 2;
+    const cx = outW / 2;
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = Math.max(1, scale);
+    ctx.beginPath();
+    ctx.moveTo(Math.round(28 * scale), outH + Math.round(4 * scale));
+    ctx.lineTo(outW - Math.round(28 * scale), outH + Math.round(4 * scale));
+    ctx.stroke();
+
+    // Draw tiny crossed knives icon left of the label
+    const ks = 13 * scale;
+    const kx = cx - 104 * scale;
+    ctx.save();
+    ctx.translate(kx, cy);
+    ctx.strokeStyle = '#18181B';
+    ctx.lineWidth = 2.2 * scale;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-ks * 0.55, -ks * 0.55);
+    ctx.lineTo(ks * 0.55, ks * 0.55);
+    ctx.moveTo(ks * 0.55, -ks * 0.55);
+    ctx.lineTo(-ks * 0.55, ks * 0.55);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#18181B';
+    ctx.font = `700 ${Math.round(13 * scale)}px "Plus Jakarta Sans", -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SEND NOODS  ·  PLANT-BASED KITCHEN', cx + 10 * scale, cy + 1 * scale);
 
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Canvas PNG export failed'))), 'image/png', 1);
     });
-    return { blob, width, height };
+    return { blob, width, height: height + 44 };
   } finally {
     URL.revokeObjectURL(svgUrl);
   }
