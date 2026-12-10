@@ -40,6 +40,17 @@ import { TimerDock } from './components/TimerDock';
 import { CommandPalette } from './components/CommandPalette';
 import { AddRecipeModal } from './components/AddRecipeModal';
 import { SubstitutionModal } from './components/SubstitutionModal';
+import { ShortcutModal } from './components/ShortcutModal';
+import {
+  DEFAULT_GLOBAL_SHORTCUTS,
+  DEFAULT_SHORTCUT_STORE,
+  resolveRecipeShortcuts,
+  shortcutGroceryMapForRecipes,
+  type PreferenceScope,
+  type ResolvedShortcut,
+  type ShortcutPreference,
+  type ShortcutStore,
+} from './lib/shortcuts';
 import { deleteRecipeFromCloud, fetchCloudRecipes, getPasscode, PasscodeError, saveRecipeToCloud, setPasscode, syncFromNotion } from './lib/videoImport';
 
 const LS_KEY = 'yesschef-full-v1';
@@ -147,6 +158,24 @@ export const App: React.FC = () => {
     const saved = PERSISTED_STATE?.recipeAlwaysSubs;
     return saved && typeof saved === 'object' ? saved : {};
   });
+  /** Store-bought, frozen, & custom prep shortcut preferences (defaults + all-always + recipe-always + one-time) */
+  const [shortcutStore, setShortcutStore] = useState<ShortcutStore>(() => {
+    const saved = PERSISTED_STATE?.shortcutStore;
+    if (saved && typeof saved === 'object') {
+      return {
+        defaults: { ...DEFAULT_GLOBAL_SHORTCUTS, ...(saved.defaults || {}) },
+        globalPrefs: saved.globalPrefs && typeof saved.globalPrefs === 'object' ? saved.globalPrefs : {},
+        recipeAlwaysPrefs: saved.recipeAlwaysPrefs && typeof saved.recipeAlwaysPrefs === 'object' ? saved.recipeAlwaysPrefs : {},
+        recipeOneTimePrefs: saved.recipeOneTimePrefs && typeof saved.recipeOneTimePrefs === 'object' ? saved.recipeOneTimePrefs : {},
+      };
+    }
+    return DEFAULT_SHORTCUT_STORE;
+  });
+  const [shortcutModalTarget, setShortcutModalTarget] = useState<{
+    target: ResolvedShortcut | 'custom';
+    recipeSlug?: string;
+    recipeTitle?: string;
+  } | null>(null);
   const [cookedLog, setCookedLog] = useState<CookedLog>(() => {
     const saved = PERSISTED_STATE?.cookedLog;
     return saved && typeof saved === 'object' ? saved : {};
@@ -235,6 +264,7 @@ export const App: React.FC = () => {
           substitutions,
           recipeOneTimeSubs,
           recipeAlwaysSubs,
+          shortcutStore,
           cookedLog,
           customRecipes,
         })
@@ -242,7 +272,7 @@ export const App: React.FC = () => {
     } catch {
       // ignore
     }
-  }, [activeSlug, theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, cookedLog, customRecipes]);
+  }, [activeSlug, theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, shortcutStore, cookedLog, customRecipes]);
 
   // Load all 134 Notion recipes
   useEffect(() => {
@@ -548,6 +578,10 @@ export const App: React.FC = () => {
   // Android hardware / gesture Back button: close modals -> exit cook -> return Home -> exit app
   useEffect(() => {
     return installAndroidBackHandler(() => {
+      if (shortcutModalTarget) {
+        setShortcutModalTarget(null);
+        return true;
+      }
       if (subTarget) {
         setSubTarget(null);
         return true;
@@ -570,7 +604,7 @@ export const App: React.FC = () => {
       }
       return false;
     });
-  }, [subTarget, cmdOpen, videoModalOpen, view, returnView]);
+  }, [shortcutModalTarget, subTarget, cmdOpen, videoModalOpen, view, returnView]);
 
   const countsByCollection = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -745,13 +779,98 @@ export const App: React.FC = () => {
         }
         return next;
       });
-      // Clear any one-time substitutions for this recipe now that the cook is done
+      // Clear any one-time substitutions & one-time shortcuts for this recipe now that the cook is done
       setRecipeOneTimeSubs(prev => {
         if (!prev[recipe.slug]) return prev;
         const next = { ...prev };
         delete next[recipe.slug];
         return next;
       });
+      setShortcutStore(prev => {
+        if (!prev.recipeOneTimePrefs[recipe.slug]) return prev;
+        const nextOneTime = { ...prev.recipeOneTimePrefs };
+        delete nextOneTime[recipe.slug];
+        return { ...prev, recipeOneTimePrefs: nextOneTime };
+      });
+    },
+    [showToast]
+  );
+
+  const handleSaveShortcut = useCallback(
+    (slotId: string, pref: ShortcutPreference | null, scope: PreferenceScope, recipeSlug?: string) => {
+      setShortcutStore(prev => {
+        const dropNested = (
+          map: Record<string, Record<string, ShortcutPreference>>,
+          slug: string
+        ): Record<string, Record<string, ShortcutPreference>> => {
+          if (!map[slug]?.[slotId]) return map;
+          const inner = { ...map[slug] };
+          delete inner[slotId];
+          const copy = { ...map };
+          if (Object.keys(inner).length === 0) delete copy[slug];
+          else copy[slug] = inner;
+          return copy;
+        };
+
+        if (!pref) {
+          let nextGlobal = prev.globalPrefs;
+          let nextRecipeAlways = prev.recipeAlwaysPrefs;
+          let nextOneTime = prev.recipeOneTimePrefs;
+          if (recipeSlug) {
+            const hadLocal = Boolean(nextOneTime[recipeSlug]?.[slotId] || nextRecipeAlways[recipeSlug]?.[slotId]);
+            nextOneTime = dropNested(nextOneTime, recipeSlug);
+            nextRecipeAlways = dropNested(nextRecipeAlways, recipeSlug);
+            if (!hadLocal && nextGlobal[slotId]) {
+              nextGlobal = { ...nextGlobal };
+              delete nextGlobal[slotId];
+            }
+          } else if (nextGlobal[slotId]) {
+            nextGlobal = { ...nextGlobal };
+            delete nextGlobal[slotId];
+          }
+          return { ...prev, globalPrefs: nextGlobal, recipeAlwaysPrefs: nextRecipeAlways, recipeOneTimePrefs: nextOneTime };
+        }
+
+        if (scope === 'one-time' && recipeSlug) {
+          return {
+            ...prev,
+            recipeOneTimePrefs: {
+              ...prev.recipeOneTimePrefs,
+              [recipeSlug]: { ...(prev.recipeOneTimePrefs[recipeSlug] || {}), [slotId]: pref },
+            },
+            recipeAlwaysPrefs: dropNested(prev.recipeAlwaysPrefs, recipeSlug),
+          };
+        }
+        if (scope === 'recipe-always' && recipeSlug) {
+          return {
+            ...prev,
+            recipeAlwaysPrefs: {
+              ...prev.recipeAlwaysPrefs,
+              [recipeSlug]: { ...(prev.recipeAlwaysPrefs[recipeSlug] || {}), [slotId]: pref },
+            },
+            recipeOneTimePrefs: dropNested(prev.recipeOneTimePrefs, recipeSlug),
+          };
+        }
+        return {
+          ...prev,
+          globalPrefs: { ...prev.globalPrefs, [slotId]: pref },
+          recipeOneTimePrefs: recipeSlug ? dropNested(prev.recipeOneTimePrefs, recipeSlug) : prev.recipeOneTimePrefs,
+          recipeAlwaysPrefs: recipeSlug ? dropNested(prev.recipeAlwaysPrefs, recipeSlug) : prev.recipeAlwaysPrefs,
+        };
+      });
+
+      if (!pref) {
+        showToast('Shortcut reset to default');
+      } else {
+        const label = pref.mode === 'scratch' ? 'From scratch' : pref.choice;
+        const scopeMsg =
+          scope === 'one-time' && recipeSlug
+            ? 'one time'
+            : scope === 'recipe-always' && recipeSlug
+              ? 'always for this recipe'
+              : 'always for all recipes';
+        showToast(`Saved: ${label} (${scopeMsg})`);
+      }
     },
     [showToast]
   );
@@ -1162,6 +1281,14 @@ export const App: React.FC = () => {
                 onOpenSubstitutions={ing =>
                   setSubTarget({ ingredient: ing, recipeSlug: activeRecipe.slug, recipeTitle: activeRecipe.title })
                 }
+                shortcuts={resolveRecipeShortcuts(activeRecipe, shortcutStore)}
+                onOpenShortcut={target =>
+                  setShortcutModalTarget({
+                    target,
+                    recipeSlug: activeRecipe.slug,
+                    recipeTitle: activeRecipe.title,
+                  })
+                }
                 onMarkCooked={() => logCookedDish(toDateKey(new Date()), activeRecipe)}
                 onReset={() => {
                   updateProgress(activeRecipe, p => ({ ...p, done: [], shop: [], streak: 0, pts: 0, prevUnlocked: false }));
@@ -1171,6 +1298,12 @@ export const App: React.FC = () => {
                     const next = { ...prev };
                     delete next[activeRecipe.slug];
                     return next;
+                  });
+                  setShortcutStore(prev => {
+                    if (!prev.recipeOneTimePrefs[activeRecipe.slug]) return prev;
+                    const nextOneTime = { ...prev.recipeOneTimePrefs };
+                    delete nextOneTime[activeRecipe.slug];
+                    return { ...prev, recipeOneTimePrefs: nextOneTime };
                   });
                   showToast('Card reset');
                 }}
@@ -1251,16 +1384,22 @@ export const App: React.FC = () => {
                   setCart(prev => [...new Set([...prev, ...weekDinnerSlugs])]);
                   showToast(`Added ${weekDinnerSlugs.length} dinners to cart`);
                 }}
-                substitutions={{
-                  ...substitutions,
-                  ...Object.assign(
-                    {},
-                    ...cart.map(slug => ({
-                      ...(recipeAlwaysSubs[slug] || {}),
-                      ...(recipeOneTimeSubs[slug] || {}),
-                    }))
-                  ),
-                }}
+                substitutions={(() => {
+                  const cartRecs = cart.map(slug => bySlug[slug]).filter(Boolean);
+                  const scMap = shortcutGroceryMapForRecipes(cartRecs, shortcutStore);
+                  const scEntries = Object.fromEntries(Object.entries(scMap).map(([k, v]) => [k, v.label]));
+                  return {
+                    ...scEntries,
+                    ...substitutions,
+                    ...Object.assign(
+                      {},
+                      ...cart.map(slug => ({
+                        ...(recipeAlwaysSubs[slug] || {}),
+                        ...(recipeOneTimeSubs[slug] || {}),
+                      }))
+                    ),
+                  };
+                })()}
                 onOpenSubstitutions={ing => setSubTarget({ ingredient: ing })}
               />
             )}
@@ -1292,6 +1431,19 @@ export const App: React.FC = () => {
                   handleRebuildWeek();
                   setView('home');
                 }}
+                shortcutStore={shortcutStore}
+                bySlug={bySlug}
+                onUpdateShortcutDefaults={patch => {
+                  setShortcutStore(prev => ({
+                    ...prev,
+                    defaults: { ...prev.defaults, ...patch },
+                  }));
+                  showToast('Updated global cooking defaults');
+                }}
+                onAddGlobalShortcut={() => setShortcutModalTarget({ target: 'custom' })}
+                onRemoveShortcut={(slotId, scope, recipeSlug) =>
+                  handleSaveShortcut(slotId, null, scope, recipeSlug)
+                }
               />
             )}
           </AnimatePresence>
@@ -1404,6 +1556,15 @@ export const App: React.FC = () => {
           }
         }}
         onClose={() => setSubTarget(null)}
+      />
+
+      <ShortcutModal
+        target={shortcutModalTarget?.target || null}
+        recipeTitle={shortcutModalTarget?.recipeTitle || null}
+        onSave={(slotId, pref, scope) =>
+          handleSaveShortcut(slotId, pref, scope, shortcutModalTarget?.recipeSlug)
+        }
+        onClose={() => setShortcutModalTarget(null)}
       />
 
       <TimerDock

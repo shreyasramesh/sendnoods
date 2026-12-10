@@ -32,11 +32,15 @@ export const SubstitutionModal: React.FC<SubstitutionModalProps> = ({
 }) => {
   const showScopePicker = Boolean(recipeTitle);
   const [scope, setScope] = useState<SubstitutionScope>(activeScope || 'one-time');
+  const [customSub, setCustomSub] = useState('');
 
   useEffect(() => {
     if (!ingredient) return;
     setScope(activeScope || (recipeTitle ? 'one-time' : 'all-always'));
-  }, [ingredient, activeScope, recipeTitle]);
+    const curOpts = getSubstitutions(ingredient);
+    const matchesPreset = Boolean(selectedReplacement && curOpts.some(o => o.name === selectedReplacement));
+    setCustomSub(selectedReplacement && !matchesPreset ? selectedReplacement : '');
+  }, [ingredient, activeScope, recipeTitle, selectedReplacement]);
 
   useEffect(() => {
     if (!ingredient) return;
@@ -243,6 +247,48 @@ export const SubstitutionModal: React.FC<SubstitutionModalProps> = ({
               </button>
             );
           })}
+
+          {/* Custom store-bought / frozen / specific brand replacement */}
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              const trimmed = customSub.trim();
+              if (!trimmed) return;
+              onSelect(trimmed, effectiveScope);
+              onClose();
+            }}
+            className="rounded-2xl border p-3"
+            style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+          >
+            <label
+              className="mb-1.5 block text-[11.5px] font-bold tracking-[0.04em] uppercase"
+              style={{ color: 'var(--ink-2)' }}
+            >
+              Or use a specific store-bought / frozen brand
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={customSub}
+                onChange={e => setCustomSub(e.target.value)}
+                placeholder={`e.g. Frozen ${displayName.toLowerCase()}, store-bought brand…`}
+                className="min-w-0 flex-1 rounded-xl border px-3 py-2 text-[13.5px] outline-none"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: 'var(--hairline-strong)',
+                  color: 'var(--ink)',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={!customSub.trim()}
+                className="shrink-0 cursor-pointer rounded-xl border-0 px-3.5 py-2 text-[13px] font-bold transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-45"
+                style={{ background: 'var(--ink)', color: 'var(--bg)' }}
+              >
+                Use
+              </button>
+            </div>
+          </form>
         </div>
 
         {/* Footer */}
