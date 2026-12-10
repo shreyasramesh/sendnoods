@@ -332,3 +332,132 @@ export const YesChefNeonSign: React.FC<{ compact?: boolean; className?: string }
     </span>
   </div>
 );
+
+/**
+ * 9. Empty Cart Neon Sign — Sad Dog Sitting & Staring Into an Open Empty Refrigerator
+ * Styled in the exact "Send NOODS" hot-pink + electric-cyan neon palette with dual-transformer buzz.
+ */
+export const SadDogEmptyFridgeNeonSign: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const sadDogPaths = (
+    <>
+      {/* Expressive puppy head looking right & slightly up at the empty fridge */}
+      <path d="M74 68 C73 53, 86 44, 100 47 C110 49, 114 57, 115 62 L126 65 C129 66, 129 72, 124 75 L112 77 C108 79, 104 80, 100 80" />
+      {/* Sad floppy droopy ear hanging low along the cheek */}
+      <path d="M87 56 C78 58, 72 68, 74 80 C76 86, 83 86, 86 80 C89 74, 89 64, 89 59" />
+      {/* Sad puppy eyebrow sloping DOWN toward the ear (wistful puppy-dog eyes, never angry!) */}
+      <path d="M98 59 C101 57, 105 55, 108 55" />
+      <circle cx="105" cy="63" r="1.9" />
+      <circle cx="126.5" cy="67" r="1.9" />
+      {/* Gentle sad downturned pout */}
+      <path d="M113 75 C115 73.5, 118 73.5, 120 75.5" />
+      {/* Curved sitting back + tucked hind haunch resting on the floor */}
+      <path d="M76 81 C63 90, 56 104, 58 119 C59 126, 65 130, 74 130 H88" />
+      {/* Tucked hind thigh curve & paw */}
+      <path d="M74 108 C83 108, 88 115, 86 125 C85 129, 89 130, 94 130" />
+      {/* Front chest + straight front leg & little paw */}
+      <path d="M106 81 C108 93, 106 109, 105 126 C105 129, 109 130, 115 130" />
+      <path d="M97 95 L97 127" />
+      {/* Sad drooping tail resting low on the floor */}
+      <path d="M58 122 C48 124, 41 128, 34 125" />
+    </>
+  );
+
+  const emptyFridgePaths = (
+    <>
+      {/* Retro-rounded refrigerator outer body */}
+      <rect x="164" y="18" width="66" height="112" rx="9" />
+      {/* Top freezer section door (closed) + small handle */}
+      <path d="M164 46 H230" />
+      <path d="M174 30 V38" />
+      {/* Open fridge interior cavity (completely empty shelves!) */}
+      <path d="M171 68 H223" />
+      <path d="M171 89 H223" />
+      <path d="M171 110 H223" />
+      {/* Swung-open fridge door angled outward to the right */}
+      <path d="M230 46 L262 56 V136 L230 130" />
+      {/* Empty door racks on the open door */}
+      <path d="M237 74 L256 79" />
+      <path d="M237 98 L256 103" />
+      <path d="M237 118 L256 123" />
+      {/* Empty little dog bowl sitting between the dog and the open fridge */}
+      <path d="M126 122 H152 L149 130 H129 L126 122 Z" />
+      {/* Subtle neon floor line */}
+      <path d="M26 135 H226" />
+    </>
+  );
+
+  const coldLightPaths = (
+    <>
+      {/* Glowing interior fridge ceiling bulb + delicate light rays inside the empty fridge */}
+      <path d="M192 48 C192 53, 202 53, 202 48" />
+      <path d="M186 55 L182 59" />
+      <path d="M197 56 V61" />
+      <path d="M208 55 L212 59" />
+      {/* Single tiny glistening puppy teardrop under the sad eye */}
+      <path d="M107 69 C105.5 71.5, 108.5 71.5, 107 69 Z" />
+    </>
+  );
+
+  return (
+    <div
+      aria-label="Neon sign of a sad dog looking at an open empty refrigerator"
+      className={`neon-plaque relative inline-flex w-fit max-w-full items-center justify-center overflow-hidden rounded-[20px] border px-5 py-4 sm:px-8 sm:py-5 ${className}`}
+    >
+      {/* Send NOODS dual-color ambient wall halo: hot-pink behind pup, icy cyan spilling from fridge */}
+      <div
+        aria-hidden="true"
+        className="neon-wall-halo pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(46% 72% at 32% 62%, rgba(255, 46, 136, 0.24) 0%, transparent 74%), radial-gradient(54% 82% at 72% 54%, rgba(0, 229, 212, 0.24) 0%, transparent 76%)',
+        }}
+      />
+      <svg
+        viewBox="18 10 256 134"
+        className="relative z-10 block h-[116px] w-auto max-w-full overflow-visible sm:h-[138px]"
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Soft cold light cone spilling from the open fridge toward the sad pup */}
+        <polygon
+          points="164,48 118,128 164,128"
+          fill="url(#fridge-cold-glow)"
+          opacity="0.45"
+        />
+        <defs>
+          <linearGradient id="fridge-cold-glow" x1="164" y1="88" x2="118" y2="110" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#00E5D4" stopOpacity="0.48" />
+            <stop offset="100%" stopColor="#00E5D4" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        {/* Open Empty Refrigerator — Electric Cyan Neon (Transformer 1) */}
+        <g className="neon-cyan-svg neon-buzz">
+          <g stroke="var(--nt-cyan)" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round">
+            {emptyFridgePaths}
+          </g>
+          <g stroke="var(--nt-cyan-core)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            {emptyFridgePaths}
+          </g>
+        </g>
+
+        {/* Cold interior bulb & light rays — Glowing White-Cyan */}
+        <g className="neon-cyan-svg neon-buzz" style={{ animationDelay: '0ms, -1.2s' }}>
+          <g stroke="#FFFDF7" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.92">
+            {coldLightPaths}
+          </g>
+        </g>
+
+        {/* Sad Dog Sitting & Staring — Hot Pink Neon (Transformer 2) */}
+        <g className="neon-pink-svg neon-buzz-alt">
+          <g stroke="var(--nt-pink)" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round">
+            {sadDogPaths}
+          </g>
+          <g stroke="var(--nt-pink-core)" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
+            {sadDogPaths}
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+};
