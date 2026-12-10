@@ -448,6 +448,86 @@ textarea:focus-visible {
     0 0 28px rgba(0, 216, 200, 0.72);
 }
 
+.neon-red-text {
+  color: #DF0A2E;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.85),
+    0 0 6px rgba(255, 24, 52, 0.42),
+    0 0 16px rgba(255, 24, 52, 0.22);
+}
+[data-theme="hearth"] .neon-red-text {
+  color: #FFE4E6;
+  text-shadow:
+    0 0 2px #FFFFFF,
+    0 0 6px #FF2438,
+    0 0 14px #FF1E2D,
+    0 0 28px rgba(255, 30, 45, 0.78);
+}
+
+.neon-amber-text {
+  color: #C96B00;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.85),
+    0 0 6px rgba(245, 158, 11, 0.42),
+    0 0 16px rgba(245, 158, 11, 0.22);
+}
+[data-theme="hearth"] .neon-amber-text {
+  color: #FFF9DB;
+  text-shadow:
+    0 0 2px #FFFFFF,
+    0 0 6px #FFB800,
+    0 0 14px #FF9E16,
+    0 0 28px rgba(255, 162, 22, 0.76);
+}
+
+.neon-orange-text {
+  color: #D84300;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.85),
+    0 0 6px rgba(255, 92, 24, 0.42),
+    0 0 16px rgba(255, 92, 24, 0.22);
+}
+[data-theme="hearth"] .neon-orange-text {
+  color: #FFECE0;
+  text-shadow:
+    0 0 2px #FFFFFF,
+    0 0 6px #FF5E1A,
+    0 0 14px #FF4D12,
+    0 0 28px rgba(255, 84, 24, 0.78);
+}
+
+.neon-green-text {
+  color: #008F48;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.85),
+    0 0 6px rgba(16, 205, 112, 0.42),
+    0 0 16px rgba(16, 205, 112, 0.22);
+}
+[data-theme="hearth"] .neon-green-text {
+  color: #E2FFF0;
+  text-shadow:
+    0 0 2px #FFFFFF,
+    0 0 6px #22F28B,
+    0 0 14px #18D978,
+    0 0 28px rgba(24, 232, 126, 0.74);
+}
+
+.neon-violet-text {
+  color: #9C18A8;
+  text-shadow:
+    0 0 1px rgba(255, 255, 255, 0.85),
+    0 0 6px rgba(217, 70, 239, 0.42),
+    0 0 16px rgba(217, 70, 239, 0.22);
+}
+[data-theme="hearth"] .neon-violet-text {
+  color: #FCE8FF;
+  text-shadow:
+    0 0 2px #FFFFFF,
+    0 0 6px #E048F5,
+    0 0 14px #C82CE0,
+    0 0 28px rgba(217, 70, 239, 0.78);
+}
+
 .neon-red-svg {
   filter:
     drop-shadow(0 0 2px rgba(225, 6, 44, 0.48))
