@@ -1090,7 +1090,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
               transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
               className="absolute inset-0 z-30 flex items-center justify-center p-3.5 sm:p-6"
               style={{
-                background: 'rgba(12, 8, 11, 0.36)',
+                background: 'var(--neon-overlay-scrim)',
                 backdropFilter: 'blur(10px) saturate(1.15)',
                 WebkitBackdropFilter: 'blur(10px) saturate(1.15)',
               }}
@@ -1102,13 +1102,12 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                 transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
                 className="sticky top-[18dvh] bottom-[max(112px,24dvh)] my-auto flex w-full max-w-[520px] flex-col items-center overflow-hidden rounded-[20px] border px-5 py-6 text-center sm:rounded-[22px] sm:px-8 sm:py-7 lg:top-[22dvh] lg:bottom-[22dvh]"
                 style={{
-                  backgroundColor: '#0C080B',
+                  backgroundColor: 'var(--neon-complete-bg)',
                   backgroundImage:
-                    'linear-gradient(rgba(255, 42, 95, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 42, 95, 0.16) 1px, transparent 1px), radial-gradient(62% 72% at 50% 24%, #280B16 0%, #11080C 62%, #0A070A 100%)',
+                    'linear-gradient(var(--neon-complete-grid) 1px, transparent 1px), linear-gradient(90deg, var(--neon-complete-grid) 1px, transparent 1px), var(--neon-complete-radial)',
                   backgroundSize: '22px 22px, 22px 22px, 100% 100%',
-                  borderColor: 'rgba(255, 46, 99, 0.5)',
-                  boxShadow:
-                    '0 24px 60px -12px rgba(0, 0, 0, 0.78), 0 0 32px -8px rgba(255, 46, 99, 0.32)',
+                  borderColor: 'var(--neon-complete-border)',
+                  boxShadow: 'var(--neon-complete-shadow)',
                 }}
               >
                 <div
@@ -1116,19 +1115,19 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   className="neon-wall-halo pointer-events-none absolute inset-0"
                   style={{
                     background:
-                      'radial-gradient(56% 52% at 50% 24%, rgba(255, 36, 94, 0.24) 0%, rgba(255, 20, 74, 0.06) 54%, transparent 78%)',
+                      'radial-gradient(56% 52% at 50% 24%, rgba(255, 36, 94, 0.16) 0%, rgba(255, 20, 74, 0.04) 54%, transparent 78%)',
                   }}
                 />
                 <YesChefNeonSign className="relative z-10" />
                 <div
-                  className="relative z-10 mt-1 text-[16px] leading-snug font-bold text-white sm:text-[18px]"
-                  style={{ textWrap: 'balance' }}
+                  className="relative z-10 mt-1 text-[16px] leading-snug font-bold sm:text-[18px]"
+                  style={{ color: 'var(--neon-complete-ink)', textWrap: 'balance' }}
                 >
                   {recipe.title} is {doneVerb}.
                 </div>
                 <p
                   className="relative z-10 m-0 mt-1.5 text-[12.5px] font-medium sm:text-[13px]"
-                  style={{ color: 'rgba(255, 232, 238, 0.84)' }}
+                  style={{ color: 'var(--neon-complete-ink-2)' }}
                 >
                   100% flow · +50 completion bonus · {progress.pts} total points
                 </p>
@@ -1137,11 +1136,11 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   <button
                     type="button"
                     onClick={onReset}
-                    className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-bold transition-all hover:bg-white/15 active:scale-[0.97] sm:text-[13.5px]"
+                    className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-[13px] font-bold transition-all hover:opacity-85 active:scale-[0.97] sm:text-[13.5px]"
                     style={{
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      borderColor: 'rgba(255, 232, 238, 0.3)',
-                      color: '#FFF5F7',
+                      background: 'var(--neon-reset-bg)',
+                      borderColor: 'var(--neon-reset-border)',
+                      color: 'var(--neon-reset-ink)',
                     }}
                   >
                     <RotateCcw className="h-4 w-4 shrink-0" />
@@ -1152,9 +1151,9 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                     onClick={onNextRecipe}
                     className="group inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full border-0 px-6 py-2.5 text-[13px] font-bold transition-transform hover:scale-[1.02] active:scale-[0.97] sm:text-[13.5px]"
                     style={{
-                      background: '#FFFFFF',
-                      color: '#18181B',
-                      boxShadow: '0 0 22px rgba(255, 46, 99, 0.44)',
+                      background: 'var(--neon-next-bg)',
+                      color: 'var(--neon-next-ink)',
+                      boxShadow: 'var(--neon-next-shadow)',
                     }}
                   >
                     <span>Next Recipe</span>

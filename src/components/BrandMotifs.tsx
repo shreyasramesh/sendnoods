@@ -66,41 +66,41 @@ export const NeonLipsNoodlesSvg: React.FC<{ width?: number; className?: string }
     {/* Upper lip */}
     <path
       d="M10 26 C18 16, 30 11, 38 15 C41 16.8, 44 19, 44 19 C44 19, 47 16.8, 50 15 C58 11, 70 16, 78 26 C67 24.5, 55 24, 44 25.5 C33 24, 21 24.5, 10 26 Z"
-      fill="rgba(255, 110, 150, 0.28)"
-      stroke="#FF4D82"
-      strokeWidth="2.8"
+      fill="var(--nt-lip-fill)"
+      stroke="var(--nt-pink)"
+      strokeWidth="3.1"
       strokeLinejoin="round"
     />
     {/* Lower lip */}
     <path
       d="M11 27 C20 42, 33 45, 44 45 C55 45, 68 42, 77 27 C67 30.5, 55 32.5, 44 32.5 C33 32.5, 21 30.5, 11 27 Z"
-      fill="rgba(255, 150, 178, 0.36)"
-      stroke="#FF4D82"
-      strokeWidth="2.8"
+      fill="var(--nt-lip-fill)"
+      stroke="var(--nt-pink)"
+      strokeWidth="3.1"
       strokeLinejoin="round"
     />
     {/* Open mouth dark gap */}
-    <ellipse cx="44" cy="28.5" rx="13" ry="3.6" fill="#1A0910" />
-    {/* Three wavy glowing white noodle strands */}
+    <ellipse cx="44" cy="28.5" rx="13" ry="3.6" fill="var(--nt-mouth-gap)" />
+    {/* Three wavy glowing noodle strands */}
     <path
       d="M39 29 C36 37, 42 44, 38.5 52 C35.5 59, 41 65, 39.5 72"
       fill="none"
-      stroke="#FFFDF7"
-      strokeWidth="3.1"
+      stroke="var(--nt-noodle)"
+      strokeWidth="3.2"
       strokeLinecap="round"
     />
     <path
       d="M44 29.5 C47 38, 41.5 45, 44.5 53.5 C47 61, 42.5 67, 44.5 74"
       fill="none"
-      stroke="#FFFDF7"
-      strokeWidth="3.2"
+      stroke="var(--nt-noodle)"
+      strokeWidth="3.3"
       strokeLinecap="round"
     />
     <path
       d="M49 29 C52 36.5, 47 43.5, 50 51 C52.5 58, 47.5 64, 49.5 71"
       fill="none"
-      stroke="#FFFDF7"
-      strokeWidth="2.9"
+      stroke="var(--nt-noodle)"
+      strokeWidth="3.0"
       strokeLinecap="round"
     />
   </svg>
@@ -221,18 +221,11 @@ export const CocktailsNeonBarBanner: React.FC<{
 
   return (
     <span
-      className={`relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
+      className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
         compact
           ? 'rounded-[14px] px-2.5 py-2 sm:rounded-[16px] sm:px-3.5 sm:py-2.5'
           : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4 sm:py-2.5'
       }`}
-      style={{
-        backgroundColor: '#0E0A0D',
-        backgroundImage:
-          'radial-gradient(78% 82% at 50% 50%, #2A0C13 0%, #14090D 64%, #0B080B 100%)',
-        borderColor: 'rgba(255, 50, 68, 0.42)',
-        boxShadow: '0 10px 26px -10px rgba(0, 0, 0, 0.72), 0 0 18px -6px rgba(255, 30, 52, 0.35)',
-      }}
     >
       {/* Subtle ambient crimson wall halo pulsing with the buzzing tubes */}
       <span
@@ -240,10 +233,10 @@ export const CocktailsNeonBarBanner: React.FC<{
         className="neon-wall-halo pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(72% 76% at 50% 50%, rgba(255, 30, 52, 0.28) 0%, rgba(255, 20, 42, 0.06) 58%, transparent 82%)',
+            'radial-gradient(72% 76% at 50% 50%, rgba(255, 30, 52, 0.18) 0%, rgba(255, 20, 42, 0.04) 58%, transparent 82%)',
         }}
       />
-      {/* Dual-layer true neon glass tube SVG: outer vivid red halo + white-hot inner filament */}
+      {/* Dual-layer true neon glass tube SVG: outer vivid red halo + crisp inner filament */}
       <svg
         viewBox="12 6 226 102"
         className={`neon-red-svg relative z-10 block overflow-visible ${
@@ -253,18 +246,18 @@ export const CocktailsNeonBarBanner: React.FC<{
         aria-hidden="true"
       >
         <g className="neon-buzz">
-          <g stroke="#FF1E2D" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="var(--nt-red)" strokeWidth="5.0" strokeLinecap="round" strokeLinejoin="round">
             {leftGlassPaths}
           </g>
-          <g stroke="#FFD8DB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="var(--nt-red-core)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             {leftGlassPaths}
           </g>
         </g>
         <g className="neon-buzz-alt">
-          <g stroke="#FF1E2D" strokeWidth="4.8" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="var(--nt-red)" strokeWidth="5.0" strokeLinecap="round" strokeLinejoin="round">
             {rightGlassPaths}
           </g>
-          <g stroke="#FFD8DB" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <g stroke="var(--nt-red-core)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             {rightGlassPaths}
           </g>
         </g>
@@ -275,22 +268,15 @@ export const CocktailsNeonBarBanner: React.FC<{
 
 /**
  * 7. "Send NOODS" Neon Sign Plaque (Asian / Noodles Category Emblem)
- * Tightly framed around the buzzing neon artwork (no dead empty black band).
+ * Theme-aware: crisp white in Light mode, deep obsidian in Dark mode.
  */
 export const SendNoodsHeroBanner: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
   <span
-    className={`relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
+    className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
       compact
         ? 'rounded-[14px] px-2.5 py-1.5 sm:rounded-[16px] sm:px-3.5 sm:py-2'
         : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4.5 sm:py-2.5'
     }`}
-    style={{
-      backgroundColor: '#100907',
-      backgroundImage:
-        'radial-gradient(78% 85% at 50% 50%, #2D150E 0%, #160B08 66%, #0C0605 100%)',
-      borderColor: 'rgba(255, 77, 130, 0.42)',
-      boxShadow: '0 10px 26px -10px rgba(0, 0, 0, 0.72), 0 0 18px -6px rgba(255, 46, 118, 0.3)',
-    }}
   >
     {/* Ambient pink + cyan wall halo shimmering behind the tubes */}
     <span
@@ -298,7 +284,7 @@ export const SendNoodsHeroBanner: React.FC<{ compact?: boolean }> = ({ compact =
       className="neon-wall-halo pointer-events-none absolute inset-0"
       style={{
         background:
-          'radial-gradient(56% 62% at 38% 36%, rgba(255, 46, 118, 0.26) 0%, transparent 74%), radial-gradient(62% 62% at 58% 72%, rgba(0, 229, 212, 0.18) 0%, transparent 76%)',
+          'radial-gradient(56% 62% at 38% 36%, rgba(255, 46, 118, 0.16) 0%, transparent 74%), radial-gradient(62% 62% at 58% 72%, rgba(0, 212, 200, 0.13) 0%, transparent 76%)',
       }}
     />
     <span className="relative z-10 inline-flex flex-col items-center leading-none">

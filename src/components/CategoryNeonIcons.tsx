@@ -41,22 +41,18 @@ export function categoryToNeonKey(name?: string): NeonCategoryKey {
   return 'default';
 }
 
+type NeonGas = 'red' | 'pink' | 'amber' | 'orange' | 'green' | 'cyan' | 'violet';
+
 interface TubeSpec {
-  outer: string;
-  core: string;
+  gas: NeonGas;
   outerWidth?: number;
   coreWidth?: number;
-  glowClass: string;
   buzz: 'primary' | 'alt';
   delay?: string;
   paths: React.ReactNode;
 }
 
 interface PlaqueTheme {
-  bg: string;
-  radial: string;
-  border: string;
-  shadow: string;
   halo: string;
   viewBox: string;
   tubes: TubeSpec[];
@@ -64,20 +60,20 @@ interface PlaqueTheme {
 
 const DualNeonGroup: React.FC<{ tube: TubeSpec }> = ({ tube }) => (
   <g
-    className={`${tube.glowClass} ${tube.buzz === 'primary' ? 'neon-buzz' : 'neon-buzz-alt'}`}
+    className={`neon-${tube.gas}-svg ${tube.buzz === 'primary' ? 'neon-buzz' : 'neon-buzz-alt'}`}
     style={tube.delay ? { animationDelay: tube.delay } : undefined}
   >
     <g
-      stroke={tube.outer}
-      strokeWidth={tube.outerWidth ?? 4.6}
+      stroke={`var(--nt-${tube.gas})`}
+      strokeWidth={tube.outerWidth ?? 4.8}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
       {tube.paths}
     </g>
     <g
-      stroke={tube.core}
-      strokeWidth={tube.coreWidth ?? 1.65}
+      stroke={`var(--nt-${tube.gas}-core)`}
+      strokeWidth={tube.coreWidth ?? 1.45}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -89,17 +85,11 @@ const DualNeonGroup: React.FC<{ tube: TubeSpec }> = ({ tube }) => (
 const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueTheme> = {
   /** Italian & Mediterranean — Twirling fork lifting spaghetti over pasta bowl + basil leaf */
   italian: {
-    bg: '#0E0908',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2C120B 0%, #150A08 64%, #0B0706 100%)',
-    border: 'rgba(255, 168, 42, 0.42)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 138, 30, 0.34)',
-    halo: 'radial-gradient(56% 64% at 46% 52%, rgba(255, 168, 36, 0.25) 0%, transparent 74%), radial-gradient(48% 58% at 74% 34%, rgba(34, 229, 132, 0.16) 0%, transparent 74%)',
+    halo: 'radial-gradient(56% 64% at 46% 52%, rgba(255, 168, 36, 0.16) 0%, transparent 74%), radial-gradient(48% 58% at 74% 34%, rgba(34, 229, 132, 0.12) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#FF3B30',
-        core: '#FFE0DD',
-        glowClass: 'neon-red-svg',
+        gas: 'red',
         buzz: 'primary',
         paths: (
           <>
@@ -110,9 +100,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFB800',
-        core: '#FFF6D1',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'alt',
         paths: (
           <>
@@ -125,11 +113,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#22E584',
-        core: '#DCFFED',
-        outerWidth: 3.8,
-        coreWidth: 1.4,
-        glowClass: 'neon-green-svg',
+        gas: 'green',
+        outerWidth: 4.0,
+        coreWidth: 1.3,
         buzz: 'primary',
         delay: '0ms, -1.7s',
         paths: (
@@ -144,17 +130,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** North Indian — Steaming copper handi / kadhai pot with rising spice aroma swirls */
   'north-indian': {
-    bg: '#100906',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2F1509 0%, #160B07 64%, #0C0705 100%)',
-    border: 'rgba(255, 112, 32, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 102, 24, 0.36)',
-    halo: 'radial-gradient(64% 68% at 50% 58%, rgba(255, 104, 24, 0.26) 0%, transparent 74%), radial-gradient(48% 48% at 50% 24%, rgba(255, 209, 102, 0.18) 0%, transparent 72%)',
+    halo: 'radial-gradient(64% 68% at 50% 58%, rgba(255, 104, 24, 0.16) 0%, transparent 74%), radial-gradient(48% 48% at 50% 24%, rgba(255, 209, 102, 0.12) 0%, transparent 72%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#FF5E1A',
-        core: '#FFE2D1',
-        glowClass: 'neon-orange-svg',
+        gas: 'orange',
         buzz: 'primary',
         paths: (
           <>
@@ -167,11 +147,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFD166',
-        core: '#FFF9E0',
-        outerWidth: 4.0,
-        coreWidth: 1.45,
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
+        outerWidth: 4.2,
+        coreWidth: 1.35,
         buzz: 'alt',
         paths: (
           <>
@@ -185,19 +163,13 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
     ],
   },
 
-  /** South Indian — Crispy golden masala dosa cone on banana leaf + chutney katoris */
+  /** South Indian — Crispy golden masala dosa cone on banana leaf + chutney katori */
   'south-indian': {
-    bg: '#080F0A',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #0E2918 0%, #09160E 64%, #060C08 100%)',
-    border: 'rgba(44, 229, 116, 0.42)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(36, 224, 112, 0.34)',
-    halo: 'radial-gradient(58% 64% at 48% 58%, rgba(44, 229, 116, 0.22) 0%, transparent 74%), radial-gradient(50% 52% at 56% 42%, rgba(255, 196, 46, 0.2) 0%, transparent 72%)',
+    halo: 'radial-gradient(58% 64% at 48% 58%, rgba(44, 229, 116, 0.14) 0%, transparent 74%), radial-gradient(50% 52% at 56% 42%, rgba(255, 196, 46, 0.14) 0%, transparent 72%)',
     viewBox: '0 0 164 96',
     tubes: [
       {
-        outer: '#24E576',
-        core: '#D9FFEA',
-        glowClass: 'neon-green-svg',
+        gas: 'green',
         buzz: 'alt',
         paths: (
           <>
@@ -208,9 +180,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFBE2E',
-        core: '#FFF5D1',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'primary',
         paths: (
           <>
@@ -221,11 +191,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FF4D6D',
-        core: '#FFE0E6',
-        outerWidth: 3.8,
-        coreWidth: 1.4,
-        glowClass: 'neon-pink-svg',
+        gas: 'pink',
+        outerWidth: 4.0,
+        coreWidth: 1.3,
         buzz: 'alt',
         delay: '0ms, -2.1s',
         paths: (
@@ -240,17 +208,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Paneer — Diagonal sizzling Paneer Tikka skewer with glowing cubes & tandoor flames */
   paneer: {
-    bg: '#110806',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #33130A 0%, #180A07 64%, #0C0605 100%)',
-    border: 'rgba(255, 94, 42, 0.45)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 84, 34, 0.36)',
-    halo: 'radial-gradient(64% 68% at 50% 48%, rgba(255, 96, 36, 0.28) 0%, transparent 74%)',
+    halo: 'radial-gradient(64% 68% at 50% 48%, rgba(255, 96, 36, 0.16) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#FFD046',
-        core: '#FFF8DA',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'primary',
         paths: (
           <>
@@ -263,11 +225,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FF3B2F',
-        core: '#FFDAD6',
-        outerWidth: 4.0,
-        coreWidth: 1.45,
-        glowClass: 'neon-red-svg',
+        gas: 'red',
+        outerWidth: 4.2,
+        coreWidth: 1.35,
         buzz: 'alt',
         paths: (
           <>
@@ -283,17 +243,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Indian Breakfast & Snacks — Crisp golden Samosa + steaming cutting Chai glass */
   breakfast: {
-    bg: '#100A06',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2E1B0A 0%, #160E07 64%, #0B0805 100%)',
-    border: 'rgba(255, 174, 25, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 168, 20, 0.34)',
-    halo: 'radial-gradient(54% 64% at 36% 58%, rgba(255, 176, 30, 0.25) 0%, transparent 74%), radial-gradient(48% 58% at 72% 48%, rgba(255, 77, 130, 0.2) 0%, transparent 74%)',
+    halo: 'radial-gradient(54% 64% at 36% 58%, rgba(255, 176, 30, 0.16) 0%, transparent 74%), radial-gradient(48% 58% at 72% 48%, rgba(255, 77, 130, 0.14) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#FFAE19',
-        core: '#FFF4D1',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'primary',
         paths: (
           <>
@@ -304,9 +258,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FF4D82',
-        core: '#FFE0EB',
-        glowClass: 'neon-pink-svg',
+        gas: 'pink',
         buzz: 'alt',
         paths: (
           <>
@@ -323,17 +275,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Breads & Rice — Teardrop blistered garlic naan + steaming rice bowl */
   'breads-rice': {
-    bg: '#100B06',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2D1F0B 0%, #150F08 64%, #0B0805 100%)',
-    border: 'rgba(255, 200, 69, 0.42)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 192, 54, 0.34)',
-    halo: 'radial-gradient(56% 64% at 44% 52%, rgba(255, 198, 64, 0.24) 0%, transparent 74%), radial-gradient(48% 58% at 72% 54%, rgba(255, 94, 87, 0.18) 0%, transparent 74%)',
+    halo: 'radial-gradient(56% 64% at 44% 52%, rgba(255, 198, 64, 0.16) 0%, transparent 74%), radial-gradient(48% 58% at 72% 54%, rgba(255, 94, 87, 0.13) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#FFC845',
-        core: '#FFF8DB',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'primary',
         paths: (
           <>
@@ -346,9 +292,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FF5E57',
-        core: '#FFE0DE',
-        glowClass: 'neon-red-svg',
+        gas: 'red',
         buzz: 'alt',
         paths: (
           <>
@@ -365,17 +309,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Chutneys, Raitas & Sides — Trio of glowing condiment katori bowls + spoon */
   chutneys: {
-    bg: '#070E0C',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #0D2920 0%, #081512 64%, #060B09 100%)',
-    border: 'rgba(29, 242, 155, 0.42)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(29, 242, 155, 0.32)',
-    halo: 'radial-gradient(40% 62% at 24% 58%, rgba(29, 242, 155, 0.24) 0%, transparent 74%), radial-gradient(40% 62% at 52% 58%, rgba(255, 59, 92, 0.2) 0%, transparent 74%), radial-gradient(40% 62% at 78% 58%, rgba(0, 229, 212, 0.22) 0%, transparent 74%)',
+    halo: 'radial-gradient(40% 62% at 24% 58%, rgba(29, 242, 155, 0.15) 0%, transparent 74%), radial-gradient(40% 62% at 52% 58%, rgba(255, 59, 92, 0.13) 0%, transparent 74%), radial-gradient(40% 62% at 78% 58%, rgba(0, 212, 204, 0.14) 0%, transparent 74%)',
     viewBox: '0 0 166 96',
     tubes: [
       {
-        outer: '#1DF29B',
-        core: '#DBFFF0',
-        glowClass: 'neon-green-svg',
+        gas: 'green',
         buzz: 'primary',
         paths: (
           <>
@@ -386,9 +324,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FF3B5C',
-        core: '#FFDCE3',
-        glowClass: 'neon-pink-svg',
+        gas: 'pink',
         buzz: 'alt',
         paths: (
           <>
@@ -399,9 +335,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#00E5D4',
-        core: '#DEFFFC',
-        glowClass: 'neon-cyan-svg',
+        gas: 'cyan',
         buzz: 'primary',
         delay: '0ms, -2.5s',
         paths: (
@@ -417,17 +351,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Desserts — Neon diner cherry-topped sundae glass + sparkling stars */
   desserts: {
-    bg: '#10080D',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2E0E24 0%, #160912 64%, #0B060A 100%)',
-    border: 'rgba(255, 68, 159, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 68, 159, 0.36)',
-    halo: 'radial-gradient(56% 64% at 50% 44%, rgba(255, 68, 159, 0.28) 0%, transparent 74%), radial-gradient(48% 48% at 50% 74%, rgba(255, 224, 130, 0.16) 0%, transparent 72%)',
+    halo: 'radial-gradient(56% 64% at 50% 44%, rgba(255, 68, 159, 0.16) 0%, transparent 74%), radial-gradient(48% 48% at 50% 74%, rgba(255, 198, 70, 0.12) 0%, transparent 72%)',
     viewBox: '0 0 150 96',
     tubes: [
       {
-        outer: '#FF449F',
-        core: '#FFE0F0',
-        glowClass: 'neon-pink-svg',
+        gas: 'pink',
         buzz: 'primary',
         paths: (
           <>
@@ -439,9 +367,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFD86B',
-        core: '#FFF9E3',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'alt',
         paths: (
           <>
@@ -458,17 +384,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Mexican — Street taco + fiery neon chili pepper + fiesta spark */
   mexican: {
-    bg: '#0A0F08',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #152B11 0%, #0D160B 64%, #070B06 100%)',
-    border: 'rgba(52, 245, 124, 0.42)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(52, 245, 124, 0.34)',
-    halo: 'radial-gradient(50% 64% at 42% 58%, rgba(255, 196, 46, 0.22) 0%, transparent 74%), radial-gradient(48% 58% at 72% 42%, rgba(255, 46, 77, 0.24) 0%, transparent 74%)',
+    halo: 'radial-gradient(50% 64% at 42% 58%, rgba(255, 196, 46, 0.14) 0%, transparent 74%), radial-gradient(48% 58% at 72% 42%, rgba(255, 46, 77, 0.15) 0%, transparent 74%)',
     viewBox: '0 0 162 96',
     tubes: [
       {
-        outer: '#FFC42E',
-        core: '#FFF6D4',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'primary',
         paths: (
           <>
@@ -478,11 +398,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#34F57C',
-        core: '#DBFFE7',
-        outerWidth: 4.0,
-        coreWidth: 1.45,
-        glowClass: 'neon-green-svg',
+        gas: 'green',
+        outerWidth: 4.2,
+        coreWidth: 1.35,
         buzz: 'alt',
         paths: (
           <>
@@ -493,9 +411,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FF2E4D',
-        core: '#FFDAE0',
-        glowClass: 'neon-red-svg',
+        gas: 'red',
         buzz: 'primary',
         delay: '0ms, -1.9s',
         paths: (
@@ -510,17 +426,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Brunch — Sizzling sunny-side-up egg + tall bubbly mimosa flute */
   brunch: {
-    bg: '#100C07',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2F200B 0%, #161008 64%, #0C0906 100%)',
-    border: 'rgba(255, 199, 44, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 199, 44, 0.34)',
-    halo: 'radial-gradient(54% 64% at 38% 54%, rgba(255, 199, 44, 0.25) 0%, transparent 74%), radial-gradient(48% 62% at 74% 48%, rgba(255, 93, 115, 0.22) 0%, transparent 74%)',
+    halo: 'radial-gradient(54% 64% at 38% 54%, rgba(255, 199, 44, 0.15) 0%, transparent 74%), radial-gradient(48% 62% at 74% 48%, rgba(255, 93, 115, 0.14) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#FF5D73',
-        core: '#FFE2E6',
-        glowClass: 'neon-pink-svg',
+        gas: 'pink',
         buzz: 'alt',
         paths: (
           <>
@@ -530,9 +440,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFC72C',
-        core: '#FFF8D6',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'primary',
         paths: (
           <>
@@ -550,17 +458,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Work Meals — Stacked 3-tier tiffin / bento box + quick-prep lightning bolt */
   'work-meals': {
-    bg: '#070D10',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #0D2530 0%, #081318 64%, #050A0D 100%)',
-    border: 'rgba(36, 229, 255, 0.42)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(36, 229, 255, 0.34)',
-    halo: 'radial-gradient(56% 66% at 44% 52%, rgba(36, 229, 255, 0.24) 0%, transparent 74%), radial-gradient(46% 56% at 76% 48%, rgba(255, 90, 95, 0.22) 0%, transparent 74%)',
+    halo: 'radial-gradient(56% 66% at 44% 52%, rgba(0, 212, 232, 0.15) 0%, transparent 74%), radial-gradient(46% 56% at 76% 48%, rgba(255, 90, 95, 0.14) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#24E5FF',
-        core: '#E0FCFF',
-        glowClass: 'neon-cyan-svg',
+        gas: 'cyan',
         buzz: 'primary',
         paths: (
           <>
@@ -573,9 +475,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FF5A5F',
-        core: '#FFE0E2',
-        glowClass: 'neon-red-svg',
+        gas: 'red',
         buzz: 'alt',
         paths: (
           <>
@@ -589,17 +489,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Starters — Tapas / small-plate skewer & olive pick with cocktail lounge sparkles */
   starters: {
-    bg: '#100812',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2C0E34 0%, #150819 64%, #0B050D 100%)',
-    border: 'rgba(217, 70, 239, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(217, 70, 239, 0.36)',
-    halo: 'radial-gradient(60% 66% at 50% 50%, rgba(217, 70, 239, 0.28) 0%, transparent 74%), radial-gradient(44% 48% at 74% 28%, rgba(255, 209, 102, 0.2) 0%, transparent 74%)',
+    halo: 'radial-gradient(60% 66% at 50% 50%, rgba(217, 70, 239, 0.16) 0%, transparent 74%), radial-gradient(44% 48% at 74% 28%, rgba(255, 209, 102, 0.14) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#D946EF',
-        core: '#FCE3FF',
-        glowClass: 'neon-violet-svg',
+        gas: 'violet',
         buzz: 'primary',
         paths: (
           <>
@@ -610,9 +504,7 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFD166',
-        core: '#FFF9DF',
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
         buzz: 'alt',
         paths: (
           <>
@@ -629,17 +521,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Salads & Sides — Fresh tossed salad bowl with leafy greens & crossed wooden servers */
   salads: {
-    bg: '#07100B',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #0E2E1D 0%, #081710 64%, #050C08 100%)',
-    border: 'rgba(34, 242, 139, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(34, 242, 139, 0.34)',
-    halo: 'radial-gradient(60% 66% at 50% 52%, rgba(34, 242, 139, 0.26) 0%, transparent 74%), radial-gradient(46% 48% at 58% 30%, rgba(217, 255, 61, 0.16) 0%, transparent 74%)',
+    halo: 'radial-gradient(60% 66% at 50% 52%, rgba(34, 242, 139, 0.15) 0%, transparent 74%), radial-gradient(46% 48% at 58% 30%, rgba(255, 198, 56, 0.12) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#22F28B',
-        core: '#DCFFF0',
-        glowClass: 'neon-green-svg',
+        gas: 'green',
         buzz: 'primary',
         paths: (
           <>
@@ -650,11 +536,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFC93C',
-        core: '#FFF9DE',
-        outerWidth: 4.0,
-        coreWidth: 1.45,
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
+        outerWidth: 4.2,
+        coreWidth: 1.35,
         buzz: 'alt',
         paths: (
           <>
@@ -669,17 +553,11 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
   /** Recipes to Try — Classic glowing chef's service bell with neon ring waves */
   'recipes-to-try': {
-    bg: '#10080E',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2E0D22 0%, #150811 64%, #0B0509 100%)',
-    border: 'rgba(255, 46, 136, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 46, 136, 0.36)',
-    halo: 'radial-gradient(58% 64% at 50% 58%, rgba(255, 46, 136, 0.26) 0%, transparent 74%), radial-gradient(48% 48% at 50% 24%, rgba(46, 232, 255, 0.2) 0%, transparent 74%)',
+    halo: 'radial-gradient(58% 64% at 50% 58%, rgba(255, 46, 136, 0.15) 0%, transparent 74%), radial-gradient(48% 48% at 50% 24%, rgba(46, 232, 255, 0.14) 0%, transparent 74%)',
     viewBox: '0 0 160 96',
     tubes: [
       {
-        outer: '#FF2E88',
-        core: '#FFE0EF',
-        glowClass: 'neon-pink-svg',
+        gas: 'pink',
         buzz: 'primary',
         paths: (
           <>
@@ -691,11 +569,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#2EE8FF',
-        core: '#E0FDFF',
-        outerWidth: 3.8,
-        coreWidth: 1.4,
-        glowClass: 'neon-cyan-svg',
+        gas: 'cyan',
+        outerWidth: 4.0,
+        coreWidth: 1.3,
         buzz: 'alt',
         paths: (
           <>
@@ -710,19 +586,13 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
     ],
   },
 
-  /** Default / Future Dynamic Category — Glowing Chef's Toque + Crossed Knives spark */
+  /** Default / Future Dynamic Category — Glowing Chef's Toque + Kitchen sparks */
   default: {
-    bg: '#0E090C',
-    radial: 'radial-gradient(78% 82% at 50% 50%, #2B0D18 0%, #14080D 64%, #0B0609 100%)',
-    border: 'rgba(255, 46, 99, 0.44)',
-    shadow: '0 10px 26px -10px rgba(0,0,0,0.72), 0 0 18px -6px rgba(255, 46, 99, 0.34)',
-    halo: 'radial-gradient(60% 66% at 50% 50%, rgba(255, 46, 99, 0.26) 0%, transparent 74%)',
+    halo: 'radial-gradient(60% 66% at 50% 50%, rgba(255, 46, 99, 0.15) 0%, transparent 74%)',
     viewBox: '0 0 156 96',
     tubes: [
       {
-        outer: '#FF2E63',
-        core: '#FFE0E9',
-        glowClass: 'neon-pink-svg',
+        gas: 'pink',
         buzz: 'primary',
         paths: (
           <>
@@ -733,11 +603,9 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
         ),
       },
       {
-        outer: '#FFD166',
-        core: '#FFF9DF',
-        outerWidth: 3.6,
-        coreWidth: 1.35,
-        glowClass: 'neon-amber-svg',
+        gas: 'amber',
+        outerWidth: 3.8,
+        coreWidth: 1.3,
         buzz: 'alt',
         paths: (
           <>
@@ -753,8 +621,8 @@ const PLAQUES: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, PlaqueThe
 
 /**
  * Renders the bespoke buzzing neon plaque for any recipe Category.
- * Uses Cocktails (clinking martini glasses) and Asian (Send NOODS) as the flagship references,
- * with custom dual-layer neon glass-tube artwork for every other category too.
+ * Automatically adapts to Light theme (crisp white backdrop + vivid neon glass tubes)
+ * and Dark theme (obsidian black backdrop + white-hot glowing neon tubes).
  */
 export const CategoryNeonSign: React.FC<{
   category?: string;
@@ -773,17 +641,11 @@ export const CategoryNeonSign: React.FC<{
   const theme = PLAQUES[key];
   return (
     <span
-      className={`relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
+      className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
         compact
           ? 'rounded-[14px] px-2.5 py-1.5 sm:rounded-[16px] sm:px-3.5 sm:py-2'
           : 'rounded-[16px] px-3 py-2 sm:rounded-[18px] sm:px-4 sm:py-2.5'
       } ${className}`}
-      style={{
-        backgroundColor: theme.bg,
-        backgroundImage: theme.radial,
-        borderColor: theme.border,
-        boxShadow: theme.shadow,
-      }}
     >
       <span
         aria-hidden="true"
