@@ -185,9 +185,17 @@ async function run(request: Request, opts: { dryRun?: boolean; limit?: number; r
   if (cocktailsSection) {
     const inlineDrinks = await parseInlineDrinksPage(cocktailsSection.id);
     for (const drink of inlineDrinks) {
+      const noApos = drink.title.replace(/['’]/g, '');
       const baseSlug = slugify(drink.title) || 'cocktail';
-      const strippedSlug = slugify(drink.title.replace(/\s*\([^)]*\)\s*/g, ' ').trim());
-      if (BUILTIN_COCKTAIL_SLUGS.has(baseSlug) || BUILTIN_COCKTAIL_SLUGS.has(strippedSlug)) continue;
+      const noAposSlug = slugify(noApos);
+      const strippedSlug = slugify(noApos.replace(/\s*\([^)]*\)\s*/g, ' ').trim());
+      if (
+        BUILTIN_COCKTAIL_SLUGS.has(baseSlug) ||
+        BUILTIN_COCKTAIL_SLUGS.has(noAposSlug) ||
+        BUILTIN_COCKTAIL_SLUGS.has(strippedSlug)
+      ) {
+        continue;
+      }
       const stateKey = `cocktail:${baseSlug}`;
       const known = state.pages[stateKey];
       if (!known) {
