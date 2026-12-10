@@ -4,7 +4,7 @@ import type { Recipe } from '../types/recipe';
 import { AISLES, getStorageTip, GROCERY_STORES, STORE_BY_ID, type CartGroceryItem, type GroceryStore, type StorageTip } from '../lib/ingredients';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { DishImage } from './DishImage';
-import { LightboxPlaque } from './BrandMotifs';
+import { NeonWordplaySign } from './CategoryNeonIcons';
 import { Button, PageFrame, PageHeader, SelectPill } from './ui';
 
 type StoreFilter = 'all' | GroceryStore;
@@ -223,7 +223,11 @@ export const GroceryView: React.FC<GroceryViewProps> = ({
 
       {empty ? (
         <div className="flex flex-col items-center rounded-2xl border p-10 text-center" style={{ borderColor: 'var(--hairline)', background: 'var(--surface)' }}>
-          <LightboxPlaque size="sm">Fridge looking tragic.</LightboxPlaque>
+          <NeonWordplaySign
+            size="lg"
+            top={{ text: 'Send', style: 'script', color: 'pink', tilt: '-rotate-6' }}
+            bottom={{ text: 'GROCERIES', style: 'block', color: 'cyan' }}
+          />
           <h2 className="mt-4 mb-1 text-[17px] font-semibold" style={{ color: 'var(--ink)' }}>
             Nothing in the cart yet
           </h2>

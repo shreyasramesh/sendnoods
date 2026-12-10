@@ -141,19 +141,23 @@ const WORDPLAY_SIGNS: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, Wo
 
 const NeonLine: React.FC<{
   line: LineSpec;
-  compact: boolean;
+  size: 'compact' | 'md' | 'lg';
   buzz: 'primary' | 'alt';
   delay?: string;
-}> = ({ line, compact, buzz, delay }) => {
+}> = ({ line, size, buzz, delay }) => {
   const colorClass = `neon-${line.color}-text`;
   const isScript = line.style === 'script';
   const sizeClass = isScript
-    ? compact
+    ? size === 'compact'
       ? 'text-[16px] sm:text-[19px]'
-      : 'text-[18px] sm:text-[21px]'
-    : compact
+      : size === 'lg'
+        ? 'text-[22px] sm:text-[26px]'
+        : 'text-[18px] sm:text-[21px]'
+    : size === 'compact'
       ? 'text-[17px] sm:text-[20px] tracking-[0.06em]'
-      : 'text-[19px] sm:text-[22px] tracking-[0.06em]';
+      : size === 'lg'
+        ? 'text-[23px] sm:text-[28px] tracking-[0.06em]'
+        : 'text-[19px] sm:text-[22px] tracking-[0.06em]';
 
   return (
     <span
@@ -170,6 +174,43 @@ const NeonLine: React.FC<{
     </span>
   );
 };
+
+/**
+ * Reusable buzzing dark-backed typographic neon plaque (used for categories & cheeky empty states).
+ */
+export const NeonWordplaySign: React.FC<{
+  top: LineSpec;
+  bottom: LineSpec;
+  halo?: string;
+  size?: 'compact' | 'md' | 'lg';
+  className?: string;
+}> = ({
+  top,
+  bottom,
+  halo = 'radial-gradient(56% 56% at 46% 34%, rgba(255, 46, 136, 0.16) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(0, 212, 204, 0.15) 0%, transparent 74%)',
+  size = 'md',
+  className = '',
+}) => (
+  <span
+    aria-hidden="true"
+    className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle select-none ${
+      size === 'compact'
+        ? 'rounded-[14px] px-3 py-2 sm:rounded-[16px] sm:px-3.5 sm:py-2'
+        : size === 'lg'
+          ? 'rounded-[18px] px-6 py-3.5 sm:rounded-[20px] sm:px-7 sm:py-4'
+          : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4.5 sm:py-2.5'
+    } ${className}`}
+  >
+    <span
+      className="neon-wall-halo pointer-events-none absolute inset-0"
+      style={{ background: halo }}
+    />
+    <span className={`relative z-10 inline-flex flex-col items-center justify-center leading-none ${size === 'lg' ? 'gap-1' : 'gap-0.5'}`}>
+      <NeonLine line={top} size={size} buzz="primary" />
+      <NeonLine line={bottom} size={size} buzz="alt" delay="0ms, -2.1s" />
+    </span>
+  </span>
+);
 
 /**
  * Renders the witty, buzzing neon plaque for any recipe Category.
@@ -192,22 +233,12 @@ export const CategoryNeonSign: React.FC<{
 
   const sign = WORDPLAY_SIGNS[key];
   return (
-    <span
-      aria-hidden="true"
-      className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle select-none ${
-        compact
-          ? 'rounded-[14px] px-3 py-2 sm:rounded-[16px] sm:px-3.5 sm:py-2'
-          : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4.5 sm:py-2.5'
-      } ${className}`}
-    >
-      <span
-        className="neon-wall-halo pointer-events-none absolute inset-0"
-        style={{ background: sign.halo }}
-      />
-      <span className="relative z-10 inline-flex flex-col items-center justify-center gap-0.5 leading-none">
-        <NeonLine line={sign.top} compact={compact} buzz="primary" />
-        <NeonLine line={sign.bottom} compact={compact} buzz="alt" delay="0ms, -2.1s" />
-      </span>
-    </span>
+    <NeonWordplaySign
+      top={sign.top}
+      bottom={sign.bottom}
+      halo={sign.halo}
+      size={compact ? 'compact' : 'md'}
+      className={className}
+    />
   );
 };

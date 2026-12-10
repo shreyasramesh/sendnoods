@@ -5,8 +5,7 @@ import { PageFrame, PageHeader } from './ui';
 import type { Recipe, RecipeProgress } from '../types/recipe';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
 import { AirbnbRecipeCard, AirbnbRecipeShelf } from './AirbnbRecipeShelf';
-import { LightboxPlaque } from './BrandMotifs';
-import { CategoryNeonSign } from './CategoryNeonIcons';
+import { CategoryNeonSign, NeonWordplaySign } from './CategoryNeonIcons';
 
 interface LibraryViewProps {
   recipes: Recipe[];
@@ -167,9 +166,19 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           className="flex flex-col items-center gap-3 rounded-2xl border p-12 text-center"
           style={{ borderColor: 'var(--hairline)', background: 'var(--surface-raised)' }}
         >
-          <LightboxPlaque size="sm">
-            {query.trim() ? 'Zero matches.' : 'Empty shelf.'}
-          </LightboxPlaque>
+          <NeonWordplaySign
+            size="lg"
+            top={
+              query.trim()
+                ? { text: 'no', style: 'script', color: 'pink', tilt: '-rotate-6' }
+                : { text: 'shelf', style: 'script', color: 'amber', tilt: '-rotate-3' }
+            }
+            bottom={
+              query.trim()
+                ? { text: 'NOODS FOUND', style: 'block', color: 'cyan' }
+                : { text: 'EMPTY', style: 'block', color: 'pink' }
+            }
+          />
           <p className="m-0 text-[14.5px] font-medium" style={{ color: 'var(--ink-2)' }}>
             {query.trim() ? <>Nothing matched &ldquo;{query}&rdquo; — try another craving.</> : 'No recipes in this category yet.'}
           </p>

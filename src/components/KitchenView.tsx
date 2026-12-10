@@ -8,7 +8,8 @@ import {
   type CatalogItem,
 } from '../lib/ingredients';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
-import { CrossedKnivesCrest, LightboxPlaque } from './BrandMotifs';
+import { CrossedKnivesCrest } from './BrandMotifs';
+import { NeonWordplaySign } from './CategoryNeonIcons';
 import { Button, Chip, PageFrame, PageHeader, SelectPill } from './ui';
 
 const CLEAN_FATS = [
@@ -563,7 +564,11 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
         })}
         {groups.length === 0 && (
           <div className="flex flex-col items-center gap-2.5 py-8 text-center">
-            <LightboxPlaque size="sm">86&apos;d.</LightboxPlaque>
+            <NeonWordplaySign
+              size="md"
+              top={{ text: '86’d', style: 'block', color: 'red' }}
+              bottom={{ text: 'outta stock', style: 'script', color: 'amber', tilt: '-rotate-3' }}
+            />
             <p className="m-0 text-[14px]" style={{ color: 'var(--ink-3)' }}>
               No ingredients match that search.
             </p>
