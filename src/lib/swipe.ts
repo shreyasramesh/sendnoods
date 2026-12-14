@@ -33,18 +33,20 @@ export function loadSavedPartnerNames(): { a: string; b: string } {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.a === 'string' && typeof parsed.b === 'string') {
-        return { a: parsed.a || 'Shrey', b: parsed.b || 'Partner' };
+        const a = parsed.a.trim() && parsed.a.trim() !== 'Partner A' ? parsed.a.trim() : 'Shrey';
+        const b = parsed.b.trim() && parsed.b.trim() !== 'Partner' && parsed.b.trim() !== 'Partner B' ? parsed.b.trim() : 'Lava';
+        return { a, b };
       }
     }
   } catch {
     // ignore
   }
-  return { a: 'Shrey', b: 'Partner' };
+  return { a: 'Shrey', b: 'Lava' };
 }
 
 export function savePartnerNames(a: string, b: string) {
   try {
-    localStorage.setItem(NAMES_KEY, JSON.stringify({ a: a.trim() || 'Shrey', b: b.trim() || 'Partner' }));
+    localStorage.setItem(NAMES_KEY, JSON.stringify({ a: a.trim() || 'Shrey', b: b.trim() || 'Lava' }));
   } catch {
     // ignore
   }
@@ -153,7 +155,7 @@ export async function createSwipeSession(params: {
     updatedAt: now,
     partners: {
       a: { name: params.partnerAName || 'Shrey' },
-      b: { name: params.partnerBName || 'Partner' },
+      b: { name: params.partnerBName || 'Lava' },
     },
     officeDays: params.officeDays,
     cookingDays: params.cookingDays,

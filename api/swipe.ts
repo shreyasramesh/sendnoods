@@ -66,8 +66,8 @@ export const POST = handle(async request => {
 
     const weekOffset = Number.isFinite(Number(body.weekOffset)) ? Number(body.weekOffset) : 1;
     const weekLabel = String(body.weekLabel || 'Next week').slice(0, 60);
-    const nameA = String(body.partnerAName || 'Partner A').trim().slice(0, 24) || 'Partner A';
-    const nameB = String(body.partnerBName || 'Partner B').trim().slice(0, 24) || 'Partner B';
+    const nameA = String(body.partnerAName || 'Shrey').trim().slice(0, 24) || 'Shrey';
+    const nameB = String(body.partnerBName || 'Lava').trim().slice(0, 24) || 'Lava';
     const officeDays = Array.isArray(body.officeDays)
       ? body.officeDays.filter((d: unknown): d is string => typeof d === 'string').slice(0, 7)
       : [];

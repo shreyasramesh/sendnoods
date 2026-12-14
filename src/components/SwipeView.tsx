@@ -403,7 +403,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
       weekLabel,
       weekPrefix: `w${isoWeek}`,
       partnerAName: nameA.trim() || 'Shrey',
-      partnerBName: nameB.trim() || 'Partner',
+      partnerBName: nameB.trim() || 'Lava',
       officeDays: setupOfficeDays,
       cookingDays: settings.cookingDays,
       deck,
@@ -413,6 +413,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
     setTab('swipe');
     saveLastSwipeSessionRef(created.id, 'a');
     onOpenSession(created.id, 'a');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     onToast('Deck ready — share the partner link to start matching!');
   };
 
@@ -709,7 +710,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
                     type="text"
                     value={nameB}
                     onChange={e => setNameB(e.target.value)}
-                    placeholder="Partner"
+                    placeholder="Lava"
                     className="w-full rounded-xl border px-3.5 py-2.5 text-[14.5px] font-semibold outline-none"
                     style={{ background: 'var(--surface-raised)', borderColor: 'var(--hairline-strong)', color: 'var(--ink)' }}
                   />
@@ -794,53 +795,74 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
   const partnerName = session.partners[otherPartner].name;
   const topThree = remainingSlugs.slice(0, 3);
   const weekdayGoalMet = matches.length >= targets.totalWeekdayUnique;
+  const isPartnerA = activePartner === 'a';
 
   return (
     <PageFrame className="space-y-4">
-      {/* Top Session Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
+      {/* Loud & Clear Partner Identity Banner */}
+      <div
+        className="neon-plaque relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-[20px] border px-4 py-3.5 sm:px-6 sm:py-4"
+        style={{
+          borderColor: isPartnerA ? 'rgba(0, 229, 212, 0.5)' : 'rgba(255, 46, 136, 0.52)',
+          boxShadow: isPartnerA
+            ? '0 14px 32px -12px rgba(0, 0, 0, 0.72), 0 0 24px -8px rgba(0, 229, 212, 0.34)'
+            : '0 14px 32px -12px rgba(0, 0, 0, 0.72), 0 0 24px -8px rgba(255, 46, 136, 0.36)',
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="neon-wall-halo pointer-events-none absolute inset-0"
+          style={{
+            background: isPartnerA
+              ? 'radial-gradient(48% 82% at 16% 50%, rgba(0, 229, 212, 0.24) 0%, transparent 74%)'
+              : 'radial-gradient(48% 82% at 16% 50%, rgba(255, 46, 136, 0.26) 0%, transparent 74%)',
+          }}
+        />
+        <div className="relative z-10 flex min-w-0 items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold"
-            style={{ background: 'var(--surface-raised)', borderColor: 'var(--hairline-strong)', color: 'var(--ink)' }}
+            aria-label="Back to Home"
+            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-white/20 bg-white/10 text-white transition-transform hover:bg-white/15 active:scale-95"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Home</span>
+            <ArrowLeft className="h-4 w-4" />
           </button>
           <div className="min-w-0">
-            <div className="text-[13.5px] font-extrabold leading-tight" style={{ color: 'var(--ink)' }}>
-              {myName}&apos;s Deck · <span style={{ color: 'var(--ink-2)', fontWeight: 600 }}>{session.weekLabel}</span>
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+              <span
+                className={`font-neon-block neon-buzz text-[22px] leading-none tracking-[0.06em] uppercase sm:text-[28px] ${
+                  isPartnerA ? 'neon-cyan-text' : 'neon-pink-text'
+                }`}
+              >
+                {myName}&apos;s Turn
+              </span>
+              <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-bold tracking-[0.04em] text-white/90 uppercase">
+                {session.weekLabel}
+              </span>
             </div>
-            <div className="text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
-              {partnerName}: {partnerSwipedCount}/{session.deck.length} swiped · You: {mySwipedCount}/{session.deck.length}
+            <div className="mt-1 text-[12px] font-medium text-white/75 sm:text-[12.5px]">
+              Swiping as <strong className="text-white">{myName}</strong> ({mySwipedCount}/{session.deck.length}) ·{' '}
+              {partnerName}: {partnerSwipedCount}/{session.deck.length} swiped
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Switch Partner Pill (handy when testing or passing the phone!) */}
+        <div className="relative z-10 flex flex-wrap items-center gap-2">
+          {/* Switch Partner Pill (if they opened the other link) */}
           <button
             type="button"
             onClick={() => onOpenSession(session.id, otherPartner)}
-            title={`Switch to ${partnerName}'s view`}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold"
-            style={{ background: 'var(--surface-raised)', borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
+            title={`Not ${myName}? Switch to ${partnerName}'s deck`}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-[12px] font-semibold text-white/90 transition-colors hover:bg-white/15"
           >
-            Switch to {partnerName}
+            Not {myName}? → {partnerName}
           </button>
 
           {/* Share / Copy Partner Link */}
           <button
             type="button"
             onClick={sharePartnerLink}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-bold transition-transform active:scale-95"
-            style={{
-              background: copiedKey === otherPartner ? 'var(--herb-soft)' : 'var(--surface-raised)',
-              borderColor: copiedKey === otherPartner ? 'var(--herb-border)' : 'var(--hairline-strong)',
-              color: copiedKey === otherPartner ? 'var(--herb-deep)' : 'var(--ink)',
-            }}
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-[12px] font-bold text-white transition-transform hover:bg-white/15 active:scale-95"
           >
             {copiedKey === otherPartner ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
             <span>{copiedKey === otherPartner ? 'Copied!' : `Send ${partnerName}'s link`}</span>
@@ -850,22 +872,23 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
           <button
             type="button"
             onClick={() => setTab(t => (t === 'swipe' ? 'organize' : 'swipe'))}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3.5 text-[12.5px] font-bold transition-transform active:scale-95"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3.5 text-[12.5px] font-bold transition-transform hover:scale-[1.02] active:scale-95"
             style={{
-              background: tab === 'organize' || weekdayGoalMet ? '#18181B' : 'var(--accent-soft)',
-              color: tab === 'organize' || weekdayGoalMet ? '#FFFFFF' : 'var(--accent)',
+              background: '#FFFFFF',
+              color: '#18181B',
+              boxShadow: '0 0 18px rgba(255, 46, 136, 0.36)',
             }}
           >
             {tab === 'swipe' ? (
               <>
-                <Heart className="h-3.5 w-3.5 fill-current" />
+                <Heart className="h-3.5 w-3.5 fill-current" style={{ color: '#E1005E' }} />
                 <span>
                   Matches ({matches.length}/{targets.totalWeekdayUnique})
                 </span>
               </>
             ) : (
               <>
-                <Flame className="h-3.5 w-3.5" />
+                <Flame className="h-3.5 w-3.5" style={{ color: '#E1005E' }} />
                 <span>Back to Swiping</span>
               </>
             )}
