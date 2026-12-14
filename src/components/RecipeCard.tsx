@@ -1272,11 +1272,48 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           });
         }
 
-        const splitLeadVerb = (text: string) => {
+        const renderAdhdStep = (text: string) => {
           const trimmed = text.trim();
-          const m = trimmed.match(/^([A-Za-zÀ-ÿ'-]+:?\s*)(.*)$/);
-          if (!m) return { lead: '', rest: trimmed };
-          return { lead: m[1], rest: m[2] };
+          const arrowIdx = trimmed.indexOf('→');
+          const mainText = arrowIdx >= 0 ? trimmed.slice(0, arrowIdx).trim() : trimmed;
+          const doneCue = arrowIdx >= 0 ? trimmed.slice(arrowIdx).trim() : null;
+
+          // Bold the opening action verb + highlight concrete time/temp anchors
+          const m = mainText.match(/^([A-Za-zÀ-ÿ'-]+:?\s*)(.*)$/);
+          const lead = m ? m[1] : '';
+          const body = m ? m[2] : mainText;
+          const timeTempRe = /(\b\d+(?:[–-]\d+)?(?:\.\d+)?\s*(?:min(?:utes?)?|sec(?:onds?)?|hr|hours?|°[FC])\b|\b(?:high|medium-high|medium-low|medium|low)\s+(?:heat|flame)\b)/gi;
+          const bodyParts = body.split(timeTempRe);
+
+          return (
+            <>
+              {lead && <strong className="font-extrabold">{lead}</strong>}
+              {bodyParts.map((part, idx) =>
+                idx % 2 === 1 ? (
+                  <strong
+                    key={idx}
+                    className="font-bold tabular-nums"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    {part}
+                  </strong>
+                ) : (
+                  <React.Fragment key={idx}>{part}</React.Fragment>
+                ),
+              )}
+              {doneCue && (
+                <span
+                  className="ml-1.5 inline-block rounded-md px-1.5 py-0.5 text-[0.88em] font-bold"
+                  style={{
+                    background: 'var(--herb-soft)',
+                    color: 'var(--herb-deep)',
+                  }}
+                >
+                  {doneCue}
+                </span>
+              )}
+            </>
+          );
         };
 
         return (
@@ -1513,7 +1550,6 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
 
                     <div className="space-y-5">
                       {phase.steps.map(st => {
-                        const { lead, rest } = splitLeadVerb(st.text);
                         const isChecked = checkedSteps.has(st.globalIdx);
                         const stepTime = recipe.stepTimes?.[st.globalIdx];
                         return (
@@ -1546,8 +1582,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                                   textDecoration: isChecked ? 'line-through' : 'none',
                                 }}
                               >
-                                <strong className="font-extrabold">{lead}</strong>
-                                {rest}
+                                {renderAdhdStep(st.text)}
                               </p>
                             </button>
                             {stepTime != null && (

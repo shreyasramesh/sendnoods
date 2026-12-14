@@ -87,7 +87,7 @@ export const OriginalCardModal: React.FC<OriginalCardModalProps> = ({ recipe, op
               {recipe.title}
             </h2>
             <p className="m-0 text-[12px]" style={{ color: 'var(--ink-2)' }}>
-              {card?.source === 'original' ? 'Original recipe card' : 'Printable recipe card'} · PNG image
+              Cooking card &amp; quick-scan steps · PNG image
             </p>
           </div>
           <button

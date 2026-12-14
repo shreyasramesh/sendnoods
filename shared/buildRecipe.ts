@@ -105,8 +105,19 @@ export function buildRecipeFromDraft(
       .filter(i => i >= 0);
     const span: [number, number] = hits.length ? [Math.min(...hits), Math.max(...hits)] : prevSpan;
     prevSpan = span;
+    const fallbackLabel = s.text
+      .replace(/→.*$/, '')
+      .replace(/\([^)]*\)/g, '')
+      .split(/[.;]/)[0]
+      .trim()
+      .split(/\s+/)
+      .filter((w, i) => i === 0 || !/^(the|a|an|in|into|to|with|for|on|over|of|and)$/i.test(w))
+      .slice(0, 3)
+      .join(' ');
+    const rawLabel = (s.label || fallbackLabel || 'Cook step').trim();
+    const cleanLabel = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
     return {
-      label: (s.label || s.text.split(/\s+/).slice(0, 2).join(' ')).toLowerCase(),
+      label: cleanLabel,
       col: idx,
       span: isLast ? null : span,
       full: isLast,

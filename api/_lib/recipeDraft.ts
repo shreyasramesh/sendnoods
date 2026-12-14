@@ -71,8 +71,16 @@ export function draftSchema(opts: { video: boolean; photo: boolean }) {
       items: {
         type: 'OBJECT',
         properties: {
-          text: { type: 'STRING', description: 'Imperative instruction, 1–3 sentences, with quantities, heat and time cues.' },
-          label: { type: 'STRING', description: '1–2 word lowercase verb phrase, e.g. "temper", "simmer", "fold in".' },
+          text: {
+            type: 'STRING',
+            description:
+              'ADHD-friendly imperative instruction: action-first verb, concise (12–32 words, zero fluff), with exact quantities, heat/temp, time, and optional "→ <visual done cue>" at the end.',
+          },
+          label: {
+            type: 'STRING',
+            description:
+              '2–4 word specific verb+object action label in Sentence case (e.g. "Temper & sear potatoes", "Simmer beans & stock", "Double-strain & garnish"). Never a single vague word or cut-off fragment.',
+          },
           ...(opts.video
             ? {
                 startSeconds: { type: 'INTEGER', nullable: true, description: 'When this step starts in the video.' },
@@ -115,8 +123,8 @@ export const COMMON_RULES = (collections: string[]) =>
   [
     '- Ingredients: every ingredient used, in the order used, with realistic quantities for the stated servings.',
     '  Group into sections only when there are clearly separate components (e.g. marinade, tadka, garnish).',
-    '- Steps: 3–12 concise imperative steps covering the whole process in order. Merge tiny actions; split long ones.',
-    '  Include heat levels, visual cues and times.',
+    '- Steps: 3–12 ADHD-friendly, scannable imperative steps. Lead immediately with the verb, keep each step tight (12–32 words, zero filler), include exact heat/temp/time, and end with "→ <visual done cue>" when applicable.',
+    '- Cell labels: 2–4 word specific verb+object phrases (e.g. "Sweat aromatics", "Simmer sauce", "Shake hard w/ ice"). Never generic single words ("Add", "Cook") or broken fragments ("add the", "shake for").',
     '- Write in English. Do not invent ingredients that are not used.',
     '- vegetarian = false if any meat, fish, seafood, or gelatin is used (eggs and dairy are fine); list them in nonVegetarianItems.',
     `- suggestedCollection must be one of: ${collections.length ? collections.join(' | ') : 'none (return null)'}.`,
