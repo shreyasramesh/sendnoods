@@ -91,7 +91,7 @@ export const CRAFT_COCKTAILS: Recipe[] = [
         "label": "Muddle jalapeño slices",
         "col": 0,
         "span": [
-          3,
+          6,
           9
         ],
         "full": false,
@@ -105,7 +105,7 @@ export const CRAFT_COCKTAILS: Recipe[] = [
         "label": "Shake cocktail vigorously",
         "col": 1,
         "span": [
-          3,
+          4,
           10
         ],
         "full": false,

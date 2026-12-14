@@ -1272,6 +1272,34 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           });
         }
 
+        // Map every direction step index to its owning flowchart cell(s) so ticking a cell
+        // ticks its matching direction step(s), and tapping a direction step ticks its cell!
+        const stepToCells = new Map<number, number[]>();
+        if (recipe.cells.length > 0 && steps.length > 0) {
+          recipe.cells.forEach((c, ci) => {
+            const sIdx = typeof c.step === 'number' && c.step >= 0 && c.step < steps.length ? c.step : -1;
+            if (sIdx >= 0) {
+              const arr = stepToCells.get(sIdx) || [];
+              arr.push(ci);
+              stepToCells.set(sIdx, arr);
+            }
+          });
+          // Assign any unreferenced step to the next cell whose step > sIdx (or the previous cell)
+          for (let sIdx = 0; sIdx < steps.length; sIdx++) {
+            if (stepToCells.has(sIdx)) continue;
+            let owner = -1;
+            for (let ci = 0; ci < recipe.cells.length; ci++) {
+              const cs = recipe.cells[ci].step;
+              if (typeof cs === 'number' && cs > sIdx) {
+                owner = ci;
+                break;
+              }
+            }
+            if (owner === -1) owner = recipe.cells.length - 1;
+            if (owner >= 0) stepToCells.set(sIdx, [owner]);
+          }
+        }
+
         const renderAdhdStep = (text: string) => {
           const trimmed = text.trim();
           const arrowIdx = trimmed.indexOf('→');
@@ -1550,13 +1578,24 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
 
                     <div className="space-y-5">
                       {phase.steps.map(st => {
-                        const isChecked = checkedSteps.has(st.globalIdx);
+                        const linkedCells = stepToCells.get(st.globalIdx) || [];
+                        const isChecked =
+                          linkedCells.length > 0
+                            ? linkedCells.every(ci => doneSet.has(ci))
+                            : checkedSteps.has(st.globalIdx);
                         const stepTime = recipe.stepTimes?.[st.globalIdx];
                         return (
                           <div key={st.globalIdx} className="flex items-start gap-3">
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={e => {
+                                if (linkedCells.length > 0) {
+                                  // Toggle the first incomplete linked cell, or undo the last completed one
+                                  const nextTodo = linkedCells.find(ci => !doneSet.has(ci));
+                                  const targetCi = nextTodo !== undefined ? nextTodo : linkedCells[linkedCells.length - 1];
+                                  onTapCell(targetCi, e.clientX, e.clientY);
+                                  return;
+                                }
                                 setCheckedSteps(prev => {
                                   const next = new Set(prev);
                                   if (next.has(st.globalIdx)) next.delete(st.globalIdx);

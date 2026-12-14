@@ -140,7 +140,7 @@
           "label": "Temper & sear potatoes",
           "col": 1,
           "span": [
-            4,
+            8,
             11
           ],
           "full": false,
@@ -550,7 +550,7 @@
           "label": "Mash seasoned avocado",
           "col": 0,
           "span": [
-            0,
+            1,
             1
           ],
           "full": false,
@@ -664,7 +664,7 @@
           "col": 1,
           "span": [
             1,
-            5
+            7
           ],
           "full": false,
           "track": 0,
@@ -1457,7 +1457,7 @@
           "col": 1,
           "span": [
             14,
-            24
+            19
           ],
           "full": false,
           "track": 0,
@@ -1484,7 +1484,7 @@
           "label": "Whisk salsa & sauce",
           "col": 3,
           "span": [
-            23,
+            26,
             32
           ],
           "full": false,
@@ -1738,7 +1738,7 @@
           "col": 0,
           "span": [
             0,
-            2
+            1
           ],
           "full": false,
           "track": 0,
@@ -1752,7 +1752,7 @@
           "col": 1,
           "span": [
             3,
-            3
+            5
           ],
           "full": false,
           "track": 0,
@@ -2107,7 +2107,7 @@
           "label": "Whisk lemon dressing",
           "col": 0,
           "span": [
-            0,
+            1,
             6
           ],
           "full": false,
@@ -2115,7 +2115,7 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 0
         },
         {
           "label": "Toss chickpea base",
@@ -2126,7 +2126,7 @@
           "shared": true,
           "merge": true,
           "timer": null,
-          "step": null
+          "step": 1
         },
         {
           "label": "Fold herbs & serve",
@@ -2137,7 +2137,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 2
         }
       ],
       "tracks": 1
@@ -2359,11 +2359,8 @@
         {
           "label": "Roast tomato masala",
           "col": 3,
-          "span": [
-            7,
-            28
-          ],
-          "full": false,
+          "span": null,
+          "full": true,
           "track": 0,
           "shared": false,
           "merge": false,
@@ -2593,11 +2590,8 @@
         {
           "label": "Spread thin dosa",
           "col": 3,
-          "span": [
-            1,
-            8
-          ],
-          "full": false,
+          "span": null,
+          "full": true,
           "track": 0,
           "shared": false,
           "merge": false,
@@ -3150,7 +3144,7 @@
           "label": "Squeeze grated cucumber",
           "col": 0,
           "span": [
-            0,
+            1,
             1
           ],
           "full": false,
@@ -3164,8 +3158,8 @@
           "label": "Fold yogurt mixture",
           "col": 1,
           "span": [
-            2,
-            3
+            0,
+            6
           ],
           "full": false,
           "track": 0,
@@ -3796,7 +3790,7 @@
           "col": 2,
           "span": [
             1,
-            8
+            25
           ],
           "full": false,
           "track": 0,
@@ -3982,7 +3976,7 @@
           "label": "Simmer & mash dal",
           "col": 3,
           "span": [
-            3,
+            10,
             10
           ],
           "full": false,
@@ -5131,7 +5125,7 @@
           "col": 0,
           "span": [
             1,
-            8
+            2
           ],
           "full": false,
           "track": 0,
@@ -5277,14 +5271,14 @@
           "col": 0,
           "span": [
             0,
-            6
+            8
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": 1
+          "step": 0
         },
         {
           "label": "Plate with crusty bread",
@@ -5720,7 +5714,7 @@
           "shared": false,
           "merge": false,
           "timer": 10,
-          "step": 0
+          "step": 1
         },
         {
           "label": "Pour chocolate topping",
@@ -5734,7 +5728,7 @@
           "shared": false,
           "merge": false,
           "timer": 10,
-          "step": 0
+          "step": 2
         },
         {
           "label": "Slice into bars",
@@ -5745,7 +5739,7 @@
           "shared": true,
           "merge": true,
           "timer": null,
-          "step": null
+          "step": 3
         }
       ],
       "tracks": 3
@@ -5903,7 +5897,7 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 4
         },
         {
           "label": "Swirl chilled halwa",
@@ -5914,7 +5908,7 @@
           "shared": true,
           "merge": true,
           "timer": null,
-          "step": null
+          "step": 5
         },
         {
           "label": "Bake cookie dough",
@@ -5925,7 +5919,7 @@
           "shared": true,
           "merge": false,
           "timer": 10,
-          "step": 1
+          "step": 8
         }
       ],
       "tracks": 2
@@ -6197,7 +6191,7 @@
           "col": 1,
           "span": [
             1,
-            1
+            8
           ],
           "full": false,
           "track": 0,
@@ -6494,7 +6488,7 @@
           "col": 1,
           "span": [
             1,
-            2
+            3
           ],
           "full": false,
           "track": 0,
@@ -6586,7 +6580,7 @@
           "col": 0,
           "span": [
             0,
-            3
+            5
           ],
           "full": false,
           "track": 0,
@@ -6600,7 +6594,7 @@
           "col": 1,
           "span": [
             4,
-            4
+            6
           ],
           "full": false,
           "track": 0,
@@ -6737,34 +6731,34 @@
           "col": 0,
           "span": [
             0,
-            10
+            4
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 0
         },
         {
           "label": "Mix cheela batter",
           "col": 1,
           "span": [
-            0,
-            10
+            5,
+            8
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 1
         },
         {
           "label": "Whisk dipping sauce",
           "col": 2,
           "span": [
-            11,
+            12,
             15
           ],
           "full": false,
@@ -6772,13 +6766,13 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 2
         },
         {
           "label": "Cover & cook cheela",
           "col": 3,
           "span": [
-            0,
+            9,
             10
           ],
           "full": false,
@@ -6797,7 +6791,7 @@
           "shared": true,
           "merge": true,
           "timer": null,
-          "step": null
+          "step": 5
         }
       ],
       "tracks": 2
@@ -6857,7 +6851,7 @@
           "col": 0,
           "span": [
             0,
-            0
+            3
           ],
           "full": false,
           "track": 0,
@@ -7071,7 +7065,7 @@
           "col": 0,
           "span": [
             0,
-            6
+            5
           ],
           "full": false,
           "track": 0,
@@ -7098,7 +7092,7 @@
           "label": "Fry jamun balls",
           "col": 1,
           "span": [
-            0,
+            6,
             6
           ],
           "full": false,
@@ -7106,7 +7100,7 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 2
         },
         {
           "label": "Soak in warm syrup",
@@ -7289,7 +7283,7 @@
           "label": "Simmer spiced broth",
           "col": 2,
           "span": [
-            14,
+            13,
             22
           ],
           "full": false,
@@ -7502,7 +7496,7 @@
           "label": "Grind & mix dough",
           "col": 2,
           "span": [
-            10,
+            11,
             18
           ],
           "full": false,
@@ -7637,7 +7631,7 @@
           "col": 1,
           "span": [
             3,
-            6
+            7
           ],
           "full": false,
           "track": 0,
@@ -7650,7 +7644,7 @@
           "label": "Wilt greens & season",
           "col": 2,
           "span": [
-            7,
+            8,
             9
           ],
           "full": false,
@@ -7883,7 +7877,7 @@
           "col": 0,
           "span": [
             0,
-            0
+            7
           ],
           "full": false,
           "track": 0,
@@ -8020,7 +8014,7 @@
           "label": "Swirl hummus well",
           "col": 2,
           "span": [
-            7,
+            1,
             7
           ],
           "full": false,
@@ -8109,8 +8103,8 @@
           "label": "Roast seasoned vegetables",
           "col": 0,
           "span": [
-            0,
-            0
+            2,
+            3
           ],
           "full": false,
           "track": 0,
@@ -8123,7 +8117,7 @@
           "label": "Spread hummus base",
           "col": 1,
           "span": [
-            1,
+            0,
             1
           ],
           "full": false,
@@ -8137,7 +8131,7 @@
           "label": "Layer spinach & veg",
           "col": 2,
           "span": [
-            2,
+            4,
             5
           ],
           "full": false,
@@ -8148,7 +8142,7 @@
           "step": 2
         },
         {
-          "label": "Chill or toast wraps",
+          "label": "Serve or toast wraps",
           "col": 3,
           "span": null,
           "full": true,
@@ -8156,7 +8150,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": 4
+          "step": 3
         }
       ],
       "tracks": 1
@@ -8421,7 +8415,7 @@
           "col": 0,
           "span": [
             0,
-            4
+            2
           ],
           "full": false,
           "track": 0,
@@ -8435,7 +8429,7 @@
           "col": 1,
           "span": [
             0,
-            4
+            2
           ],
           "full": false,
           "track": 0,
@@ -8670,7 +8664,7 @@
           "col": 2,
           "span": [
             15,
-            25
+            26
           ],
           "full": false,
           "track": 0,
@@ -8683,8 +8677,8 @@
           "label": "Shape vada patties",
           "col": 3,
           "span": [
-            15,
-            25
+            1,
+            12
           ],
           "full": false,
           "track": 0,
@@ -8803,11 +8797,8 @@
         {
           "label": "Pour thick batter",
           "col": 2,
-          "span": [
-            6,
-            6
-          ],
-          "full": false,
+          "span": null,
+          "full": true,
           "track": 0,
           "shared": false,
           "merge": false,
@@ -8889,24 +8880,24 @@
       ],
       "cells": [
         {
-          "label": "Toast basmati rice",
+          "label": "Fry whole spices",
           "col": 0,
           "span": [
-            0,
-            0
+            1,
+            3
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": 1,
-          "step": 1
+          "step": 0
         },
         {
           "label": "Simmer covered rice",
           "col": 1,
           "span": [
-            1,
+            0,
             5
           ],
           "full": false,
@@ -8990,7 +8981,7 @@
           "col": 0,
           "span": [
             0,
-            7
+            4
           ],
           "full": false,
           "track": 0,
@@ -9202,7 +9193,7 @@
           "col": 2,
           "span": [
             7,
-            18
+            15
           ],
           "full": false,
           "track": 0,
@@ -9335,8 +9326,8 @@
           "label": "Steep saffron cream",
           "col": 0,
           "span": [
-            0,
-            0
+            4,
+            5
           ],
           "full": false,
           "track": 0,
@@ -9349,8 +9340,8 @@
           "label": "Beat cheese & eggs",
           "col": 1,
           "span": [
-            1,
-            4
+            0,
+            3
           ],
           "full": false,
           "track": 0,
@@ -9363,7 +9354,7 @@
           "label": "Fold liquids & flour",
           "col": 2,
           "span": [
-            5,
+            6,
             12
           ],
           "full": false,
@@ -9726,7 +9717,7 @@
           "label": "Sauté & steam pumpkin",
           "col": 2,
           "span": [
-            1,
+            13,
             17
           ],
           "full": false,
@@ -9952,7 +9943,7 @@
           "label": "Blanch & blend spinach",
           "col": 0,
           "span": [
-            1,
+            4,
             10
           ],
           "full": false,
@@ -9966,7 +9957,7 @@
           "label": "Sauté aromatics & spices",
           "col": 1,
           "span": [
-            1,
+            12,
             19
           ],
           "full": false,
@@ -9980,7 +9971,7 @@
           "label": "Cook corn & puree",
           "col": 2,
           "span": [
-            3,
+            20,
             21
           ],
           "full": false,
@@ -9994,7 +9985,7 @@
           "label": "Season & simmer gravy",
           "col": 3,
           "span": [
-            19,
+            22,
             27
           ],
           "full": false,
@@ -10213,7 +10204,7 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": 3
+          "step": 2
         },
         {
           "label": "Rest for lunch",
@@ -10224,7 +10215,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": 4
+          "step": 3
         }
       ],
       "tracks": 1
@@ -10405,7 +10396,7 @@
           "col": 2,
           "span": [
             14,
-            27
+            26
           ],
           "full": false,
           "track": 0,
@@ -11030,7 +11021,7 @@
           "col": 1,
           "span": [
             2,
-            4
+            7
           ],
           "full": false,
           "track": 0,
@@ -11043,7 +11034,7 @@
           "label": "Whip mango cream",
           "col": 2,
           "span": [
-            5,
+            8,
             11
           ],
           "full": false,
@@ -11184,8 +11175,8 @@
           "label": "Steam tofu cubes",
           "col": 0,
           "span": [
-            0,
-            2
+            1,
+            1
           ],
           "full": false,
           "track": 0,
@@ -11199,7 +11190,7 @@
           "col": 1,
           "span": [
             3,
-            4
+            3
           ],
           "full": false,
           "track": 0,
@@ -11255,7 +11246,7 @@
           "col": 5,
           "span": [
             12,
-            12
+            16
           ],
           "full": false,
           "track": 0,
@@ -11340,7 +11331,7 @@
           "col": 0,
           "span": [
             0,
-            4
+            5
           ],
           "full": false,
           "track": 0,
@@ -11353,7 +11344,7 @@
           "label": "Cook omelette",
           "col": 1,
           "span": [
-            5,
+            6,
             7
           ],
           "full": false,
@@ -11566,7 +11557,7 @@
           "col": 2,
           "span": [
             15,
-            24
+            22
           ],
           "full": false,
           "track": 0,
@@ -11926,7 +11917,7 @@
           "step": 0
         },
         {
-          "label": "Season & thin batter",
+          "label": "Blend & ferment",
           "col": 1,
           "span": null,
           "full": true,
@@ -11934,7 +11925,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": 2
+          "step": 1
         }
       ],
       "tracks": 1
@@ -12056,7 +12047,7 @@
           "col": 3,
           "span": [
             6,
-            6
+            8
           ],
           "full": false,
           "track": 0,
@@ -12512,15 +12503,15 @@
           "label": "Simmer tofu & wakame",
           "col": 1,
           "span": [
-            2,
-            2
+            3,
+            4
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": 2
+          "step": 1
         },
         {
           "label": "Whisk miso & garnish",
@@ -12531,7 +12522,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": 3
+          "step": 2
         }
       ],
       "tracks": 1
@@ -12726,7 +12717,7 @@
           "label": "Boil basmati rice",
           "col": 1,
           "span": [
-            9,
+            10,
             10
           ],
           "full": false,
@@ -12740,7 +12731,7 @@
           "label": "Sauté onion-tomato tadka",
           "col": 2,
           "span": [
-            9,
+            12,
             23
           ],
           "full": false,
@@ -12975,7 +12966,7 @@
           "col": 0,
           "span": [
             13,
-            28
+            19
           ],
           "full": false,
           "track": 0,
@@ -13203,7 +13194,7 @@
           "label": "Simmer curd & cashews",
           "col": 2,
           "span": [
-            12,
+            16,
             17
           ],
           "full": false,
@@ -13217,7 +13208,7 @@
           "label": "Simmer mushrooms covered",
           "col": 3,
           "span": [
-            14,
+            18,
             18
           ],
           "full": false,
@@ -13324,7 +13315,7 @@
           "col": 0,
           "span": [
             0,
-            0
+            6
           ],
           "full": false,
           "track": 0,
@@ -13338,7 +13329,7 @@
           "col": 1,
           "span": [
             1,
-            1
+            7
           ],
           "full": false,
           "track": 0,
@@ -13593,8 +13584,8 @@
           "label": "Soak rice noodles",
           "col": 0,
           "span": [
-            6,
-            15
+            7,
+            7
           ],
           "full": false,
           "track": 1,
@@ -13607,29 +13598,29 @@
           "label": "Scramble salted eggs",
           "col": 1,
           "span": [
-            6,
-            15
+            8,
+            8
           ],
           "full": false,
           "track": 1,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 1
         },
         {
           "label": "Stir-fry fresh vegetables",
           "col": 2,
           "span": [
-            6,
-            15
+            9,
+            14
           ],
           "full": false,
           "track": 1,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 2
         },
         {
           "label": "Simmer noodles & sauce",
@@ -13640,7 +13631,7 @@
           "shared": true,
           "merge": true,
           "timer": null,
-          "step": null
+          "step": 3
         },
         {
           "label": "Toss stir-fry together",
@@ -13651,7 +13642,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 4
         }
       ],
       "tracks": 1
@@ -14035,7 +14026,7 @@
           "label": "Whisk & smoke marinade",
           "col": 1,
           "span": [
-            1,
+            2,
             14
           ],
           "full": false,
@@ -14769,11 +14760,25 @@
       ],
       "cells": [
         {
-          "label": "Blend chutney base",
+          "label": "Sauté onion & aromatics",
           "col": 0,
           "span": [
+            1,
+            4
+          ],
+          "full": false,
+          "track": 0,
+          "shared": false,
+          "merge": false,
+          "timer": null,
+          "step": 0
+        },
+        {
+          "label": "Blend chutney base",
+          "col": 1,
+          "span": [
             0,
-            3
+            7
           ],
           "full": false,
           "track": 0,
@@ -14784,20 +14789,6 @@
         },
         {
           "label": "Temper mustard & dal",
-          "col": 1,
-          "span": [
-            4,
-            7
-          ],
-          "full": false,
-          "track": 0,
-          "shared": false,
-          "merge": false,
-          "timer": null,
-          "step": 2
-        },
-        {
-          "label": "Serve fresh chutney",
           "col": 2,
           "span": null,
           "full": true,
@@ -14805,7 +14796,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": 3
+          "step": 2
         }
       ],
       "tracks": 1
@@ -14986,7 +14977,7 @@
           "label": "Whisk Dijon dressing",
           "col": 0,
           "span": [
-            5,
+            6,
             10
           ],
           "full": false,
@@ -14994,7 +14985,7 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 0
         },
         {
           "label": "Toss salad & serve",
@@ -15005,7 +14996,7 @@
           "shared": true,
           "merge": true,
           "timer": null,
-          "step": null
+          "step": 0
         }
       ],
       "tracks": 1
@@ -15185,8 +15176,8 @@
           "label": "Sauté aromatics & tomatoes",
           "col": 2,
           "span": [
-            13,
-            25
+            14,
+            22
           ],
           "full": false,
           "track": 0,
@@ -15455,7 +15446,7 @@
           "col": 0,
           "span": [
             0,
-            1
+            3
           ],
           "full": false,
           "track": 0,
@@ -15601,7 +15592,7 @@
           "col": 0,
           "span": [
             0,
-            5
+            1
           ],
           "full": false,
           "track": 0,
@@ -15614,21 +15605,21 @@
           "label": "Toast spices & sesame",
           "col": 1,
           "span": [
-            6,
-            14
+            7,
+            12
           ],
           "full": false,
           "track": 1,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 1
         },
         {
           "label": "Grind masala paste",
           "col": 2,
           "span": [
-            6,
+            13,
             14
           ],
           "full": false,
@@ -15636,13 +15627,13 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 2
         },
         {
           "label": "Simmer with tamarind",
           "col": 3,
           "span": [
-            0,
+            2,
             5
           ],
           "full": false,
@@ -15672,7 +15663,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 5
         }
       ],
       "tracks": 2
@@ -16185,7 +16176,7 @@
           "step": 2
         },
         {
-          "label": "Reheat in microwave",
+          "label": "Bake stuffed peppers",
           "col": 1,
           "span": null,
           "full": true,
@@ -16193,7 +16184,7 @@
           "shared": true,
           "merge": false,
           "timer": 2,
-          "step": 5
+          "step": 3
         }
       ],
       "tracks": 1
@@ -16271,14 +16262,14 @@
           "col": 1,
           "span": [
             1,
-            6
+            4
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": 3
+          "step": 0
         },
         {
           "label": "Assemble grain bowls",
@@ -16289,7 +16280,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": 4
+          "step": 3
         }
       ],
       "tracks": 1
@@ -16407,7 +16398,7 @@
           "label": "Brown & blend onions",
           "col": 1,
           "span": [
-            2,
+            5,
             6
           ],
           "full": false,
@@ -16608,7 +16599,7 @@
           "col": 3,
           "span": [
             0,
-            0
+            13
           ],
           "full": false,
           "track": 0,
@@ -16749,8 +16740,8 @@
           "label": "Aerate & ferment batter",
           "col": 2,
           "span": [
-            7,
-            10
+            1,
+            7
           ],
           "full": false,
           "track": 0,
@@ -16862,7 +16853,7 @@
           "label": "Pressure cook rice",
           "col": 1,
           "span": [
-            2,
+            0,
             2
           ],
           "full": false,
@@ -16876,7 +16867,7 @@
           "label": "Simmer condensed milk",
           "col": 2,
           "span": [
-            3,
+            0,
             3
           ],
           "full": false,
@@ -17045,7 +17036,7 @@
           "label": "Peel & blend sauce",
           "col": 1,
           "span": [
-            7,
+            1,
             7
           ],
           "full": false,
@@ -17533,7 +17524,7 @@
           "col": 1,
           "span": [
             19,
-            40
+            21
           ],
           "full": false,
           "track": 0,
@@ -17547,7 +17538,7 @@
           "col": 2,
           "span": [
             22,
-            40
+            35
           ],
           "full": false,
           "track": 0,
@@ -17778,8 +17769,8 @@
           "label": "Shape & fill samosas",
           "col": 3,
           "span": [
-            5,
-            5
+            1,
+            22
           ],
           "full": false,
           "track": 0,
@@ -17908,8 +17899,8 @@
           "label": "Stir-fry potato filling",
           "col": 0,
           "span": [
-            0,
-            2
+            1,
+            11
           ],
           "full": false,
           "track": 0,
@@ -17922,7 +17913,7 @@
           "label": "Brush egg wash",
           "col": 1,
           "span": [
-            3,
+            0,
             13
           ],
           "full": false,
@@ -18073,21 +18064,21 @@
           "label": "Blend dressing base",
           "col": 0,
           "span": [
-            11,
-            22
+            12,
+            21
           ],
           "full": false,
           "track": 1,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 0
         },
         {
           "label": "Stream neutral oil",
           "col": 1,
           "span": [
-            11,
+            22,
             22
           ],
           "full": false,
@@ -18095,21 +18086,21 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 1
         },
         {
           "label": "Char corn & halloumi",
           "col": 2,
           "span": [
-            0,
-            10
+            1,
+            2
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 2
         },
         {
           "label": "Toss salad ingredients",
@@ -18120,7 +18111,7 @@
           "shared": true,
           "merge": true,
           "timer": null,
-          "step": null
+          "step": 3
         },
         {
           "label": "Top with chips",
@@ -18131,7 +18122,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 4
         }
       ],
       "tracks": 2
@@ -18246,7 +18237,7 @@
           "label": "Stir cream & wells",
           "col": 2,
           "span": [
-            4,
+            10,
             10
           ],
           "full": false,
@@ -18260,7 +18251,7 @@
           "label": "Cover & steam eggs",
           "col": 3,
           "span": [
-            4,
+            11,
             12
           ],
           "full": false,
@@ -18724,7 +18715,7 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 0
         },
         {
           "label": "Whisk savory sauce",
@@ -18738,7 +18729,7 @@
           "shared": false,
           "merge": false,
           "timer": null,
-          "step": null
+          "step": 1
         },
         {
           "label": "Dress & serve",
@@ -18813,7 +18804,7 @@
           "col": 0,
           "span": [
             0,
-            0
+            2
           ],
           "full": false,
           "track": 0,
@@ -18924,7 +18915,7 @@
           "label": "Infuse chilli oil",
           "col": 0,
           "span": [
-            1,
+            0,
             2
           ],
           "full": false,
@@ -18938,7 +18929,7 @@
           "label": "Combine salad base",
           "col": 1,
           "span": [
-            4,
+            3,
             9
           ],
           "full": false,
@@ -18951,11 +18942,8 @@
         {
           "label": "Toss noodles & oil",
           "col": 2,
-          "span": [
-            1,
-            2
-          ],
-          "full": false,
+          "span": null,
+          "full": true,
           "track": 0,
           "shared": false,
           "merge": false,
@@ -19050,7 +19038,7 @@
           "col": 0,
           "span": [
             0,
-            3
+            4
           ],
           "full": false,
           "track": 0,
@@ -19063,7 +19051,7 @@
           "label": "Layer filo pastry",
           "col": 1,
           "span": [
-            4,
+            5,
             7
           ],
           "full": false,
@@ -19190,7 +19178,7 @@
           "step": 3
         },
         {
-          "label": "Reheat leftovers",
+          "label": "Bake until golden",
           "col": 3,
           "span": null,
           "full": true,
@@ -19198,7 +19186,7 @@
           "shared": true,
           "merge": false,
           "timer": 2,
-          "step": 6
+          "step": 4
         }
       ],
       "tracks": 1
@@ -19665,7 +19653,7 @@
           "col": 0,
           "span": [
             1,
-            10
+            3
           ],
           "full": false,
           "track": 0,
@@ -19678,7 +19666,7 @@
           "label": "Fry nuts & spices",
           "col": 1,
           "span": [
-            7,
+            12,
             20
           ],
           "full": false,
@@ -19692,8 +19680,8 @@
           "label": "Sauté veggies & rice",
           "col": 2,
           "span": [
-            1,
-            21
+            5,
+            9
           ],
           "full": false,
           "track": 0,
@@ -20241,7 +20229,7 @@
           "label": "Simmer honey chilli gravy",
           "col": 3,
           "span": [
-            1,
+            16,
             27
           ],
           "full": false,
@@ -20890,7 +20878,7 @@
           "label": "Toss noodles & sauce",
           "col": 3,
           "span": [
-            8,
+            15,
             15
           ],
           "full": false,
@@ -21282,7 +21270,7 @@
           "col": 1,
           "span": [
             2,
-            21
+            14
           ],
           "full": false,
           "track": 0,
@@ -21296,7 +21284,7 @@
           "col": 2,
           "span": [
             15,
-            20
+            21
           ],
           "full": false,
           "track": 0,
@@ -21309,7 +21297,7 @@
           "label": "Simmer vegetables & herbs",
           "col": 3,
           "span": [
-            21,
+            23,
             28
           ],
           "full": false,
@@ -21614,21 +21602,21 @@
       ],
       "cells": [
         {
-          "label": "Whisk eggs & pour",
+          "label": "Sauté vegetables in pan",
           "col": 0,
           "span": [
-            0,
-            7
+            1,
+            4
           ],
           "full": false,
           "track": 0,
           "shared": false,
           "merge": false,
           "timer": 3,
-          "step": 1
+          "step": 0
         },
         {
-          "label": "Reheat frittata gently",
+          "label": "Whisk eggs & pour",
           "col": 1,
           "span": null,
           "full": true,
@@ -21636,7 +21624,7 @@
           "shared": true,
           "merge": false,
           "timer": null,
-          "step": 4
+          "step": 1
         }
       ],
       "tracks": 1
