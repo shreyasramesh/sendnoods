@@ -4,6 +4,7 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight, RefreshCw, ShoppingBasket
 import type { Recipe } from '../types/recipe';
 import { DishImage } from './DishImage';
 import { enrichRecipe } from '../lib/planner';
+import { fmtDuration } from '../lib/scaling';
 import { paths } from '../lib/routes';
 
 interface AirbnbRecipeCardProps {
@@ -152,7 +153,7 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
         >
           <span className="truncate">
             {subtitle ??
-              [`${enriched.timeMinutes} min`, enriched.cleanFat !== 'None' ? enriched.cleanFat : null].filter(Boolean).join(' · ')}
+              [fmtDuration(enriched.timeMinutes), enriched.cleanFat !== 'None' ? enriched.cleanFat : null].filter(Boolean).join(' · ')}
           </span>
         </div>
         <div className="text-[12.5px] tabular-nums" style={{ color: 'var(--ink-3)' }}>

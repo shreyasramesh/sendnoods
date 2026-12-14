@@ -1,5 +1,6 @@
 import type { Recipe } from '../types/recipe';
 import { getCumulativeSpans } from './flowchart';
+import { fmtDuration } from './scaling';
 
 export interface LoadedCardImage {
   source: 'generated';
@@ -174,7 +175,7 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
       const pillY = startY + (lines.length - 1) * lineH + 10;
       const pillW = 68;
       out.push(`<rect x="${cx - pillW / 2}" y="${pillY}" width="${pillW}" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>`);
-      out.push(`<text x="${cx}" y="${pillY + 15}" text-anchor="middle" font-family="${monoFont}" font-size="12.5" font-weight="700" fill="#92400e">${c.timer} min</text>`);
+      out.push(`<text x="${cx}" y="${pillY + 15}" text-anchor="middle" font-family="${monoFont}" font-size="12.5" font-weight="700" fill="#92400e">${escapeXml(fmtDuration(c.timer!))}</text>`);
     }
   });
 

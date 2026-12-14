@@ -32,6 +32,7 @@ import {
   type WeekPlan,
 } from '../lib/planner';
 import { getDishImage } from '../lib/dishPhotos';
+import { fmtDuration } from '../lib/scaling';
 import {
   buildPartnerLink,
   createSwipeSession,
@@ -216,7 +217,7 @@ const SwipeDeckCard: React.FC<{
           </div>
           <span className="font-mono-num inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11.5px] font-bold text-white backdrop-blur-md">
             <Clock className="h-3 w-3" />
-            {enriched.timeMinutes}m
+            {fmtDuration(enriched.timeMinutes)}
           </span>
         </div>
 

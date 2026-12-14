@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Clock, PencilLine, Search, Shuffle, ShoppingBag, X } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
 import { enrichRecipe, isMainCourseMeal, isMorningMeal, type MealSlotType } from '../lib/planner';
+import { fmtDuration } from '../lib/scaling';
 import { DishImage } from './DishImage';
 
 interface SwapDishModalProps {
@@ -141,7 +142,7 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
                 <div className="flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--ink-3)' }}>
                   <span>{currentRecipe.collections[0] || 'Meal'}</span>
                   <span>·</span>
-                  <span>{enrichRecipe(currentRecipe).timeMinutes}m</span>
+                  <span>{fmtDuration(enrichRecipe(currentRecipe).timeMinutes)}</span>
                 </div>
               </div>
             </div>
@@ -286,7 +287,7 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
                       <span className="truncate">{r.collections[0] || 'Meal'}</span>
                       <span>·</span>
                       <Clock className="h-3 w-3 shrink-0" />
-                      <span>{enriched.timeMinutes}m</span>
+                      <span>{fmtDuration(enriched.timeMinutes)}</span>
                     </span>
                   </span>
                   {isCurrent && (

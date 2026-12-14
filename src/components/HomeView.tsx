@@ -15,6 +15,7 @@ import type { Recipe } from '../types/recipe';
 import type { DayKey, MealSlot, MealSlotType, PlanSettings, SlotStatus, WeekPlan } from '../lib/planner';
 import { enrichRecipe, getNextOfficeDay, getWeekDateLabel } from '../lib/planner';
 import { getRecipeFreezeHint } from '../lib/ingredients';
+import { fmtDuration } from '../lib/scaling';
 import { DishImage } from './DishImage';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
 import { Button, PageHeader } from './ui';
@@ -316,7 +317,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <span className="font-mono-num">${enriched.costPerServing.toFixed(2)}/serv</span>
                     <span>·</span>
                     <Clock className="h-3.5 w-3.5 shrink-0" />
-                    <span>{enriched.timeMinutes}m</span>
+                    <span>{fmtDuration(enriched.timeMinutes)}</span>
                     <span>·</span>
                     <span style={{ color: 'var(--ink-3)' }}>{recipe.collections[0] || 'Meal'}</span>
                   </div>

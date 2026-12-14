@@ -14,7 +14,7 @@ import {
   isRowDone,
   recipeKind,
 } from '../lib/flowchart';
-import { buildIngredientSections, fmtClock, scaleIngredientParts } from '../lib/scaling';
+import { buildIngredientSections, fmtClock, fmtDuration, scaleIngredientParts } from '../lib/scaling';
 import { classifyAction, FoodIcon } from './Icons';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
@@ -512,7 +512,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           style={{ borderColor: 'var(--hairline)', background: 'var(--surface)' }}
         >
           {[
-            { label: 'Make in', value: `${headerEnriched.timeMinutes}m` },
+            { label: 'Make in', value: fmtDuration(headerEnriched.timeMinutes) },
             { label: 'Difficulty', value: headerEnriched.difficulty },
             { label: 'Items', value: `${headerEnriched.itemCount}` },
             { label: 'Cleanup', value: headerEnriched.cleanupLevel },
@@ -827,7 +827,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   const verbIcon = locked ? 'lock' : classifyAction(c.label, kind);
                   const displayCellLabel = getDefaultCellLabel(c.label, smartDefaults);
                   const tm = timers[ci];
-                  const timerLabel = tm ? fmtClock(tm.remainingSec) : c.timer ? `${c.timer} min` : null;
+                  const timerLabel = tm ? fmtClock(tm.remainingSec) : c.timer ? fmtDuration(c.timer) : null;
 
                   const hasChef1 = cookAssignment.chefCell[1] === ci;
                   const hasChef2 = cooks === 2 && cookAssignment.chefCell[2] === ci;
@@ -1627,7 +1627,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                         )}
                       </div>
                       <span className="font-mono-num text-[13px] font-medium" style={{ color: 'var(--ink-3)' }}>
-                        ~{phase.mins} min
+                        ~{fmtDuration(phase.mins)}
                       </span>
                     </div>
 
