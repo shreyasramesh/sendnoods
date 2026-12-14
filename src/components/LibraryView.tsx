@@ -5,7 +5,7 @@ import { PageFrame, PageHeader } from './ui';
 import type { Recipe, RecipeProgress } from '../types/recipe';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
 import { AirbnbRecipeCard, AirbnbRecipeShelf } from './AirbnbRecipeShelf';
-import { CategoryNeonSign, NeonWordplaySign } from './CategoryNeonIcons';
+import { NeonWordplaySign } from './CategoryNeonIcons';
 
 interface LibraryViewProps {
   recipes: Recipe[];
@@ -88,18 +88,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   return (
     <PageFrame>
       <PageHeader
-        title={
-          selectedCollection !== 'All' && !query.trim() ? (
-            <span className="inline-flex flex-wrap items-center gap-3 sm:gap-3.5">
-              <CategoryNeonSign category={selectedCollection} />
-              <span>{selectedCollection}</span>
-            </span>
-          ) : selectedCollection === 'All' ? (
-            'Library'
-          ) : (
-            selectedCollection
-          )
-        }
+        title={selectedCollection === 'All' ? 'Library' : selectedCollection}
         subtitle={
           query.trim()
             ? `${filtered.length} ${filtered.length === 1 ? 'recipe matches' : 'recipes match'} “${query.trim()}”`

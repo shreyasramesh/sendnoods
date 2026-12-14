@@ -24,7 +24,6 @@ import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, CheckCircle2, External
 import { YFL_VIDEOS } from '../data/yflVideos';
 import { OriginalCardModal } from './OriginalCardModal';
 import { YesChefNeonSign } from './BrandMotifs';
-import { CategoryNeonSign } from './CategoryNeonIcons';
 import { canonicalName } from '../lib/ingredients';
 import {
   getDefaultCellLabel,
@@ -402,8 +401,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           className="flex flex-wrap items-center justify-between gap-2.5 border-b px-3.5 pt-3.5 pb-3 sm:gap-4 sm:px-7 sm:pt-6 sm:pb-5"
           style={{ borderColor: 'var(--hairline)' }}
         >
-          <div className="flex min-w-0 flex-[1_1_220px] items-center gap-3 sm:flex-[1_1_320px] sm:gap-4">
-            <CategoryNeonSign category={recipe.collections?.[0]} compact />
+          <div className="min-w-0 flex-[1_1_220px] sm:flex-[1_1_320px]">
             <div className="min-w-0 flex-1">
               <div className="mb-0.5 text-[11px] font-bold tracking-[0.04em] uppercase sm:mb-1 sm:text-[12px]" style={{ color: 'var(--accent)' }}>
                 {(recipe.collections || ['Cookbook']).join(' · ')}
