@@ -341,9 +341,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     setHoverPreview(null);
                     setSelectedDate(cell.key);
                     setPickerOpen(false);
-                    if (displayRecipe) {
-                      onOpenRecipe(displayRecipe.slug);
-                    }
                   }}
                   className={`relative flex min-h-[78px] w-full cursor-pointer flex-col justify-between overflow-hidden border-0 p-1.5 text-left transition-colors sm:min-h-[112px] sm:p-2 ${
                     isBottomLeft ? 'rounded-bl-[23px]' : ''
@@ -418,7 +415,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     </svg>
                   )}
 
-                  {/* Top row: Day Number + Multi-dish count */}
+                  {/* Top row: Day Number + Multi-dish count + Quick Remove button */}
                   <div className="relative z-[3] flex items-center justify-between gap-1">
                     <span
                       className="font-mono-num inline-flex h-6 min-w-[24px] items-center justify-center rounded-full px-1 text-[11.5px] font-bold sm:text-[12px]"
@@ -433,14 +430,46 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     >
                       {cell.date.getDate()}
                     </span>
-                    {entries.length > 1 && (
-                      <span
-                        className="rounded-full px-1.5 py-px text-[10px] font-bold"
-                        style={{ background: 'rgba(0,0,0,0.62)', color: '#FFFFFF' }}
-                      >
-                        +{entries.length - 1}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1">
+                      {entries.length > 1 && (
+                        <span
+                          className="rounded-full px-1.5 py-px text-[10px] font-bold"
+                          style={{ background: 'rgba(0,0,0,0.62)', color: '#FFFFFF' }}
+                        >
+                          +{entries.length - 1}
+                        </span>
+                      )}
+                      {isCooked && primaryEntry && (
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          title={`Remove ${primaryEntry.title} from ${cell.key}`}
+                          aria-label={`Remove ${primaryEntry.title}`}
+                          onClick={e => {
+                            e.stopPropagation();
+                            setHoverPreview(null);
+                            setSelectedDate(cell.key);
+                            onRemoveCooked(cell.key, primaryEntry.slug);
+                          }}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setHoverPreview(null);
+                              setSelectedDate(cell.key);
+                              onRemoveCooked(cell.key, primaryEntry.slug);
+                            }
+                          }}
+                          className="grid h-5 w-5 cursor-pointer place-items-center rounded-full transition-transform hover:scale-110 active:scale-90 sm:h-6 sm:w-6"
+                          style={{
+                            background: 'rgba(0,0,0,0.68)',
+                            color: '#FFFFFF',
+                          }}
+                        >
+                          <X className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   {/* Bottom label: Dish made (or clean planned pill) */}
@@ -506,7 +535,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   <span className="font-mono-num shrink-0">${hoverPreview.costPerServing.toFixed(2)}</span>
                 </div>
                 <div className="text-[11px] font-medium" style={{ color: 'var(--ink-3)' }}>
-                  Click to open recipe →
+                  Click day to view, open, or remove
                 </div>
               </div>
             </div>,
@@ -584,10 +613,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     type="button"
                     onClick={() => onRemoveCooked(selectedDate, entry.slug)}
                     aria-label={`Remove ${entry.title}`}
-                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent"
-                    style={{ color: 'var(--ink-3)' }}
+                    className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-semibold transition-transform hover:opacity-85 active:scale-95"
+                    style={{
+                      background: 'var(--surface)',
+                      borderColor: 'var(--hairline-strong)',
+                      color: 'var(--accent)',
+                    }}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Remove</span>
                   </button>
                 </div>
               );
