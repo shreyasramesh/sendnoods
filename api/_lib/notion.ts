@@ -132,6 +132,7 @@ export interface InlineNotionDrink {
   title: string;
   servesText: string | null;
   sourceText: string | null;
+  sourceUrl: string | null;
   ingredients: string[];
   steps: string[];
   hash: string;
@@ -161,6 +162,7 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
     title: string;
     servesText: string | null;
     sourceText: string | null;
+    sourceUrl: string | null;
     mode: 'auto' | 'ing' | 'steps';
     ingredients: string[];
     steps: string[];
@@ -168,6 +170,7 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
   };
 
   let cur: DraftDrink | null = null;
+  let currentGroupSource: string | null = null;
 
   const flush = () => {
     if (!cur) return;
@@ -175,7 +178,8 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
       drinks.push({
         title: cur.title,
         servesText: cur.servesText || 'Makes 1 · Prep 5 min',
-        sourceText: cur.sourceText,
+        sourceText: cur.sourceText || currentGroupSource,
+        sourceUrl: cur.sourceUrl,
         ingredients: cur.ingredients,
         steps: cur.steps,
         hash: quickHash(cur.raw.join('\n')),
@@ -189,6 +193,7 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
   for (const b of blocks) {
     const data = b[b.type] || {};
     const t = plain(data.rich_text);
+    const urls = links(data.rich_text);
     if (!t) continue;
 
     if (b.type === 'heading_2' || b.type === 'heading_3') {
@@ -202,6 +207,9 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
       }
       if (GROUP_BANNER_RE.test(t) && !/\(/.test(t)) {
         flush();
+        if (/^(kricket club|crossroads kitchen|drifter'?s joint)/i.test(t)) {
+          currentGroupSource = t.replace(/:$/, '').trim();
+        }
         continue;
       }
       flush();
@@ -209,6 +217,7 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
         title: t.replace(/:$/, '').trim(),
         servesText: null,
         sourceText: null,
+        sourceUrl: null,
         mode: 'auto',
         ingredients: [],
         steps: [],
@@ -220,9 +229,12 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
     if (!cur) continue;
     cur.raw.push(t);
 
-    if (/^(shopping|fat|meal|tags?)\s*:/i.test(t)) continue;
-    if (/^source\s*:/i.test(t)) {
-      if (!cur.sourceText) cur.sourceText = t.replace(/^source:\s*/i, '').trim();
+    if (/^(shopping|fat|meal|tags?)\s*:/i.test(t) && !t.includes('\n')) continue;
+    if (/^source\s*:/i.test(t) && !t.includes('\n')) {
+      const cleaned = t.replace(/^source:\s*/i, '').trim();
+      if (!cur.sourceText) cur.sourceText = cleaned;
+      const u = cleaned.match(/https?:\/\/[^\s)>,]+/i)?.[0] || urls[0] || null;
+      if (u && !cur.sourceUrl) cur.sourceUrl = u;
       continue;
     }
     if (/^(makes|serves)\b/i.test(t) && t.length < 70) {
@@ -294,12 +306,16 @@ export async function parseInlineDrinksPage(pageId: string): Promise<InlineNotio
 export interface ParsedNotionRecipe {
   servesText: string | null;
   sourceText: string | null;
+  sourceUrl: string | null;
   youtubeUrl: string | null;
   ingredientSections: Array<{ name: string | null; items: string[] }>;
   steps: string[];
   /** Everything as plain text, for the AI fallback */
   text: string;
 }
+
+const SOURCE_LINE_RE =
+  /^(?:source\s*:|credit\s*:|recipe\s+by\s*:?|originally\s+from\b|adapted\s+from\b|inspired\s+by\b|based\s+on\b|recreation\s+of\b|from\s+(?:the\s+)?(?:youtube|video|chef|blog|menu|book|restaurant|cafe|nyt|bon\s+app|serious\s+eats|hebbar|your\s+food\s+lab|crossroads|kricket)\b)/i;
 
 /** Turn a recipe page's blocks into ingredients/steps (expects "Ingredients" and "Steps"/"Method" headings). */
 export async function parseRecipePage(pageId: string): Promise<ParsedNotionRecipe> {
@@ -316,6 +332,7 @@ export async function parseRecipePage(pageId: string): Promise<ParsedNotionRecip
   let mode: 'pre' | 'ing' | 'steps' | 'other' = 'pre';
   let servesText: string | null = null;
   let sourceText: string | null = null;
+  let sourceUrl: string | null = null;
   let youtubeUrl: string | null = null;
   const sections: Array<{ name: string | null; items: string[] }> = [{ name: null, items: [] }];
   const steps: string[] = [];
@@ -330,16 +347,12 @@ export async function parseRecipePage(pageId: string): Promise<ParsedNotionRecip
     if (b.type === 'video' || b.type === 'embed' || b.type === 'bookmark') {
       const u = data.url || data.external?.url;
       if (u && /youtu/.test(u) && !youtubeUrl) youtubeUrl = u;
+      if (u && /^https?:\/\//i.test(u) && !sourceUrl) sourceUrl = u;
       continue;
     }
     if (t) text.push(b.type.startsWith('heading_') ? `\n## ${t}` : t);
     if (b.type === 'divider') {
       if (mode === 'ing' || mode === 'steps') mode = 'other';
-      continue;
-    }
-    // Cookbook metadata lines ("Meal: …", "Fat: …") are never ingredients or steps
-    if (/^(meal|fat|shopping|source|accompaniment|cuisine|tags?)\s*:/i.test(t)) {
-      if (/^source\s*:/i.test(t) && !sourceText) sourceText = t.replace(/^source:\s*/i, '');
       continue;
     }
 
@@ -351,12 +364,35 @@ export async function parseRecipePage(pageId: string): Promise<ParsedNotionRecip
       continue;
     }
     if (!t) continue;
-    const isItem = ['bulleted_list_item', 'numbered_list_item', 'to_do'].includes(b.type);
+
+    // Split multi-line metadata paragraphs (e.g. "Shopping: ...\nFat: ...\nSource: ...\nServes ...")
     if (mode === 'pre' || mode === 'other') {
-      if (/^serves\b/i.test(t) && !servesText) servesText = t;
-      else if (/^source\b/i.test(t) && !sourceText) sourceText = t.replace(/^source:\s*/i, '');
+      const subLines = t.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      for (const ln of subLines) {
+        if (/^(serves|makes)\b/i.test(ln) && !servesText) {
+          servesText = ln;
+        } else if (SOURCE_LINE_RE.test(ln) && !sourceText) {
+          const cleaned = ln.replace(/^source\s*:\s*/i, '').trim();
+          sourceText = cleaned;
+          const inlineUrl = cleaned.match(/https?:\/\/[^\s)>,]+/i)?.[0] || urls.find(u => /^https?:\/\//i.test(u)) || null;
+          if (inlineUrl && !sourceUrl) sourceUrl = inlineUrl;
+        }
+      }
       continue;
     }
+
+    // Cookbook metadata lines ("Meal: …", "Fat: …") are never ingredients or steps
+    if (/^(meal|fat|shopping|source|accompaniment|cuisine|tags?)\s*:/i.test(t)) {
+      if (/^source\s*:/i.test(t) && !sourceText) {
+        const cleaned = t.replace(/^source\s*:\s*/i, '').trim();
+        sourceText = cleaned;
+        const inlineUrl = cleaned.match(/https?:\/\/[^\s)>,]+/i)?.[0] || urls.find(u => /^https?:\/\//i.test(u)) || null;
+        if (inlineUrl && !sourceUrl) sourceUrl = inlineUrl;
+      }
+      continue;
+    }
+
+    const isItem = ['bulleted_list_item', 'numbered_list_item', 'to_do'].includes(b.type);
     if (mode === 'ing') {
       if (!isItem && /:$/.test(t) && t.length < 40) sections.push({ name: t.replace(/:$/, ''), items: [] });
       else if (isItem || b.type === 'paragraph') sections[sections.length - 1].items.push(t);
@@ -368,6 +404,7 @@ export async function parseRecipePage(pageId: string): Promise<ParsedNotionRecip
   return {
     servesText,
     sourceText,
+    sourceUrl: sourceUrl || youtubeUrl,
     youtubeUrl,
     ingredientSections: sections.filter(s => s.items.length),
     steps,

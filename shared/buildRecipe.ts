@@ -11,6 +11,7 @@ export interface DraftSource {
   summary: string;
   tips: string[];
   videoId?: string;
+  sourceText?: string;
   sourceUrl?: string;
   videoTitle?: string;
   channel?: string;
@@ -142,6 +143,8 @@ export function buildRecipeFromDraft(
     cells,
     tracks: 1,
     summary: extracted.summary,
+    ...(extracted.sourceText ? { sourceText: extracted.sourceText } : {}),
+    ...(!isVideo && extracted.sourceUrl ? { sourceUrl: extracted.sourceUrl } : {}),
     origin: extracted.origin,
     photoUrl: opts.photoUrl,
     tips: extracted.tips,

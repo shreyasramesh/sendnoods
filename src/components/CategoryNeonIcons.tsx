@@ -17,12 +17,14 @@ export type NeonCategoryKey =
   | 'work-meals'
   | 'starters'
   | 'salads'
+  | 'cafe'
   | 'recipes-to-try'
   | 'default';
 
 export function categoryToNeonKey(name?: string): NeonCategoryKey {
   const s = (name || '').toLowerCase().trim();
   if (s.includes('cocktail') || s.includes('drink') || s.includes('bar')) return 'cocktails';
+  if (s.includes('caf') || s.includes('coffee') || s.includes('latte')) return 'cafe';
   if (s.includes('asian') || s.includes('noodle') || s.includes('ramen')) return 'asian';
   if (s.includes('italian') || s.includes('mediterranean') || s.includes('pasta')) return 'italian';
   if (s.includes('paneer')) return 'paneer';
@@ -126,6 +128,11 @@ const WORDPLAY_SIGNS: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, Wo
     top: { text: 'LEAF', style: 'block', color: 'green' },
     bottom: { text: 'me alone', style: 'script', color: 'amber', tilt: '-rotate-3' },
     halo: 'radial-gradient(58% 58% at 50% 36%, rgba(34, 242, 139, 0.15) 0%, transparent 74%), radial-gradient(56% 56% at 50% 74%, rgba(255, 196, 46, 0.14) 0%, transparent 74%)',
+  },
+  cafe: {
+    top: { text: 'espresso', style: 'script', color: 'amber', tilt: '-rotate-6' },
+    bottom: { text: 'YOURSELF', style: 'block', color: 'pink' },
+    halo: 'radial-gradient(56% 56% at 46% 34%, rgba(255, 184, 0, 0.15) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(255, 46, 136, 0.15) 0%, transparent 74%)',
   },
   'recipes-to-try': {
     top: { text: 'ORDER', style: 'block', color: 'pink' },

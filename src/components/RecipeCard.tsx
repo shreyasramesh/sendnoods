@@ -20,7 +20,8 @@ import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
 import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, CheckCircle2, Image as ImageIcon, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, CheckCircle2, ExternalLink, Image as ImageIcon, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
+import { YFL_VIDEOS } from '../data/yflVideos';
 import { OriginalCardModal } from './OriginalCardModal';
 import { YesChefNeonSign } from './BrandMotifs';
 import { CategoryNeonSign } from './CategoryNeonIcons';
@@ -98,6 +99,39 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   };
   const headerEnriched = useMemo(() => enrichRecipe(recipe), [recipe]);
   const smartDefaults = useMemo(() => getSmartDefaultsForRecipe(recipe), [recipe]);
+  const displaySource = useMemo(() => {
+    const raw = (recipe.sourceText || recipe.summary || '').trim();
+    if (raw) {
+      const embeddedUrl = raw.match(/https?:\/\/[^\s)>,]+/i)?.[0] || null;
+      const url = recipe.sourceUrl || embeddedUrl || null;
+      const cleanedText = raw
+        .replace(/https?:\/\/[^\s)>,]+/gi, '')
+        .replace(/\(\s*\)/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/[\s—–-]+$/g, '')
+        .trim();
+      let hostLabel: string | null = null;
+      if (url) {
+        try {
+          hostLabel = new URL(url).hostname.replace(/^www\./i, '');
+        } catch {
+          hostLabel = 'Link';
+        }
+      }
+      return { text: cleanedText || hostLabel || 'Recipe source', url, hostLabel };
+    }
+    if (!recipe.source) {
+      const yfl = YFL_VIDEOS[recipe.slug];
+      if (yfl) {
+        return {
+          text: 'Your Food Lab (Chef Sanjyot Keer)',
+          url: `https://www.youtube.com/watch?v=${yfl.videoId}`,
+          hostLabel: 'YouTube',
+        };
+      }
+    }
+    return null;
+  }, [recipe.sourceText, recipe.summary, recipe.sourceUrl, recipe.source, recipe.slug]);
   const [videoStart, setVideoStart] = useState<{ t: number; n: number } | null>(null);
   const videoRef = useRef<HTMLDivElement>(null);
   const seekVideo = (t: number) => {
@@ -393,6 +427,37 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   <span aria-hidden>▶</span> From {recipe.source.channel || 'YouTube'}
                   {recipe.source.isShort ? ' · Short' : ''}
                 </button>
+              )}
+              {displaySource && (
+                <div
+                  data-testid="recipe-source"
+                  className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[11.5px] leading-snug sm:mt-2 sm:text-[12.5px]"
+                  style={{ color: 'var(--ink-3)' }}
+                >
+                  <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ink-2)' }}>
+                    <BookOpen className="h-3 w-3 shrink-0 translate-y-[1px]" />
+                    Source:
+                  </span>
+                  <span className="min-w-0 break-words" style={{ color: 'var(--ink-2)' }}>
+                    {displaySource.text}
+                  </span>
+                  {displaySource.url && (
+                    <a
+                      href={displaySource.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold no-underline transition-opacity hover:opacity-80"
+                      style={{
+                        borderColor: 'var(--hairline-strong)',
+                        background: 'var(--surface-muted)',
+                        color: 'var(--ink)',
+                      }}
+                    >
+                      <span>{displaySource.hostLabel || 'Open'}</span>
+                      <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           </div>

@@ -46,6 +46,10 @@ export interface Recipe {
   tracks: number;
   /** Present for recipes imported from a video */
   source?: RecipeVideoSource;
+  /** Human-readable source attribution (from Notion Source / Recreation / Adapted note) */
+  sourceText?: string;
+  /** Optional external link to the original recipe or video */
+  sourceUrl?: string;
   /** Photo stored in the cloud (generated in house style, or the cook's own upload) */
   photoUrl?: string;
   /** How a user-added recipe was created */

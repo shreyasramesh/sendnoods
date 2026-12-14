@@ -254,7 +254,14 @@ async function run(request: Request, opts: { dryRun?: boolean; limit?: number; r
               .join('\n\n'),
             steps: draft.steps.map(s => ({ text: s.text, label: s.label, startSeconds: null, timerMinutes: s.timerMinutes })),
           },
-          { origin: 'notion', title: page.title, summary: parsed.sourceText || '', tips: draft.tips },
+          {
+            origin: 'notion',
+            title: page.title,
+            summary: parsed.sourceText || '',
+            sourceText: parsed.sourceText || undefined,
+            sourceUrl: parsed.sourceUrl || undefined,
+            tips: draft.tips,
+          },
           { slug, servesText: parsed.servesText || undefined }
         ) as unknown as StoredRecipe;
 
@@ -339,7 +346,14 @@ async function run(request: Request, opts: { dryRun?: boolean; limit?: number; r
             ingredientsText: drink.ingredients.join('\n'),
             steps: draft.steps.map(s => ({ text: s.text, label: s.label, startSeconds: null, timerMinutes: s.timerMinutes })),
           },
-          { origin: 'notion', title: drink.title, summary: drink.sourceText || '', tips: draft.tips },
+          {
+            origin: 'notion',
+            title: drink.title,
+            summary: drink.sourceText || '',
+            sourceText: drink.sourceText || undefined,
+            sourceUrl: drink.sourceUrl || undefined,
+            tips: draft.tips,
+          },
           { slug, servesText: drink.servesText || undefined }
         ) as unknown as StoredRecipe;
 
@@ -388,6 +402,66 @@ async function run(request: Request, opts: { dryRun?: boolean; limit?: number; r
   };
 }
 
+async function backfillCloudSources(origin: string) {
+  const started = Date.now();
+  const [pages, cloud] = await Promise.all([searchAllPages(), readAllRecipes()]);
+  const sections = await discoverSections(ROOT, pages);
+  const pageByUndashedId = new Map(pages.map(p => [undash(p.id), p]));
+
+  // Parse inline drinks once for cocktail:* cloud recipes
+  const cocktailsSection = sections.find(s => /^cocktails to try$/i.test(s.title));
+  const inlineBySlug = new Map<string, { sourceText: string | null; sourceUrl: string | null }>();
+  if (cocktailsSection) {
+    const inlineDrinks = await parseInlineDrinksPage(cocktailsSection.id);
+    for (const d of inlineDrinks) {
+      const baseSlug = slugify(d.title) || 'cocktail';
+      inlineBySlug.set(baseSlug, { sourceText: d.sourceText, sourceUrl: d.sourceUrl });
+    }
+  }
+
+  let updatedCount = 0;
+  let skippedCount = 0;
+  const failed: Array<{ slug: string; error: string }> = [];
+
+  for (const r of cloud) {
+    if (Date.now() - started > TIME_BUDGET_MS) break;
+    try {
+      let sourceText: string | null = null;
+      let sourceUrl: string | null = null;
+
+      if (r.notionId?.startsWith('cocktail:')) {
+        const key = r.notionId.slice('cocktail:'.length);
+        const match = inlineBySlug.get(key) || inlineBySlug.get(r.slug);
+        if (match) {
+          sourceText = match.sourceText;
+          sourceUrl = match.sourceUrl;
+        }
+      } else if (r.notionId) {
+        const page = pageByUndashedId.get(undash(r.notionId));
+        if (page) {
+          const parsed = await parseRecipePage(page.id);
+          sourceText = parsed.sourceText;
+          sourceUrl = parsed.sourceUrl;
+        }
+      }
+
+      if (sourceText && (r.sourceText !== sourceText || (sourceUrl && r.sourceUrl !== sourceUrl))) {
+        (r as any).sourceText = sourceText;
+        if (sourceUrl) (r as any).sourceUrl = sourceUrl;
+        if (!r.summary) r.summary = sourceText;
+        await saveRecipe(r);
+        updatedCount++;
+      } else {
+        skippedCount++;
+      }
+    } catch (e) {
+      failed.push({ slug: r.slug, error: e instanceof Error ? e.message : String(e) });
+    }
+  }
+
+  return { origin, backfillSources: true, totalCloud: cloud.length, updatedCount, skippedCount, failed, tookMs: Date.now() - started };
+}
+
 export const GET = handle(async request => {
   const secret = process.env.CRON_SECRET;
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) throw new HttpError(401, 'Unauthorized.');
@@ -396,6 +470,12 @@ export const GET = handle(async request => {
 
 export const POST = handle(async request => {
   requirePasscode(request);
-  const body = (await request.json().catch(() => ({}))) as { dryRun?: boolean; limit?: number; resync?: string[] };
+  const body = (await request.json().catch(() => ({}))) as {
+    dryRun?: boolean;
+    limit?: number;
+    resync?: string[];
+    backfillSources?: boolean;
+  };
+  if (body.backfillSources) return backfillCloudSources(new URL(request.url).origin);
   return run(request, body);
 });
