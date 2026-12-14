@@ -64,8 +64,8 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
   const cardW = Math.max(880, ingColW + ncols * stepColW);
   const actualStepColW = (cardW - ingColW) / ncols;
   const totalW = cardW + margin * 2;
-  const font = '"Plus Jakarta Sans", -apple-system, "Helvetica Neue", Arial, sans-serif';
-  const monoFont = '"JetBrains Mono", ui-monospace, Menlo, monospace';
+  const font = 'Plus Jakarta Sans, -apple-system, Helvetica Neue, Arial, sans-serif';
+  const monoFont = 'JetBrains Mono, ui-monospace, Menlo, monospace';
 
   const titleWrapped = wrapText(recipe.title, Math.floor((cardW - 36) / 16));
   const titleH = Math.max(58, titleWrapped.length * 34 + 24);
@@ -114,15 +114,15 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
   const titleBottom = margin + titleH;
   out.push(`<path d="M ${margin + 12} ${margin} H ${margin + cardW - 12} Q ${margin + cardW} ${margin} ${margin + cardW} ${margin + 12} V ${titleBottom} H ${margin} V ${margin + 12} Q ${margin} ${margin} ${margin + 12} ${margin} Z" fill="#18181b"/>`);
   titleWrapped.forEach((ln, idx) => {
-    out.push(`<text x="${margin + 20}" y="${margin + 38 + idx * 34}" font-family=${JSON.stringify(font)} font-size="26" font-weight="800" fill="#ffffff">${escapeXml(ln)}</text>`);
+    out.push(`<text x="${margin + 20}" y="${margin + 38 + idx * 34}" font-family="${font}" font-size="26" font-weight="800" fill="#ffffff">${escapeXml(ln)}</text>`);
   });
 
   // Serves / meta bar
   out.push(`<rect x="${margin + 1.5}" y="${titleBottom}" width="${cardW - 3}" height="${servesH}" fill="#f7f7f7"/>`);
   out.push(`<line x1="${margin}" y1="${headerBottom}" x2="${margin + cardW}" y2="${headerBottom}" stroke="#18181b" stroke-width="2.5"/>`);
   const servesText = recipe.serves || `${recipe.cells.length} steps`;
-  out.push(`<text x="${margin + 20}" y="${titleBottom + 29}" font-family=${JSON.stringify(font)} font-size="18" font-weight="700" fill="#27272a">${escapeXml(servesText)}</text>`);
-  out.push(`<text x="${margin + cardW - 20}" y="${titleBottom + 28}" text-anchor="end" font-family=${JSON.stringify(monoFont)} font-size="13" font-weight="700" fill="#52525b">${recipe.cells.length} ACTIONS · ${steps.length} STEPS</text>`);
+  out.push(`<text x="${margin + 20}" y="${titleBottom + 29}" font-family="${font}" font-size="18" font-weight="700" fill="#27272a">${escapeXml(servesText)}</text>`);
+  out.push(`<text x="${margin + cardW - 20}" y="${titleBottom + 28}" text-anchor="end" font-family="${monoFont}" font-size="13" font-weight="700" fill="#52525b">${recipe.cells.length} ACTIONS · ${steps.length} STEPS</text>`);
 
   // Ingredient / steps vertical divider
   const ingRight = margin + ingColW;
@@ -135,10 +135,10 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
     const wrapped = rowWrapped[i];
     if (line.h) {
       out.push(`<rect x="${margin + 1.5}" y="${top}" width="${ingColW - 2.5}" height="${h}" fill="#f0fdf4"/>`);
-      out.push(`<text x="${margin + 16}" y="${top + 26}" font-family=${JSON.stringify(font)} font-size="16" font-weight="800" letter-spacing="0.8" fill="#166534">${escapeXml(line.t.toUpperCase())}</text>`);
+      out.push(`<text x="${margin + 16}" y="${top + 26}" font-family="${font}" font-size="16" font-weight="800" letter-spacing="0.8" fill="#166534">${escapeXml(line.t.toUpperCase())}</text>`);
     } else {
       wrapped.forEach((txt, li) => {
-        out.push(`<text x="${margin + 16}" y="${top + 30 + li * 28}" font-family=${JSON.stringify(font)} font-size="19.5" font-weight="500" fill="#18181b">${escapeXml(txt)}</text>`);
+        out.push(`<text x="${margin + 16}" y="${top + 30 + li * 28}" font-family="${font}" font-size="19.5" font-weight="500" fill="#18181b">${escapeXml(txt)}</text>`);
       });
     }
     if (i < recipe.lines.length - 1) {
@@ -167,14 +167,14 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
     const cx = (x1 + x2) / 2;
 
     lines.forEach((ln, li) => {
-      out.push(`<text x="${cx}" y="${startY + li * lineH}" text-anchor="middle" font-family=${JSON.stringify(font)} font-size="18" font-weight="700" fill="#18181b">${escapeXml(ln)}</text>`);
+      out.push(`<text x="${cx}" y="${startY + li * lineH}" text-anchor="middle" font-family="${font}" font-size="18" font-weight="700" fill="#18181b">${escapeXml(ln)}</text>`);
     });
 
     if (hasTimer) {
       const pillY = startY + (lines.length - 1) * lineH + 10;
       const pillW = 68;
       out.push(`<rect x="${cx - pillW / 2}" y="${pillY}" width="${pillW}" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>`);
-      out.push(`<text x="${cx}" y="${pillY + 15}" text-anchor="middle" font-family=${JSON.stringify(monoFont)} font-size="12.5" font-weight="700" fill="#92400e">${c.timer} min</text>`);
+      out.push(`<text x="${cx}" y="${pillY + 15}" text-anchor="middle" font-family="${monoFont}" font-size="12.5" font-weight="700" fill="#92400e">${c.timer} min</text>`);
     }
   });
 
@@ -182,12 +182,12 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
   if (steps.length > 0) {
     out.push(`<line x1="${margin}" y1="${gridBottom}" x2="${margin + cardW}" y2="${gridBottom}" stroke="#18181b" stroke-width="2.5"/>`);
     out.push(`<rect x="${margin + 1.5}" y="${gridBottom + 1.5}" width="${cardW - 3}" height="${stepsHeaderH - 2}" fill="#f7f7f7"/>`);
-    out.push(`<text x="${margin + 20}" y="${gridBottom + 31}" font-family=${JSON.stringify(font)} font-size="16" font-weight="800" letter-spacing="1.2" fill="#18181b">QUICK-SCAN DIRECTIONS</text>`);
+    out.push(`<text x="${margin + 20}" y="${gridBottom + 31}" font-family="${font}" font-size="16" font-weight="800" letter-spacing="1.2" fill="#18181b">QUICK-SCAN DIRECTIONS</text>`);
 
     let sy = gridBottom + stepsHeaderH + 8;
     stepLayouts.forEach((st, idx) => {
       const num = String(idx + 1).padStart(2, '0');
-      out.push(`<text x="${margin + 20}" y="${sy + 21}" font-family=${JSON.stringify(monoFont)} font-size="15" font-weight="800" fill="#ff385c">${num}</text>`);
+      out.push(`<text x="${margin + 20}" y="${sy + 21}" font-family="${monoFont}" font-size="15" font-weight="800" fill="#ff385c">${num}</text>`);
 
       const { lead, cue } = splitLeadAndCue(st.raw);
       st.wrapped.forEach((lineTxt, li) => {
@@ -201,18 +201,18 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
             const idxA = restOfLine.indexOf('→');
             const beforeA = restOfLine.slice(0, idxA);
             const afterA = restOfLine.slice(idxA);
-            out.push(`<text x="${tx}" y="${ly}" font-family=${JSON.stringify(font)} font-size="17.5" fill="#18181b"><tspan font-weight="800">${escapeXml(leadWord)}</tspan>${escapeXml(beforeA)}<tspan font-weight="700" fill="#15803d">${escapeXml(afterA)}</tspan></text>`);
+            out.push(`<text x="${tx}" y="${ly}" font-family="${font}" font-size="17.5" fill="#18181b"><tspan font-weight="800">${escapeXml(leadWord)}</tspan>${escapeXml(beforeA)}<tspan font-weight="700" fill="#15803d">${escapeXml(afterA)}</tspan></text>`);
           } else {
-            out.push(`<text x="${tx}" y="${ly}" font-family=${JSON.stringify(font)} font-size="17.5" fill="#18181b"><tspan font-weight="800">${escapeXml(leadWord)}</tspan>${escapeXml(restOfLine)}</text>`);
+            out.push(`<text x="${tx}" y="${ly}" font-family="${font}" font-size="17.5" fill="#18181b"><tspan font-weight="800">${escapeXml(leadWord)}</tspan>${escapeXml(restOfLine)}</text>`);
           }
         } else if (arrowPos >= 0) {
           const beforeA = lineTxt.slice(0, arrowPos);
           const afterA = lineTxt.slice(arrowPos);
-          out.push(`<text x="${tx}" y="${ly}" font-family=${JSON.stringify(font)} font-size="17.5" fill="#18181b">${escapeXml(beforeA)}<tspan font-weight="700" fill="#15803d">${escapeXml(afterA)}</tspan></text>`);
+          out.push(`<text x="${tx}" y="${ly}" font-family="${font}" font-size="17.5" fill="#18181b">${escapeXml(beforeA)}<tspan font-weight="700" fill="#15803d">${escapeXml(afterA)}</tspan></text>`);
         } else if (cue && li > 0 && st.wrapped.slice(0, li).some(prev => prev.includes('→'))) {
-          out.push(`<text x="${tx}" y="${ly}" font-family=${JSON.stringify(font)} font-size="17.5" font-weight="700" fill="#15803d">${escapeXml(lineTxt)}</text>`);
+          out.push(`<text x="${tx}" y="${ly}" font-family="${font}" font-size="17.5" font-weight="700" fill="#15803d">${escapeXml(lineTxt)}</text>`);
         } else {
-          out.push(`<text x="${tx}" y="${ly}" font-family=${JSON.stringify(font)} font-size="17.5" fill="#18181b">${escapeXml(lineTxt)}</text>`);
+          out.push(`<text x="${tx}" y="${ly}" font-family="${font}" font-size="17.5" fill="#18181b">${escapeXml(lineTxt)}</text>`);
         }
       });
 
