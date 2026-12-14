@@ -530,25 +530,39 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Live timer countdown (silent while running; plays Tick-Tock x2 on start and chime on finish)
+  // Drift-free wall-clock timer countdown (checks every 250ms against endsAt so phone sleep / tab switch never drifts)
   const hasRunningTimer = useMemo(() => timers.some(t => t.running && t.remainingSec > 0), [timers]);
   useEffect(() => {
     if (!hasRunningTimer) return;
-    const id = window.setInterval(() => {
-      setTimers(prev =>
-        prev.map(tm => {
+    const syncTimers = () => {
+      const now = Date.now();
+      setTimers(prev => {
+        let changed = false;
+        const next = prev.map(tm => {
           if (!tm.running || tm.remainingSec <= 0) return tm;
-          const nextSec = tm.remainingSec - 1;
+          const targetEnd = tm.endsAt ?? now + tm.remainingSec * 1000;
+          const nextSec = Math.max(0, Math.ceil((targetEnd - now) / 1000));
+          if (nextSec === tm.remainingSec && tm.endsAt) return tm;
+          changed = true;
           if (nextSec === 0) {
             sound.timerDone();
             showToast(`Timer done for "${tm.stepLabel}"`);
-            return { ...tm, remainingSec: 0, running: false, finished: true };
+            return { ...tm, remainingSec: 0, endsAt: undefined, running: false, finished: true };
           }
-          return { ...tm, remainingSec: nextSec };
-        })
-      );
-    }, 1000);
-    return () => window.clearInterval(id);
+          return { ...tm, remainingSec: nextSec, endsAt: targetEnd };
+        });
+        return changed ? next : prev;
+      });
+    };
+    const id = window.setInterval(syncTimers, 250);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') syncTimers();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [hasRunningTimer, showToast]);
 
   // Keep screen awake while in Cook Mode or while a timer is running
@@ -841,7 +855,15 @@ export const App: React.FC = () => {
       } else {
         const wasUnlocked = isMergeUnlocked(r, doneSet);
         doneSet.add(ci);
-        getPriorCells(r, ci).forEach(oi => doneSet.add(oi));
+        const autoDone = [ci, ...getPriorCells(r, ci)];
+        autoDone.forEach(oi => doneSet.add(oi));
+        // Auto-clear any active timers belonging to steps just marked completed
+        setTimers(prev => {
+          const toClear = prev.filter(t => t.slug === r.slug && autoDone.includes(t.cellIndex));
+          if (!toClear.length) return prev;
+          toClear.forEach(t => void cancelTimerNotification(`${t.slug}:${t.cellIndex}`));
+          return prev.filter(t => !(t.slug === r.slug && autoDone.includes(t.cellIndex)));
+        });
         const nowUnlocked = isMergeUnlocked(r, doneSet);
         const nextStreak = cur.streak + 1;
         const earned = 10 + Math.min(nextStreak - 1, 5) * 5;
@@ -869,7 +891,7 @@ export const App: React.FC = () => {
   );
 
   const handleTapTimer = useCallback(
-    (r: Recipe, ci: number) => {
+    (r: Recipe, ci: number, cx = window.innerWidth / 2, cy = window.innerHeight / 2) => {
       const c = r.cells[ci];
       const cur = getProgress(r);
       const doneSet = new Set(cur.done);
@@ -880,26 +902,58 @@ export const App: React.FC = () => {
       }
       const totalSec = (c.timer || 5) * 60;
       const timerKey = `${r.slug}:${ci}`;
+      const existing = timers.find(t => t.slug === r.slug && t.cellIndex === ci);
+
+      // If timer already finished, tapping the green "Done!" pill completes the step & dismisses the timer
+      if (existing?.finished) {
+        void cancelTimerNotification(timerKey);
+        setTimers(prev => prev.filter(t => !(t.slug === r.slug && t.cellIndex === ci)));
+        if (!doneSet.has(ci)) {
+          handleTapCell(r, ci, cx, cy);
+        }
+        return;
+      }
+
       setTimers(prev => {
         const idx = prev.findIndex(t => t.slug === r.slug && t.cellIndex === ci);
         if (idx === -1) {
           sound.timerStart();
           showToast(`Timer started: ${c.timer || 5} min for "${c.label}"`);
           void scheduleTimerNotification(timerKey, r.title, c.label, totalSec);
-          return [...prev, { slug: r.slug, cellIndex: ci, recipeTitle: r.title, stepLabel: c.label, totalSec, remainingSec: totalSec, running: true, finished: false }];
+          return [
+            ...prev,
+            {
+              slug: r.slug,
+              cellIndex: ci,
+              recipeTitle: r.title,
+              stepLabel: c.label,
+              initialSec: totalSec,
+              totalSec,
+              remainingSec: totalSec,
+              endsAt: Date.now() + totalSec * 1000,
+              running: true,
+              finished: false,
+            },
+          ];
         }
         const willRun = !prev[idx].running;
         if (willRun) {
           sound.timerStart();
           void scheduleTimerNotification(timerKey, r.title, c.label, prev[idx].remainingSec);
+          return prev.map((t, i) =>
+            i === idx ? { ...t, running: true, endsAt: Date.now() + t.remainingSec * 1000 } : t
+          );
         } else {
           sound.undo();
           void cancelTimerNotification(timerKey);
+          const rem = prev[idx].endsAt
+            ? Math.max(1, Math.ceil((prev[idx].endsAt - Date.now()) / 1000))
+            : prev[idx].remainingSec;
+          return prev.map((t, i) => (i === idx ? { ...t, running: false, remainingSec: rem, endsAt: undefined } : t));
         }
-        return prev.map((t, i) => (i === idx ? { ...t, running: willRun } : t));
       });
     },
-    [getProgress, showToast]
+    [getProgress, showToast, timers, handleTapCell]
   );
 
   const activeRecipe = bySlug[activeSlug] || allRecipes[0];
@@ -1156,7 +1210,7 @@ export const App: React.FC = () => {
                   updateProgress(activeRecipe, p => ({ ...p, serv: nextServ }));
                 }}
                 onTapCell={(ci, cx, cy) => handleTapCell(activeRecipe, ci, cx, cy)}
-                onTapTimer={ci => handleTapTimer(activeRecipe, ci)}
+                onTapTimer={(ci, cx, cy) => handleTapTimer(activeRecipe, ci, cx, cy)}
                 onTapShopRow={(li, cx, cy) => {
                   const shopSet = new Set(activeProgress.shop);
                   if (shopSet.has(li)) {
@@ -1452,27 +1506,76 @@ export const App: React.FC = () => {
 
       <TimerDock
         timers={timers}
+        activeSlug={view === 'cook' ? activeSlug : undefined}
+        onOpenRecipe={slug => openRecipe(slug)}
         onToggle={(slug, ci) =>
           setTimers(prev =>
             prev.map(t => {
               if (t.slug !== slug || t.cellIndex !== ci) return t;
               const willRun = !t.running;
-              if (willRun) void scheduleTimerNotification(`${slug}:${ci}`, t.recipeTitle, t.stepLabel, t.remainingSec);
-              else void cancelTimerNotification(`${slug}:${ci}`);
-              return { ...t, running: willRun };
+              if (willRun) {
+                sound.timerStart();
+                void scheduleTimerNotification(`${slug}:${ci}`, t.recipeTitle, t.stepLabel, t.remainingSec);
+                return { ...t, running: true, endsAt: Date.now() + t.remainingSec * 1000 };
+              }
+              sound.undo();
+              void cancelTimerNotification(`${slug}:${ci}`);
+              const rem = t.endsAt ? Math.max(1, Math.ceil((t.endsAt - Date.now()) / 1000)) : t.remainingSec;
+              return { ...t, running: false, remainingSec: rem, endsAt: undefined };
             })
           )
         }
-        onAddMinute={(slug, ci) =>
+        onToggleAll={() => {
+          const anyRunning = timers.some(t => t.running && !t.finished);
+          if (anyRunning) sound.undo();
+          else sound.timerStart();
+          setTimers(prev =>
+            prev.map(t => {
+              if (t.finished) return t;
+              if (anyRunning) {
+                void cancelTimerNotification(`${t.slug}:${t.cellIndex}`);
+                const rem = t.endsAt ? Math.max(1, Math.ceil((t.endsAt - Date.now()) / 1000)) : t.remainingSec;
+                return { ...t, running: false, remainingSec: rem, endsAt: undefined };
+              }
+              void scheduleTimerNotification(`${t.slug}:${t.cellIndex}`, t.recipeTitle, t.stepLabel, t.remainingSec);
+              return { ...t, running: true, endsAt: Date.now() + t.remainingSec * 1000 };
+            })
+          );
+        }}
+        onAdjust={(slug, ci, deltaSec) => {
+          sound.tap();
           setTimers(prev =>
             prev.map(t => {
               if (t.slug !== slug || t.cellIndex !== ci) return t;
-              const nextSec = t.remainingSec + 60;
-              void scheduleTimerNotification(`${slug}:${ci}`, t.recipeTitle, t.stepLabel, nextSec);
-              return { ...t, totalSec: t.totalSec + 60, remainingSec: nextSec, finished: false, running: true };
+              const baseRem = t.running && t.endsAt ? Math.max(0, Math.ceil((t.endsAt - Date.now()) / 1000)) : t.remainingSec;
+              const nextSec = Math.max(10, baseRem + deltaSec);
+              const nextTotal = Math.max(t.totalSec, nextSec);
+              const willRun = deltaSec > 0 ? true : t.running;
+              if (willRun) {
+                void scheduleTimerNotification(`${slug}:${ci}`, t.recipeTitle, t.stepLabel, nextSec);
+              }
+              return {
+                ...t,
+                totalSec: nextTotal,
+                remainingSec: nextSec,
+                endsAt: willRun ? Date.now() + nextSec * 1000 : undefined,
+                finished: false,
+                running: willRun,
+              };
             })
-          )
-        }
+          );
+        }}
+        onReset={(slug, ci) => {
+          sound.undo();
+          void cancelTimerNotification(`${slug}:${ci}`);
+          setTimers(prev =>
+            prev.map(t => {
+              if (t.slug !== slug || t.cellIndex !== ci) return t;
+              const base = t.initialSec ?? t.totalSec;
+              return { ...t, totalSec: base, remainingSec: base, endsAt: undefined, running: false, finished: false };
+            })
+          );
+        }}
         onDone={(slug, ci, e) => {
           void cancelTimerNotification(`${slug}:${ci}`);
           setTimers(prev => prev.filter(t => !(t.slug === slug && t.cellIndex === ci)));
@@ -1482,6 +1585,7 @@ export const App: React.FC = () => {
           }
         }}
         onDismiss={(slug, ci) => {
+          sound.undo();
           void cancelTimerNotification(`${slug}:${ci}`);
           setTimers(prev => prev.filter(t => !(t.slug === slug && t.cellIndex === ci)));
         }}

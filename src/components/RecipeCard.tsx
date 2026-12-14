@@ -20,7 +20,7 @@ import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
 import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, CheckCircle2, ExternalLink, Image as ImageIcon, RotateCcw, ShoppingBasket, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Check, CheckCircle2, ExternalLink, Image as ImageIcon, Pause, Play, RotateCcw, ShoppingBasket, Timer, Trash2 } from 'lucide-react';
 import { YFL_VIDEOS } from '../data/yflVideos';
 import { OriginalCardModal } from './OriginalCardModal';
 import { YesChefNeonSign } from './BrandMotifs';
@@ -40,7 +40,7 @@ interface RecipeCardProps {
   onModeChange: (mode: CardMode) => void;
   onServingsChange: (nextServ: number) => void;
   onTapCell: (cellIndex: number, clientX: number, clientY: number) => void;
-  onTapTimer: (cellIndex: number) => void;
+  onTapTimer: (cellIndex: number, cx?: number, cy?: number) => void;
   onTapShopRow: (lineIndex: number, clientX: number, clientY: number) => void;
   onReset: () => void;
   /** Only for recipes the cook added (shows a Delete action) */
@@ -977,38 +977,105 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                           </span>
                         )}
 
-                        {timerLabel && (
-                          <span
-                            data-timer-pill="true"
-                            aria-disabled={locked || undefined}
-                            onClick={e => {
-                              e.stopPropagation();
-                              onTapTimer(ci);
-                            }}
-                            className={`font-mono-num z-[4] inline-flex items-center gap-0.5 rounded-md border px-1 py-0.5 text-[9.5px] font-semibold transition-transform sm:gap-1 sm:rounded-lg sm:px-2 sm:text-[11px] ${
-                              locked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer active:scale-95'
-                            } ${tm && tm.running ? 'timer-running-pulse' : ''}`}
-                            style={{
-                              background: locked
-                                ? 'var(--surface-muted)'
-                                : tm && tm.running
-                                  ? 'var(--accent-solid)'
-                                  : 'var(--gold-soft)',
-                              color: locked
-                                ? 'var(--ink-3)'
-                                : tm && tm.running
-                                  ? 'var(--on-accent)'
-                                  : 'var(--gold)',
-                              borderColor: locked
-                                ? 'var(--hairline-strong)'
-                                : tm && tm.running
-                                  ? 'var(--accent-solid)'
-                                  : 'var(--gold-border)',
-                            }}
-                          >
-                            ⏱ {timerLabel}
-                          </span>
-                        )}
+                        {timerLabel && (() => {
+                          const isRunning = !!tm?.running && !tm?.finished;
+                          const isPaused = !!tm && !tm.running && !tm.finished;
+                          const isFinished = !!tm?.finished;
+                          const isUrgent = isRunning && (tm?.remainingSec ?? 999) <= 30;
+                          const elapsedFrac =
+                            tm && tm.totalSec > 0
+                              ? Math.max(0, Math.min(1, 1 - tm.remainingSec / tm.totalSec))
+                              : 0;
+                          return (
+                            <span
+                              data-timer-pill="true"
+                              role="button"
+                              tabIndex={locked ? -1 : 0}
+                              aria-disabled={locked || undefined}
+                              title={
+                                locked
+                                  ? 'Complete earlier steps to unlock timer'
+                                  : isFinished
+                                    ? 'Timer done — tap to complete step'
+                                    : isRunning
+                                      ? 'Tap to pause timer'
+                                      : isPaused
+                                        ? 'Tap to resume timer'
+                                        : 'Tap to start timer'
+                              }
+                              onClick={e => {
+                                e.stopPropagation();
+                                onTapTimer(ci, e.clientX, e.clientY);
+                              }}
+                              onKeyDown={e => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                                  onTapTimer(ci, rect.left + rect.width / 2, rect.top + rect.height / 2);
+                                }
+                              }}
+                              className={`font-mono-num relative z-[4] inline-flex items-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-[10px] font-bold transition-transform sm:px-2.5 sm:py-1 sm:text-[11px] ${
+                                locked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:scale-[1.04] active:scale-95'
+                              } ${isRunning ? 'timer-running-pulse' : ''}`}
+                              style={{
+                                background: locked
+                                  ? 'var(--surface-muted)'
+                                  : isFinished
+                                    ? 'var(--herb-solid)'
+                                    : isUrgent
+                                      ? '#DC2626'
+                                      : isRunning
+                                        ? 'var(--accent-solid)'
+                                        : isPaused
+                                          ? 'var(--surface-raised)'
+                                          : 'var(--gold-soft)',
+                                color: locked
+                                  ? 'var(--ink-3)'
+                                  : isFinished
+                                    ? 'var(--on-herb)'
+                                    : isRunning
+                                      ? 'var(--on-accent)'
+                                      : 'var(--gold)',
+                                borderColor: locked
+                                  ? 'var(--hairline-strong)'
+                                  : isFinished
+                                    ? 'var(--herb-solid)'
+                                    : isUrgent
+                                      ? '#DC2626'
+                                      : isRunning
+                                        ? 'var(--accent-solid)'
+                                        : 'var(--gold-border)',
+                                borderStyle: isPaused ? 'dashed' : 'solid',
+                              }}
+                            >
+                              {/* Live elapsed progress sweep inside running/paused timer pill */}
+                              {(isRunning || isPaused) && (
+                                <span
+                                  aria-hidden="true"
+                                  className="pointer-events-none absolute inset-y-0 left-0"
+                                  style={{
+                                    width: `${Math.round(elapsedFrac * 100)}%`,
+                                    background: isRunning ? 'rgba(0,0,0,0.22)' : 'color-mix(in srgb, var(--gold) 18%, transparent)',
+                                    transition: 'width 0.25s linear',
+                                  }}
+                                />
+                              )}
+                              <span className="relative z-[1] inline-flex items-center gap-1 tabular-nums">
+                                {isFinished ? (
+                                  <Check className="h-3 w-3 shrink-0" />
+                                ) : isRunning ? (
+                                  <Pause className="h-2.5 w-2.5 shrink-0" />
+                                ) : isPaused ? (
+                                  <Play className="h-2.5 w-2.5 shrink-0" />
+                                ) : (
+                                  <Timer className="h-3 w-3 shrink-0" />
+                                )}
+                                <span>{isFinished ? 'Done!' : timerLabel}</span>
+                              </span>
+                            </span>
+                          );
+                        })()}
 
                         {/* Self-Drawing SVG Checkmark (rendered when done so undone cells stay compact) */}
                         {done && (

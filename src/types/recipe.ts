@@ -87,8 +87,11 @@ export interface ActiveTimer {
   cellIndex: number;
   recipeTitle: string;
   stepLabel: string;
+  initialSec?: number;
   totalSec: number;
   remainingSec: number;
+  /** Wall-clock ms timestamp when this timer reaches 0 (prevents background tab / phone sleep drift) */
+  endsAt?: number;
   running: boolean;
   finished: boolean;
 }
