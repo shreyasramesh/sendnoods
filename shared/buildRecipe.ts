@@ -38,16 +38,56 @@ export interface RecipeDraft {
   steps: DraftStep[];
 }
 
-const STOP = new Set(['fresh', 'chopped', 'finely', 'sliced', 'diced', 'minced', 'large', 'small', 'medium', 'taste', 'optional', 'powder', 'whole', 'ground', 'cups', 'tbsp', 'tsp', 'grams']);
+const STOP = new Set([
+  'fresh', 'chopped', 'finely', 'sliced', 'diced', 'minced', 'large', 'small', 'medium', 'taste',
+  'optional', 'powder', 'whole', 'ground', 'cups', 'tbsp', 'tsp', 'grams', 'plus', 'more', 'dust',
+  'garnish', 'serve', 'serving', 'cold', 'warm', 'cooled', 'chilled', 'boiling', 'hot', 'pinch',
+  'dash', 'dashes', 'sprig', 'stick', 'pods', 'slices', 'loose', 'bags', 'strong', 'light',
+  'lightly', 'into', 'with', 'from', 'only', 'that', 'this', 'your', 'some', 'extra', 'about',
+]);
 
-function keywords(line: string): string[] {
+export function ingredientKeywords(line: string): string[] {
   return line
     .toLowerCase()
     .replace(/\([^)]*\)/g, ' ')
-    .split(',')[0]
+    .replace(/\b(?:to|for)\s+(?:garnish|serve|dust|taste|frying|soaking|rim)\b/g, ' ')
     .replace(/[^a-z\s-]/g, ' ')
     .split(/\s+/)
-    .filter(w => w.length > 3 && !STOP.has(w));
+    .filter(w => w.length >= 3 && !STOP.has(w) && !/^(the|and|for|with|oz|ml|cup|per|all|one|two|use|add|top|mix|cut)$/.test(w));
+}
+
+/**
+ * Compute accurate Cooking-for-Engineers row spans for a single-track recipe's steps.
+ * Avoids trapping subsequent steps on a narrow 1-row span when a step combines all ingredients.
+ */
+export function computeStepSpan(
+  stepText: string,
+  lines: RecipeLine[],
+  prevSpan: [number, number],
+  stepIdx: number
+): [number, number] {
+  const lastIngIdx = Math.max(0, lines.length - 1);
+  // Strip "except X" / "without X" so excluded garnishes don't create false hits
+  const cleaned = stepText
+    .toLowerCase()
+    .replace(/\b(?:except|without)\s+[^.;,]+/g, ' ');
+
+  const hits = lines
+    .map((l, i) => {
+      if (l.h) return -1;
+      const kws = ingredientKeywords(l.t);
+      return kws.some(k => new RegExp(`\\b${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?\\b`, 'i').test(cleaned)) ? i : -1;
+    })
+    .filter(i => i >= 0);
+
+  if (hits.length > 0) {
+    return [Math.min(...hits), Math.max(...hits)];
+  }
+  // If a step says "all ingredients / combine everything / shake / blend" with no specific hit, span all rows
+  if (stepIdx > 0 && /\b(all|everything|remaining|mixture|liquids|cocktail|together)\b/i.test(cleaned)) {
+    return [0, lastIngIdx];
+  }
+  return prevSpan;
 }
 
 export function slugifyTitle(title: string): string {
@@ -99,11 +139,7 @@ export function buildRecipeFromDraft(
   let prevSpan: [number, number] = [0, lastIngIdx];
   const cells: RecipeCell[] = steps.map((s, idx) => {
     const isLast = idx === steps.length - 1;
-    const text = s.text.toLowerCase();
-    const hits = lines
-      .map((l, i) => (!l.h && keywords(l.t).some(k => text.includes(k)) ? i : -1))
-      .filter(i => i >= 0);
-    const span: [number, number] = hits.length ? [Math.min(...hits), Math.max(...hits)] : prevSpan;
+    const span = computeStepSpan(s.text, lines, prevSpan, idx);
     prevSpan = span;
     const fallbackLabel = s.text
       .replace(/→.*$/, '')
