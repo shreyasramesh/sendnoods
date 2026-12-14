@@ -69,7 +69,7 @@ export interface Recipe {
 }
 
 export type ThemeId = 'atelier' | 'hearth';
-export type AppView = 'home' | 'library' | 'cook' | 'calendar' | 'grocery' | 'kitchen' | 'plan' | 'swipe';
+export type AppView = 'home' | 'library' | 'cook' | 'grocery' | 'kitchen' | 'plan' | 'swipe';
 export type CardMode = 'cook' | 'shop';
 export type RecipeKind = 'food' | 'dessert' | 'drink';
 

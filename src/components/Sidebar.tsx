@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   BookOpen,
-  CalendarDays,
   Flame,
   Heart,
   Home,
@@ -54,7 +53,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectCollection,
   totalCount,
   groceryRemaining,
-  currentStreak = 0,
   collapsed,
   onToggleCollapse,
   soundOn,
@@ -82,7 +80,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'home', label: 'Home', icon: <Home className="h-[17px] w-[17px] shrink-0" /> },
     { id: 'swipe', label: 'Couple Swipe', icon: <Heart className="h-[17px] w-[17px] shrink-0" /> },
     { id: 'library', label: 'Library', icon: <BookOpen className="h-[17px] w-[17px] shrink-0" />, count: totalCount },
-    { id: 'calendar', label: 'Calendar', icon: <CalendarDays className="h-[17px] w-[17px] shrink-0" />, count: currentStreak || undefined },
     { id: 'cook', label: 'Cook', icon: <Flame className="h-[17px] w-[17px] shrink-0" /> },
     { id: 'grocery', label: 'Grocery', icon: <ShoppingBasket className="h-[17px] w-[17px] shrink-0" />, count: groceryRemaining || undefined },
     { id: 'kitchen', label: 'Kitchen', icon: <Refrigerator className="h-[17px] w-[17px] shrink-0" /> },
@@ -90,8 +87,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   // Outer phone screen (< md): 5 primary thumb tabs (Home, Library, Grocery, Kitchen, Plan)
-  // Inner unfolded square screen (md..lg): 7 tabs fit comfortably across the 800px dock (Couple Swipe opens via Home/Plan)
-  const outerHiddenIds = new Set<AppView>(['cook', 'calendar', 'swipe']);
+  // Inner unfolded square screen (md..lg): 6 tabs fit comfortably across the 800px dock
+  const outerHiddenIds = new Set<AppView>(['cook', 'swipe']);
 
   return (
     <>
@@ -103,38 +100,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
         style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
       >
         <div
-          className="flex h-[60px] items-center justify-between border-b px-4"
+          className={`flex items-center border-b ${
+            collapsed ? 'flex-col justify-center gap-1.5 py-2.5' : 'h-[60px] justify-between px-4'
+          }`}
           style={{ borderColor: 'var(--hairline)' }}
         >
           {!collapsed ? (
-            <button
-              onClick={() => onViewChange('home')}
-              aria-label="Send Noods Home"
-              className="cursor-pointer border-0 bg-transparent p-0 leading-none"
-              style={{ color: 'var(--ink)' }}
-            >
-              <SendNoodsWordmark />
-            </button>
+            <>
+              <button
+                onClick={() => onViewChange('home')}
+                aria-label="Send Noods Home"
+                className="cursor-pointer border-0 bg-transparent p-0 leading-none"
+                style={{ color: 'var(--ink)' }}
+              >
+                <SendNoodsWordmark />
+              </button>
+              <button
+                onClick={onToggleCollapse}
+                title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors active:scale-95"
+                style={{ color: 'var(--ink-3)' }}
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            </>
           ) : (
-            <button
-              onClick={() => onViewChange('home')}
-              aria-label="Send Noods Home"
-              className="mx-auto cursor-pointer border-0 bg-transparent p-0"
-            >
-              <RamenLightboxMark size={30} />
-            </button>
+            <>
+              <button
+                onClick={() => onViewChange('home')}
+                aria-label="Send Noods Home"
+                className="cursor-pointer border-0 bg-transparent p-0"
+              >
+                <RamenLightboxMark size={30} />
+              </button>
+              <button
+                onClick={onToggleCollapse}
+                title="Expand sidebar"
+                aria-label="Expand sidebar"
+                className="grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors hover:opacity-80 active:scale-95"
+                style={{ color: 'var(--ink-3)' }}
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            </>
           )}
-          <button
-            onClick={onToggleCollapse}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={`grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent transition-colors active:scale-95 ${
-              collapsed ? 'hidden' : ''
-            }`}
-            style={{ color: 'var(--ink-3)' }}
-          >
-            <PanelLeftClose className="h-4 w-4" />
-          </button>
         </div>
 
         {/* Search + Add recipe */}
@@ -274,17 +284,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           className="mt-auto flex items-center justify-between gap-1 border-t p-3"
           style={{ borderColor: 'var(--hairline)', flexDirection: collapsed ? 'column' : 'row' }}
         >
-          {collapsed && (
-            <button
-              onClick={onToggleCollapse}
-              title="Expand sidebar"
-              aria-label="Expand sidebar"
-              className="mb-1 grid h-8 w-8 cursor-pointer place-items-center rounded-lg border-0 bg-transparent"
-              style={{ color: 'var(--ink-3)' }}
-            >
-              <PanelLeftOpen className="h-4 w-4" />
-            </button>
-          )}
           <button
             onClick={onToggleSound}
             title={soundOn ? 'Mute sound' : 'Unmute sound'}
@@ -338,24 +337,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
 
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-          {/* Quick Calendar jump on outer phone screen (shown in bottom dock on inner screen) */}
-          <button
-            onClick={() => onViewChange('calendar')}
-            aria-label="Cooking calendar"
-            title="Cooking calendar"
-            className="relative grid h-9 w-9 cursor-pointer place-items-center rounded-xl border-0 bg-transparent md:hidden"
-            style={{ color: view === 'calendar' ? 'var(--accent)' : 'var(--ink-2)' }}
-          >
-            <CalendarDays className="h-[18px] w-[18px]" />
-            {currentStreak > 0 && (
-              <span
-                className="font-mono-num absolute top-1 right-1 min-w-[14px] rounded-full px-1 text-center text-[9px] leading-[14px] font-bold"
-                style={{ background: 'var(--accent)', color: '#fff' }}
-              >
-                {currentStreak}
-              </span>
-            )}
-          </button>
           <button
             onClick={onOpenAddVideo}
             aria-label="Add recipe"

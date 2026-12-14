@@ -34,7 +34,6 @@ import { LibraryView } from './components/LibraryView';
 import { RecipeCard } from './components/RecipeCard';
 import { GroceryView } from './components/GroceryView';
 import { KitchenView } from './components/KitchenView';
-import { CalendarView } from './components/CalendarView';
 import { PlanView } from './components/PlanView';
 import { SwipeView } from './components/SwipeView';
 import { TimerDock } from './components/TimerDock';
@@ -1034,7 +1033,6 @@ export const App: React.FC = () => {
     const titles: Record<AppView, string> = {
       home: weekOffset ? `Week ${getIsoWeekForOffset(weekOffset)}` : 'This week',
       library: selectedCollection === 'All' ? 'Library' : selectedCollection,
-      calendar: 'Calendar',
       cook: bySlug[activeSlug]?.title ?? 'Recipe',
       grocery: 'Groceries',
       kitchen: 'Kitchen',
@@ -1148,11 +1146,9 @@ export const App: React.FC = () => {
                     ? selectedCollection !== 'All'
                       ? `Back to ${selectedCollection}`
                       : 'Back to Library'
-                    : returnView === 'calendar'
-                      ? 'Back to Calendar'
-                      : returnView === 'grocery'
-                        ? 'Back to Groceries'
-                        : 'Back to Home'
+                    : returnView === 'grocery'
+                      ? 'Back to Groceries'
+                      : 'Back to Home'
                 }
                 onModeChange={mode => updateProgress(activeRecipe, p => ({ ...p, mode }))}
                 onServingsChange={nextServ => {
@@ -1201,20 +1197,6 @@ export const App: React.FC = () => {
                   const idx = allRecipes.findIndex(x => x.slug === activeRecipe.slug);
                   openRecipe(allRecipes[(idx + 1) % allRecipes.length].slug);
                 }}
-              />
-            )}
-
-            {view === 'calendar' && (
-              <CalendarView
-                key="calendar"
-                cookedLog={cookedLog}
-                recipes={allRecipes}
-                bySlug={bySlug}
-                weekPlans={weekPlans}
-                settings={settings}
-                onLogCooked={(dateKey, r) => logCookedDish(dateKey, r)}
-                onRemoveCooked={removeCookedDish}
-                onOpenRecipe={openRecipe}
               />
             )}
 
