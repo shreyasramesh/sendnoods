@@ -1165,24 +1165,13 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
                 transition={{ duration: 0.36, ease: [0.23, 1, 0.32, 1] }}
-                className="sticky top-[18dvh] bottom-[max(112px,24dvh)] my-auto flex w-full max-w-[520px] flex-col items-center overflow-hidden rounded-[20px] border px-5 py-6 text-center sm:rounded-[22px] sm:px-8 sm:py-7 lg:top-[22dvh] lg:bottom-[22dvh]"
+                className="sticky top-[18dvh] bottom-[max(112px,24dvh)] my-auto flex w-full max-w-[480px] flex-col items-center overflow-hidden rounded-[22px] border px-6 py-7 text-center sm:rounded-[24px] sm:px-8 sm:py-8 lg:top-[22dvh] lg:bottom-[22dvh]"
                 style={{
                   backgroundColor: 'var(--neon-complete-bg)',
-                  backgroundImage:
-                    'linear-gradient(var(--neon-complete-grid) 1px, transparent 1px), linear-gradient(90deg, var(--neon-complete-grid) 1px, transparent 1px), var(--neon-complete-radial)',
-                  backgroundSize: '22px 22px, 22px 22px, 100% 100%',
                   borderColor: 'var(--neon-complete-border)',
                   boxShadow: 'var(--neon-complete-shadow)',
                 }}
               >
-                <div
-                  aria-hidden="true"
-                  className="neon-wall-halo pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'radial-gradient(56% 52% at 50% 24%, rgba(255, 36, 94, 0.16) 0%, rgba(255, 20, 74, 0.04) 54%, transparent 78%)',
-                  }}
-                />
                 <YesChefNeonSign className="relative z-10" />
                 <div
                   className="relative z-10 mt-1 text-[16px] leading-snug font-bold sm:text-[18px]"

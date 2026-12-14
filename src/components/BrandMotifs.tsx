@@ -184,127 +184,79 @@ export const LightboxPlaque: React.FC<{
 );
 
 /**
- * 6. Cocktails Dark Velvet Neon Plaque
- * Tightly-fitted glowing red clinking martini glasses neon sign on opaque dark velvet
- * with dual-transformer electric glass-tube buzz (no dead empty black band).
+ * 6. Cocktails Hand-Drawn Ink Plaque
+ * Editorial monoline black-ink drawing of two hands clinking martini glasses.
  */
 export const CocktailsNeonBarBanner: React.FC<{
   compact?: boolean;
-}> = ({ compact = false }) => {
-  const leftGlassPaths = (
-    <>
-      {/* Left splash drop */}
-      <path d="M52 24 C47 18, 40 20, 44 26 C47 29, 51 27, 52 24 Z" />
-      {/* Left martini glass tilted right */}
-      <path d="M58 24 C74 18, 92 31, 118 35 L86 62 L58 24 Z" />
-      {/* Left stem & base */}
-      <path d="M86 62 L76 92 M61 93 L91 91" />
-      {/* Left hand cuff & fingers gripping stem */}
-      <path d="M20 100 L52 63 C59 56, 70 54, 83 55 C95 56, 102 58, 102 62 C102 66, 94 67, 83 66 M84 66 C96 67, 103 69, 102 73 C101 76, 93 76, 82 75 M82 75 C92 76, 98 78, 96 82 C94 85, 86 85, 76 83 M43 102 L61 81" />
-    </>
-  );
-
-  const rightGlassPaths = (
-    <>
-      {/* Right splash drop */}
-      <path d="M174 16 C177 10, 184 12, 181 18 C179 22, 175 20, 174 16 Z" />
-      {/* Right martini glass tilted left, clinking rims */}
-      <path d="M126 37 L169 27 L157 62 L126 37 Z" />
-      {/* Right olive/garnish line inside glass */}
-      <path d="M141 37 L156 44" />
-      {/* Right stem & base */}
-      <path d="M157 62 L168 92 M153 91 L183 93" />
-      {/* Right hand cuff & fingers gripping stem */}
-      <path d="M228 100 L194 62 C187 55, 176 54, 162 55 C150 56, 143 58, 144 62 C145 66, 153 67, 164 66 M163 66 C151 67, 144 69, 145 73 C146 76, 154 76, 165 75 M165 75 C155 76, 149 78, 151 82 C153 85, 161 85, 171 83 M204 102 L185 81" />
-    </>
-  );
-
-  return (
-    <span
-      className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
-        compact
-          ? 'rounded-[14px] px-2.5 py-2 sm:rounded-[16px] sm:px-3.5 sm:py-2.5'
-          : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4 sm:py-2.5'
+}> = ({ compact = false }) => (
+  <span
+    className={`sketch-plaque relative inline-flex w-fit shrink-0 items-center justify-center gap-2 overflow-hidden border align-middle ${
+      compact
+        ? 'rounded-[14px] px-2.5 py-1.5 sm:rounded-[16px] sm:px-3 sm:py-1.5'
+        : 'rounded-[16px] px-3 py-1.5 sm:rounded-[18px] sm:px-3.5 sm:py-2'
+    }`}
+  >
+    <img
+      src="/assets/sketches/cocktails.jpg"
+      alt=""
+      aria-hidden="true"
+      className={`ink-sketch shrink-0 ${
+        compact ? 'h-[40px] w-[40px] sm:h-[48px] sm:w-[48px]' : 'h-[48px] w-[48px] sm:h-[56px] sm:w-[56px]'
       }`}
-    >
-      {/* Subtle ambient crimson wall halo pulsing with the buzzing tubes */}
+    />
+    <span className="inline-flex flex-col items-start leading-none">
       <span
-        aria-hidden="true"
-        className="neon-wall-halo pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(72% 76% at 50% 50%, rgba(255, 30, 52, 0.18) 0%, rgba(255, 20, 42, 0.04) 58%, transparent 82%)',
-        }}
-      />
-      {/* Dual-layer true neon glass tube SVG: outer vivid red halo + crisp inner filament */}
-      <svg
-        viewBox="12 6 226 102"
-        className={`neon-red-svg relative z-10 block overflow-visible ${
-          compact ? 'h-[38px] w-auto sm:h-[48px]' : 'h-[44px] w-auto sm:h-[52px]'
+        className={`font-neon-script leading-none ${
+          compact ? 'text-[16px] sm:text-[18px]' : 'text-[18px] sm:text-[21px]'
         }`}
-        fill="none"
-        aria-hidden="true"
+        style={{ color: 'var(--ink)' }}
       >
-        <g className="neon-buzz">
-          <g stroke="var(--nt-red)" strokeWidth="5.0" strokeLinecap="round" strokeLinejoin="round">
-            {leftGlassPaths}
-          </g>
-          <g stroke="var(--nt-red-core)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            {leftGlassPaths}
-          </g>
-        </g>
-        <g className="neon-buzz-alt">
-          <g stroke="var(--nt-red)" strokeWidth="5.0" strokeLinecap="round" strokeLinejoin="round">
-            {rightGlassPaths}
-          </g>
-          <g stroke="var(--nt-red-core)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            {rightGlassPaths}
-          </g>
-        </g>
-      </svg>
+        Thirsty?
+      </span>
+      <span
+        className="mt-0.5 text-[10px] font-bold tracking-[0.12em] uppercase"
+        style={{ color: 'var(--ink-3)' }}
+      >
+        BAR MENU
+      </span>
     </span>
-  );
-};
+  </span>
+);
 
 /**
- * 7. "Send NOODS" Neon Sign Plaque (Asian / Noodles Category Emblem)
- * Theme-aware: crisp white in Light mode, deep obsidian in Dark mode.
+ * 7. "Send NOODS" Hand-Drawn Ink Plaque (Asian / Noodles Category Emblem)
  */
 export const SendNoodsHeroBanner: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
   <span
-    className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle ${
+    className={`sketch-plaque relative inline-flex w-fit shrink-0 items-center justify-center gap-2 overflow-hidden border align-middle ${
       compact
-        ? 'rounded-[14px] px-2.5 py-1.5 sm:rounded-[16px] sm:px-3.5 sm:py-2'
-        : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4.5 sm:py-2.5'
+        ? 'rounded-[14px] px-2.5 py-1.5 sm:rounded-[16px] sm:px-3 sm:py-1.5'
+        : 'rounded-[16px] px-3 py-1.5 sm:rounded-[18px] sm:px-3.5 sm:py-2'
     }`}
   >
-    {/* Ambient pink + cyan wall halo shimmering behind the tubes */}
-    <span
+    <img
+      src="/assets/sketches/asian.jpg"
+      alt=""
       aria-hidden="true"
-      className="neon-wall-halo pointer-events-none absolute inset-0"
-      style={{
-        background:
-          'radial-gradient(56% 62% at 38% 36%, rgba(255, 46, 118, 0.16) 0%, transparent 74%), radial-gradient(62% 62% at 58% 72%, rgba(0, 212, 200, 0.13) 0%, transparent 76%)',
-      }}
+      className={`ink-sketch shrink-0 ${
+        compact ? 'h-[40px] w-[40px] sm:h-[48px] sm:w-[48px]' : 'h-[48px] w-[48px] sm:h-[56px] sm:w-[56px]'
+      }`}
     />
-    <span className="relative z-10 inline-flex flex-col items-center leading-none">
-      <span className="flex items-end gap-1.5">
-        <span className="neon-buzz inline-block">
-          <span
-            className={`font-neon-script neon-pink-text inline-block -rotate-6 leading-none ${
-              compact ? 'text-[17px] sm:text-[20px]' : 'text-[20px] sm:text-[23px]'
-            }`}
-          >
-            Send
-          </span>
-        </span>
-        <NeonLipsNoodlesSvg width={compact ? 25 : 30} className="neon-buzz-alt -mb-1.5" />
+    <span className="inline-flex flex-col items-start leading-none">
+      <span
+        className={`font-neon-script leading-none ${
+          compact ? 'text-[15px] sm:text-[17px]' : 'text-[17px] sm:text-[19px]'
+        }`}
+        style={{ color: 'var(--ink-2)' }}
+      >
+        Send
       </span>
       <span
-        className={`font-neon-block neon-cyan-text neon-buzz-alt -mt-0.5 leading-none tracking-[0.06em] uppercase ${
-          compact ? 'text-[19px] sm:text-[22px]' : 'text-[22px] sm:text-[26px]'
+        className={`font-neon-block leading-none tracking-[0.04em] uppercase ${
+          compact ? 'text-[16px] sm:text-[19px]' : 'text-[18px] sm:text-[22px]'
         }`}
-        style={{ animationDelay: '0ms, -2.4s' }}
+        style={{ color: 'var(--ink)' }}
       >
         NOODS
       </span>
@@ -313,20 +265,24 @@ export const SendNoodsHeroBanner: React.FC<{ compact?: boolean }> = ({ compact =
 );
 
 /**
- * 8. "yes, chef!" Neon Celebration Sign (Dish Complete Overlay)
- * Inspired by the Howlin' Ray's hot-crimson neon cursive script on dark grid.
+ * 8. "yes, chef!" Hand-Drawn Chef's Kiss Illustration (Dish Complete Overlay)
  */
 export const YesChefNeonSign: React.FC<{ compact?: boolean; className?: string }> = ({
   compact = false,
   className = '',
 }) => (
-  <div
-    className={`neon-buzz mb-1.5 inline-flex flex-col items-center select-none ${className}`}
-  >
+  <div className={`mb-1.5 inline-flex flex-col items-center select-none ${className}`}>
+    <img
+      src="/assets/sketches/yes-chef.jpg"
+      alt=""
+      aria-hidden="true"
+      className={`ink-sketch ${compact ? 'h-[64px] w-[64px]' : 'h-[84px] w-[84px] sm:h-[96px] sm:w-[96px]'}`}
+    />
     <span
-      className={`font-neon-script neon-pink-text inline-block -rotate-2 leading-[1.15] ${
-        compact ? 'text-[30px] sm:text-[36px]' : 'text-[38px] sm:text-[46px]'
+      className={`font-neon-script mt-1 inline-block leading-[1.1] ${
+        compact ? 'text-[26px] sm:text-[30px]' : 'text-[32px] sm:text-[38px]'
       }`}
+      style={{ color: 'var(--ink)' }}
     >
       yes, chef!
     </span>
@@ -334,130 +290,18 @@ export const YesChefNeonSign: React.FC<{ compact?: boolean; className?: string }
 );
 
 /**
- * 9. Empty Cart Neon Sign — Sad Dog Sitting & Staring Into an Open Empty Refrigerator
- * Styled in the exact "Send NOODS" hot-pink + electric-cyan neon palette with dual-transformer buzz.
+ * 9. Empty Cart Hand-Drawn Ink Illustration — Sad Dog Sitting & Staring Into an Open Empty Refrigerator
  */
-export const SadDogEmptyFridgeNeonSign: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const sadDogPaths = (
-    <>
-      {/* Expressive puppy head looking right & slightly up at the empty fridge */}
-      <path d="M74 68 C73 53, 86 44, 100 47 C110 49, 114 57, 115 62 L126 65 C129 66, 129 72, 124 75 L112 77 C108 79, 104 80, 100 80" />
-      {/* Sad floppy droopy ear hanging low along the cheek */}
-      <path d="M87 56 C78 58, 72 68, 74 80 C76 86, 83 86, 86 80 C89 74, 89 64, 89 59" />
-      {/* Sad puppy eyebrow sloping DOWN toward the ear (wistful puppy-dog eyes, never angry!) */}
-      <path d="M98 59 C101 57, 105 55, 108 55" />
-      <circle cx="105" cy="63" r="1.9" />
-      <circle cx="126.5" cy="67" r="1.9" />
-      {/* Gentle sad downturned pout */}
-      <path d="M113 75 C115 73.5, 118 73.5, 120 75.5" />
-      {/* Curved sitting back + tucked hind haunch resting on the floor */}
-      <path d="M76 81 C63 90, 56 104, 58 119 C59 126, 65 130, 74 130 H88" />
-      {/* Tucked hind thigh curve & paw */}
-      <path d="M74 108 C83 108, 88 115, 86 125 C85 129, 89 130, 94 130" />
-      {/* Front chest + straight front leg & little paw */}
-      <path d="M106 81 C108 93, 106 109, 105 126 C105 129, 109 130, 115 130" />
-      <path d="M97 95 L97 127" />
-      {/* Sad drooping tail resting low on the floor */}
-      <path d="M58 122 C48 124, 41 128, 34 125" />
-    </>
-  );
-
-  const emptyFridgePaths = (
-    <>
-      {/* Retro-rounded refrigerator outer body */}
-      <rect x="164" y="18" width="66" height="112" rx="9" />
-      {/* Top freezer section door (closed) + small handle */}
-      <path d="M164 46 H230" />
-      <path d="M174 30 V38" />
-      {/* Open fridge interior cavity (completely empty shelves!) */}
-      <path d="M171 68 H223" />
-      <path d="M171 89 H223" />
-      <path d="M171 110 H223" />
-      {/* Swung-open fridge door angled outward to the right */}
-      <path d="M230 46 L262 56 V136 L230 130" />
-      {/* Empty door racks on the open door */}
-      <path d="M237 74 L256 79" />
-      <path d="M237 98 L256 103" />
-      <path d="M237 118 L256 123" />
-      {/* Empty little dog bowl sitting between the dog and the open fridge */}
-      <path d="M126 122 H152 L149 130 H129 L126 122 Z" />
-      {/* Subtle neon floor line */}
-      <path d="M26 135 H226" />
-    </>
-  );
-
-  const coldLightPaths = (
-    <>
-      {/* Glowing interior fridge ceiling bulb + delicate light rays inside the empty fridge */}
-      <path d="M192 48 C192 53, 202 53, 202 48" />
-      <path d="M186 55 L182 59" />
-      <path d="M197 56 V61" />
-      <path d="M208 55 L212 59" />
-      {/* Single tiny glistening puppy teardrop under the sad eye */}
-      <path d="M107 69 C105.5 71.5, 108.5 71.5, 107 69 Z" />
-    </>
-  );
-
-  return (
-    <div
-      aria-label="Neon sign of a sad dog looking at an open empty refrigerator"
-      className={`neon-plaque relative inline-flex w-fit max-w-full items-center justify-center overflow-hidden rounded-[20px] border px-5 py-4 sm:px-8 sm:py-5 ${className}`}
-    >
-      {/* Send NOODS dual-color ambient wall halo: hot-pink behind pup, icy cyan spilling from fridge */}
-      <div
-        aria-hidden="true"
-        className="neon-wall-halo pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(46% 72% at 32% 62%, rgba(255, 46, 136, 0.24) 0%, transparent 74%), radial-gradient(54% 82% at 72% 54%, rgba(0, 229, 212, 0.24) 0%, transparent 76%)',
-        }}
-      />
-      <svg
-        viewBox="18 10 256 134"
-        className="relative z-10 block h-[116px] w-auto max-w-full overflow-visible sm:h-[138px]"
-        fill="none"
-        aria-hidden="true"
-      >
-        {/* Soft cold light cone spilling from the open fridge toward the sad pup */}
-        <polygon
-          points="164,48 118,128 164,128"
-          fill="url(#fridge-cold-glow)"
-          opacity="0.45"
-        />
-        <defs>
-          <linearGradient id="fridge-cold-glow" x1="164" y1="88" x2="118" y2="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#00E5D4" stopOpacity="0.48" />
-            <stop offset="100%" stopColor="#00E5D4" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {/* Open Empty Refrigerator — Electric Cyan Neon (Transformer 1) */}
-        <g className="neon-cyan-svg neon-buzz">
-          <g stroke="var(--nt-cyan)" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round">
-            {emptyFridgePaths}
-          </g>
-          <g stroke="var(--nt-cyan-core)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-            {emptyFridgePaths}
-          </g>
-        </g>
-
-        {/* Cold interior bulb & light rays — Glowing White-Cyan */}
-        <g className="neon-cyan-svg neon-buzz" style={{ animationDelay: '0ms, -1.2s' }}>
-          <g stroke="#FFFDF7" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.92">
-            {coldLightPaths}
-          </g>
-        </g>
-
-        {/* Sad Dog Sitting & Staring — Hot Pink Neon (Transformer 2) */}
-        <g className="neon-pink-svg neon-buzz-alt">
-          <g stroke="var(--nt-pink)" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round">
-            {sadDogPaths}
-          </g>
-          <g stroke="var(--nt-pink-core)" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
-            {sadDogPaths}
-          </g>
-        </g>
-      </svg>
-    </div>
-  );
-};
+export const SadDogEmptyFridgeNeonSign: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div
+    role="img"
+    aria-label="Hand-drawn ink illustration of a sad dog staring into an open empty refrigerator"
+    className={`relative mx-auto inline-flex flex-col items-center justify-center select-none ${className}`}
+  >
+    <img
+      src="/assets/sketches/sad-dog-fridge.jpg"
+      alt="Sad dog looking into an open empty refrigerator"
+      className="ink-sketch h-[156px] w-auto sm:h-[188px]"
+    />
+  </div>
+);

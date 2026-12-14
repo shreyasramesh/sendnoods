@@ -55,174 +55,182 @@ interface LineSpec {
 interface WordplaySignSpec {
   top: LineSpec;
   bottom: LineSpec;
-  halo: string;
+  sketch: string;
 }
 
 /**
- * Witty typographic neon wall signs — modeled directly after "Send NOODS" and "yes, chef!"
- * (hand-bent cursive script + condensed uppercase neon block, dual out-of-phase buzzing transformers,
- * zero generic clipart).
+ * Editorial hand-drawn ink illustration plaques — each category pairs a bespoke monoline
+ * black-ink drawing with witty serif/sans wordplay (no glowing neon boxes).
  */
 const WORDPLAY_SIGNS: Record<Exclude<NeonCategoryKey, 'cocktails' | 'asian'>, WordplaySignSpec> = {
   italian: {
     top: { text: 'PASTA', style: 'block', color: 'amber' },
-    bottom: { text: 'la vista', style: 'script', color: 'red', tilt: '-rotate-3' },
-    halo: 'radial-gradient(56% 58% at 50% 34%, rgba(255, 184, 0, 0.14) 0%, transparent 74%), radial-gradient(56% 58% at 50% 72%, rgba(255, 36, 56, 0.14) 0%, transparent 74%)',
+    bottom: { text: 'la vista', style: 'script', color: 'red' },
+    sketch: '/assets/sketches/italian.jpg',
   },
   'north-indian': {
     top: { text: 'CURRY', style: 'block', color: 'orange' },
-    bottom: { text: 'on!', style: 'script', color: 'amber', tilt: '-rotate-6' },
-    halo: 'radial-gradient(60% 60% at 50% 40%, rgba(255, 94, 26, 0.15) 0%, transparent 74%), radial-gradient(54% 56% at 52% 72%, rgba(255, 184, 0, 0.14) 0%, transparent 74%)',
+    bottom: { text: 'on!', style: 'script', color: 'amber' },
+    sketch: '/assets/sketches/north-indian.jpg',
   },
   'south-indian': {
-    top: { text: 'daily', style: 'script', color: 'green', tilt: '-rotate-6' },
+    top: { text: 'daily', style: 'script', color: 'green' },
     bottom: { text: 'DOSA', style: 'block', color: 'amber' },
-    halo: 'radial-gradient(56% 56% at 44% 34%, rgba(34, 242, 139, 0.14) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(255, 196, 46, 0.15) 0%, transparent 74%)',
+    sketch: '/assets/sketches/south-indian.jpg',
   },
   paneer: {
     top: { text: 'PANEER', style: 'block', color: 'amber' },
-    bottom: { text: '& dear', style: 'script', color: 'orange', tilt: '-rotate-3' },
-    halo: 'radial-gradient(58% 58% at 50% 36%, rgba(255, 196, 46, 0.15) 0%, transparent 74%), radial-gradient(56% 56% at 50% 74%, rgba(255, 94, 26, 0.14) 0%, transparent 74%)',
+    bottom: { text: '& dear', style: 'script', color: 'orange' },
+    sketch: '/assets/sketches/paneer.jpg',
   },
   breakfast: {
-    top: { text: 'chai', style: 'script', color: 'pink', tilt: '-rotate-6' },
+    top: { text: 'chai', style: 'script', color: 'pink' },
     bottom: { text: 'HARD', style: 'block', color: 'amber' },
-    halo: 'radial-gradient(54% 56% at 44% 34%, rgba(255, 46, 136, 0.15) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(255, 184, 0, 0.14) 0%, transparent 74%)',
+    sketch: '/assets/sketches/breakfast.jpg',
   },
   'breads-rice': {
     top: { text: 'NAAN', style: 'block', color: 'amber' },
-    bottom: { text: 'stop', style: 'script', color: 'red', tilt: '-rotate-6' },
-    halo: 'radial-gradient(58% 58% at 50% 36%, rgba(255, 196, 46, 0.15) 0%, transparent 74%), radial-gradient(56% 56% at 50% 74%, rgba(255, 36, 56, 0.14) 0%, transparent 74%)',
+    bottom: { text: 'stop', style: 'script', color: 'red' },
+    sketch: '/assets/sketches/breads-rice.jpg',
   },
   chutneys: {
-    top: { text: 'get', style: 'script', color: 'green', tilt: '-rotate-6' },
+    top: { text: 'get', style: 'script', color: 'green' },
     bottom: { text: 'SAUCY', style: 'block', color: 'pink' },
-    halo: 'radial-gradient(54% 56% at 44% 34%, rgba(34, 242, 139, 0.14) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(255, 46, 136, 0.15) 0%, transparent 74%)',
+    sketch: '/assets/sketches/chutneys.jpg',
   },
   desserts: {
-    top: { text: 'just', style: 'script', color: 'pink', tilt: '-rotate-6' },
+    top: { text: 'just', style: 'script', color: 'pink' },
     bottom: { text: 'DESSERTS', style: 'block', color: 'amber' },
-    halo: 'radial-gradient(54% 56% at 44% 34%, rgba(255, 46, 136, 0.15) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(255, 196, 46, 0.14) 0%, transparent 74%)',
+    sketch: '/assets/sketches/desserts.jpg',
   },
   mexican: {
     top: { text: 'TACO', style: 'block', color: 'amber' },
-    bottom: { text: '’bout it', style: 'script', color: 'green', tilt: '-rotate-3' },
-    halo: 'radial-gradient(56% 58% at 50% 36%, rgba(255, 196, 46, 0.15) 0%, transparent 74%), radial-gradient(58% 58% at 50% 74%, rgba(34, 242, 139, 0.14) 0%, transparent 74%)',
+    bottom: { text: '’bout it', style: 'script', color: 'green' },
+    sketch: '/assets/sketches/mexican.jpg',
   },
   brunch: {
     top: { text: 'BRUNCH', style: 'block', color: 'amber' },
-    bottom: { text: 'o’clock', style: 'script', color: 'pink', tilt: '-rotate-3' },
-    halo: 'radial-gradient(58% 58% at 50% 36%, rgba(255, 196, 46, 0.15) 0%, transparent 74%), radial-gradient(56% 56% at 50% 74%, rgba(255, 46, 136, 0.14) 0%, transparent 74%)',
+    bottom: { text: 'o’clock', style: 'script', color: 'pink' },
+    sketch: '/assets/sketches/brunch.jpg',
   },
   'work-meals': {
-    top: { text: 'out of', style: 'script', color: 'red', tilt: '-rotate-3' },
+    top: { text: 'out of', style: 'script', color: 'red' },
     bottom: { text: 'OFFICE', style: 'block', color: 'cyan' },
-    halo: 'radial-gradient(54% 56% at 46% 34%, rgba(255, 36, 56, 0.14) 0%, transparent 74%), radial-gradient(58% 58% at 52% 72%, rgba(0, 212, 204, 0.15) 0%, transparent 74%)',
+    sketch: '/assets/sketches/work-meals.jpg',
   },
   starters: {
-    top: { text: 'just a', style: 'script', color: 'violet', tilt: '-rotate-6' },
+    top: { text: 'just a', style: 'script', color: 'violet' },
     bottom: { text: 'TEASE', style: 'block', color: 'amber' },
-    halo: 'radial-gradient(56% 56% at 46% 34%, rgba(217, 70, 239, 0.15) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(255, 196, 46, 0.14) 0%, transparent 74%)',
+    sketch: '/assets/sketches/starters.jpg',
   },
   salads: {
     top: { text: 'LEAF', style: 'block', color: 'green' },
-    bottom: { text: 'me alone', style: 'script', color: 'amber', tilt: '-rotate-3' },
-    halo: 'radial-gradient(58% 58% at 50% 36%, rgba(34, 242, 139, 0.15) 0%, transparent 74%), radial-gradient(56% 56% at 50% 74%, rgba(255, 196, 46, 0.14) 0%, transparent 74%)',
+    bottom: { text: 'me alone', style: 'script', color: 'amber' },
+    sketch: '/assets/sketches/salads.jpg',
   },
   cafe: {
-    top: { text: 'espresso', style: 'script', color: 'amber', tilt: '-rotate-6' },
+    top: { text: 'espresso', style: 'script', color: 'amber' },
     bottom: { text: 'YOURSELF', style: 'block', color: 'pink' },
-    halo: 'radial-gradient(56% 56% at 46% 34%, rgba(255, 184, 0, 0.15) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(255, 46, 136, 0.15) 0%, transparent 74%)',
+    sketch: '/assets/sketches/cafe.jpg',
   },
   'recipes-to-try': {
     top: { text: 'ORDER', style: 'block', color: 'pink' },
-    bottom: { text: 'up!', style: 'script', color: 'cyan', tilt: '-rotate-6' },
-    halo: 'radial-gradient(58% 58% at 50% 36%, rgba(255, 46, 136, 0.15) 0%, transparent 74%), radial-gradient(56% 56% at 50% 74%, rgba(0, 212, 204, 0.15) 0%, transparent 74%)',
+    bottom: { text: 'up!', style: 'script', color: 'cyan' },
+    sketch: '/assets/sketches/recipes-to-try.jpg',
   },
   default: {
-    top: { text: 'chef’s', style: 'script', color: 'pink', tilt: '-rotate-6' },
+    top: { text: 'chef’s', style: 'script', color: 'pink' },
     bottom: { text: 'KISS', style: 'block', color: 'amber' },
-    halo: 'radial-gradient(56% 56% at 46% 34%, rgba(255, 46, 136, 0.15) 0%, transparent 74%), radial-gradient(56% 56% at 54% 72%, rgba(255, 196, 46, 0.14) 0%, transparent 74%)',
+    sketch: '/assets/sketches/yes-chef.jpg',
   },
 };
 
-const NeonLine: React.FC<{
+const InkLine: React.FC<{
   line: LineSpec;
   size: 'compact' | 'md' | 'lg';
-  buzz: 'primary' | 'alt';
-  delay?: string;
-}> = ({ line, size, buzz, delay }) => {
-  const colorClass = `neon-${line.color}-text`;
+}> = ({ line, size }) => {
   const isScript = line.style === 'script';
   const sizeClass = isScript
     ? size === 'compact'
-      ? 'text-[16px] sm:text-[19px]'
+      ? 'text-[15px] sm:text-[17px]'
       : size === 'lg'
-        ? 'text-[22px] sm:text-[26px]'
-        : 'text-[18px] sm:text-[21px]'
+        ? 'text-[20px] sm:text-[23px]'
+        : 'text-[16px] sm:text-[18px]'
     : size === 'compact'
-      ? 'text-[17px] sm:text-[20px] tracking-[0.06em]'
+      ? 'text-[14px] sm:text-[16px] tracking-[0.06em]'
       : size === 'lg'
-        ? 'text-[23px] sm:text-[28px] tracking-[0.06em]'
-        : 'text-[19px] sm:text-[22px] tracking-[0.06em]';
+        ? 'text-[19px] sm:text-[22px] tracking-[0.06em]'
+        : 'text-[15px] sm:text-[18px] tracking-[0.06em]';
 
   return (
     <span
-      className={`${buzz === 'primary' ? 'neon-buzz' : 'neon-buzz-alt'} inline-block leading-none`}
-      style={delay ? { animationDelay: delay } : undefined}
+      className={`inline-block whitespace-nowrap leading-[1.05] ${
+        isScript ? 'font-neon-script' : 'font-neon-block uppercase'
+      } ${sizeClass}`}
+      style={{ color: isScript ? 'var(--ink-2)' : 'var(--ink)' }}
     >
-      <span
-        className={`inline-block whitespace-nowrap leading-[0.98] ${
-          isScript ? `font-neon-script ${line.tilt || '-rotate-3'}` : 'font-neon-block uppercase'
-        } ${colorClass} ${sizeClass}`}
-      >
-        {line.text}
+      {line.text}
+    </span>
+  );
+};
+
+function inferSketchForWordplay(topText: string, bottomText: string): string {
+  const combined = `${topText} ${bottomText}`.toLowerCase();
+  if (combined.includes('swipe') || combined.includes('deck') || combined.includes('match')) {
+    return '/assets/sketches/couple-swipe.jpg';
+  }
+  if (combined.includes('nood')) return '/assets/sketches/asian.jpg';
+  if (combined.includes('stock') || combined.includes('86')) return '/assets/sketches/recipes-to-try.jpg';
+  return '/assets/sketches/yes-chef.jpg';
+}
+
+/**
+ * Reusable editorial hand-drawn ink plaque (used for categories, Couple Swipe & cheeky empty states).
+ */
+export const NeonWordplaySign: React.FC<{
+  top: LineSpec;
+  bottom: LineSpec;
+  halo?: string;
+  sketchSrc?: string;
+  size?: 'compact' | 'md' | 'lg';
+  className?: string;
+}> = ({
+  top,
+  bottom,
+  sketchSrc,
+  size = 'md',
+  className = '',
+}) => {
+  const src = sketchSrc || inferSketchForWordplay(top.text, bottom.text);
+  const imgSize =
+    size === 'compact'
+      ? 'h-[38px] w-[38px] sm:h-[44px] sm:w-[44px]'
+      : size === 'lg'
+        ? 'h-[62px] w-[62px] sm:h-[72px] sm:w-[72px]'
+        : 'h-[44px] w-[44px] sm:h-[52px] sm:w-[52px]';
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`sketch-plaque relative inline-flex w-fit shrink-0 items-center justify-center gap-2.5 overflow-hidden border align-middle select-none ${
+        size === 'compact'
+          ? 'rounded-[14px] px-2.5 py-1.5 sm:rounded-[16px] sm:px-3 sm:py-1.5'
+          : size === 'lg'
+            ? 'rounded-[18px] px-4 py-2.5 sm:rounded-[20px] sm:px-5 sm:py-3'
+            : 'rounded-[16px] px-3 py-1.5 sm:rounded-[18px] sm:px-3.5 sm:py-2'
+      } ${className}`}
+    >
+      <img src={src} alt="" className={`ink-sketch shrink-0 ${imgSize}`} />
+      <span className={`inline-flex flex-col items-start justify-center leading-none ${size === 'lg' ? 'gap-1' : 'gap-0.5'}`}>
+        <InkLine line={top} size={size} />
+        <InkLine line={bottom} size={size} />
       </span>
     </span>
   );
 };
 
 /**
- * Reusable buzzing dark-backed typographic neon plaque (used for categories & cheeky empty states).
- */
-export const NeonWordplaySign: React.FC<{
-  top: LineSpec;
-  bottom: LineSpec;
-  halo?: string;
-  size?: 'compact' | 'md' | 'lg';
-  className?: string;
-}> = ({
-  top,
-  bottom,
-  halo = 'radial-gradient(56% 56% at 46% 34%, rgba(255, 46, 136, 0.16) 0%, transparent 74%), radial-gradient(58% 58% at 54% 72%, rgba(0, 212, 204, 0.15) 0%, transparent 74%)',
-  size = 'md',
-  className = '',
-}) => (
-  <span
-    aria-hidden="true"
-    className={`neon-plaque relative inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border align-middle select-none ${
-      size === 'compact'
-        ? 'rounded-[14px] px-3 py-2 sm:rounded-[16px] sm:px-3.5 sm:py-2'
-        : size === 'lg'
-          ? 'rounded-[18px] px-6 py-3.5 sm:rounded-[20px] sm:px-7 sm:py-4'
-          : 'rounded-[16px] px-3.5 py-2 sm:rounded-[18px] sm:px-4.5 sm:py-2.5'
-    } ${className}`}
-  >
-    <span
-      className="neon-wall-halo pointer-events-none absolute inset-0"
-      style={{ background: halo }}
-    />
-    <span className={`relative z-10 inline-flex flex-col items-center justify-center leading-none ${size === 'lg' ? 'gap-1' : 'gap-0.5'}`}>
-      <NeonLine line={top} size={size} buzz="primary" />
-      <NeonLine line={bottom} size={size} buzz="alt" delay="0ms, -2.1s" />
-    </span>
-  </span>
-);
-
-/**
- * Renders the witty, buzzing neon plaque for any recipe Category.
- * Uses Cocktails (clinking martini glasses) and Asian (Send NOODS) as the flagship references,
- * and cheeky hand-bent typographic neon puns for every other category.
+ * Renders the editorial hand-drawn ink plaque for any recipe Category.
  */
 export const CategoryNeonSign: React.FC<{
   category?: string;
@@ -243,7 +251,7 @@ export const CategoryNeonSign: React.FC<{
     <NeonWordplaySign
       top={sign.top}
       bottom={sign.bottom}
-      halo={sign.halo}
+      sketchSrc={sign.sketch}
       size={compact ? 'compact' : 'md'}
       className={className}
     />
