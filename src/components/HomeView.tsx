@@ -4,6 +4,7 @@ import {
   RefreshCw,
   Check,
   Clock,
+  Heart,
   Shuffle,
   ShoppingBag,
   ShoppingBasket,
@@ -81,6 +82,7 @@ interface HomeViewProps {
   onOpenRecipe: (slug: string) => void;
   onJumpToCollection: (col: string) => void;
   onGoGrocery: () => void;
+  onOpenSwipe?: () => void;
   cartSlugs?: Set<string>;
   onToggleCart?: (slug: string) => void;
   inKitchen?: (key: string) => boolean;
@@ -147,6 +149,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenRecipe,
   onJumpToCollection,
   onGoGrocery,
+  onOpenSwipe,
   cartSlugs,
   onToggleCart,
 }) => {
@@ -432,6 +435,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
           subtitle={getWeekDateLabel(plan.weekOffset)}
           actions={
             <>
+              {onOpenSwipe && (
+                <Button onClick={onOpenSwipe} title="Sunday Couple Swipe — swipe Lunch & Dinner cards together">
+                  <Heart className="h-4 w-4" style={{ color: '#FF2E88' }} />
+                  Couple Swipe
+                </Button>
+              )}
               <Button onClick={onRebuildWeek} title="Re-pick every unlocked meal">
                 <Shuffle className="h-4 w-4" />
                 Shuffle
@@ -493,7 +502,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                 {/* 3 Straight-Divided Meal Rows: Morning · Lunch · Dinner */}
                 <div className="divide-y" style={{ borderColor: 'var(--hairline)' }}>
-                  {renderMealRow(d.day, 'morning', d.slots.morning)}
+                  {(d.slots.morning?.recipeSlug || d.slots.morning?.freeText) &&
+                    renderMealRow(d.day, 'morning', d.slots.morning)}
                   {renderMealRow(d.day, 'lunch', d.slots.lunch)}
                   {renderMealRow(d.day, 'dinner', d.slots.dinner)}
                 </div>

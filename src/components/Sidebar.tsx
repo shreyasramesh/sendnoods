@@ -4,6 +4,7 @@ import {
   BookOpen,
   CalendarDays,
   Flame,
+  Heart,
   Home,
   PanelLeftClose,
   PanelLeftOpen,
@@ -79,6 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const primaryItems: Array<{ id: AppView; label: string; icon: React.ReactNode; count?: number }> = [
     { id: 'home', label: 'Home', icon: <Home className="h-[17px] w-[17px] shrink-0" /> },
+    { id: 'swipe', label: 'Couple Swipe', icon: <Heart className="h-[17px] w-[17px] shrink-0" /> },
     { id: 'library', label: 'Library', icon: <BookOpen className="h-[17px] w-[17px] shrink-0" />, count: totalCount },
     { id: 'calendar', label: 'Calendar', icon: <CalendarDays className="h-[17px] w-[17px] shrink-0" />, count: currentStreak || undefined },
     { id: 'cook', label: 'Cook', icon: <Flame className="h-[17px] w-[17px] shrink-0" /> },
@@ -88,8 +90,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   // Outer phone screen (< md): 5 primary thumb tabs (Home, Library, Grocery, Kitchen, Plan)
-  // Inner unfolded square screen (md..lg): ALL 7 tabs fit comfortably across the 800px dock!
-  const outerHiddenIds = new Set<AppView>(['cook', 'calendar']);
+  // Inner unfolded square screen (md..lg): 7 tabs fit comfortably across the 800px dock (Couple Swipe opens via Home/Plan)
+  const outerHiddenIds = new Set<AppView>(['cook', 'calendar', 'swipe']);
 
   return (
     <>
@@ -408,7 +410,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
           marginBottom: 'env(safe-area-inset-bottom)',
         }}
       >
-        {primaryItems.map(item => {
+        {primaryItems
+          .filter(i => i.id !== 'swipe')
+          .map(item => {
           const active = view === item.id;
           const hiddenOnOuter = outerHiddenIds.has(item.id);
           return (

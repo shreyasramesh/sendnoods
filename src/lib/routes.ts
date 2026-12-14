@@ -49,6 +49,10 @@ export interface Route {
   week: number;
   /** Library search query */
   q: string;
+  /** Couple Swipe session id (/swipe/:id) */
+  swipeId: string | null;
+  /** Partner slot (?p=a or ?p=b) */
+  partner: 'a' | 'b' | null;
   modal: RouteModal;
 }
 
@@ -59,6 +63,8 @@ export const DEFAULT_ROUTE: Route = {
   mode: 'cook',
   week: 0,
   q: '',
+  swipeId: null,
+  partner: null,
   modal: null,
 };
 
@@ -185,6 +191,14 @@ export function parseRoute(pathname: string, search = ''): { route: Route; notFo
     case 'settings':
     case 'planner':
       return { route: { ...base, view: 'plan' }, notFound: false };
+    case 'swipe': {
+      const pParam = (params.get('p') || '').toLowerCase();
+      const partner: 'a' | 'b' | null = pParam === 'a' || pParam === 'b' ? pParam : null;
+      return {
+        route: { ...base, view: 'swipe', swipeId: raw[1] ?? null, partner },
+        notFound: false,
+      };
+    }
     case 'search':
       return q
         ? { route: { ...base, view: 'library', q }, notFound: false }
@@ -228,6 +242,10 @@ export function buildPath(r: Partial<Route>): string {
     case 'plan':
       path = '/plan';
       break;
+    case 'swipe':
+      path = route.swipeId ? `/swipe/${encodeURIComponent(route.swipeId)}` : '/swipe';
+      if (route.partner) params.set('p', route.partner);
+      break;
   }
   if (route.modal) params.set('modal', route.modal);
   const qs = params.toString();
@@ -243,6 +261,8 @@ export const paths = {
   grocery: () => '/grocery',
   kitchen: () => '/kitchen',
   plan: () => '/plan',
+  swipe: (swipeId?: string | null, partner?: 'a' | 'b' | null) =>
+    buildPath({ view: 'swipe', swipeId: swipeId ?? null, partner: partner ?? null }),
   view: (v: AppView) => buildPath({ view: v }),
 };
 

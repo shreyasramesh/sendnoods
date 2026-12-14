@@ -36,6 +36,7 @@ import { GroceryView } from './components/GroceryView';
 import { KitchenView } from './components/KitchenView';
 import { CalendarView } from './components/CalendarView';
 import { PlanView } from './components/PlanView';
+import { SwipeView } from './components/SwipeView';
 import { TimerDock } from './components/TimerDock';
 import { CommandPalette } from './components/CommandPalette';
 import { AddRecipeModal } from './components/AddRecipeModal';
@@ -107,6 +108,8 @@ export const App: React.FC = () => {
   const [selectedCollection, setSelectedCollection] = useState<string>('All');
   const [activeSlug, setActiveSlug] = useState<string>(initialRoute.route.slug ?? 'maharashtrian-baingan');
   const [libraryQuery, setLibraryQuery] = useState<string>(initialRoute.route.q);
+  const [swipeId, setSwipeId] = useState<string | null>(initialRoute.route.swipeId);
+  const [swipePartner, setSwipePartner] = useState<'a' | 'b' | null>(initialRoute.route.partner);
   const [recipesLoaded, setRecipesLoaded] = useState(false);
   /** Collection slug from the URL waiting for collections to load */
   const pendingCollectionRef = useRef<string | null>(initialRoute.route.collection);
@@ -940,6 +943,10 @@ export const App: React.FC = () => {
         setActiveSlug(route.slug);
         pendingModeRef.current = { slug: route.slug, mode: route.mode };
       }
+      if (route.view === 'swipe') {
+        setSwipeId(route.swipeId);
+        setSwipePartner(route.partner);
+      }
     },
     [allCollections]
   );
@@ -991,6 +998,8 @@ export const App: React.FC = () => {
     q: libraryQuery,
     slug: activeSlug,
     mode: activeProgress?.mode ?? 'cook',
+    swipeId,
+    partner: swipePartner,
     modal: cmdOpen ? 'search' : videoModalOpen ? 'add' : null,
   });
   const lastUrlRef = useRef<string | null>(null);
@@ -1030,6 +1039,7 @@ export const App: React.FC = () => {
       grocery: 'Groceries',
       kitchen: 'Kitchen',
       plan: 'Plan settings',
+      swipe: 'Couple Swipe',
     };
     document.title = `${titles[view]} · Send Noods`;
   }, [view, weekOffset, selectedCollection, bySlug, activeSlug]);
@@ -1096,6 +1106,7 @@ export const App: React.FC = () => {
                 }}
                 onUpdateNotes={notes => setWeekPlans(prev => ({ ...prev, [weekOffset]: { ...currentPlan, notes } }))}
                 onGoGrocery={() => setView('grocery')}
+                onOpenSwipe={() => setView('swipe')}
                 inKitchen={inKitchen}
               />
             )}
@@ -1309,6 +1320,40 @@ export const App: React.FC = () => {
                   handleRebuildWeek();
                   setView('home');
                 }}
+                onOpenSwipe={() => setView('swipe')}
+              />
+            )}
+
+            {view === 'swipe' && (
+              <SwipeView
+                key={`swipe-${swipeId || 'setup'}-${swipePartner || 'a'}`}
+                recipes={allRecipes}
+                bySlug={bySlug}
+                settings={settings}
+                onUpdateOfficeDays={days => setSettings(prev => ({ ...prev, officeDays: days }))}
+                sessionId={swipeId}
+                partner={swipePartner}
+                onOpenSession={(id, p) => {
+                  setSwipeId(id);
+                  setSwipePartner(p);
+                  setView('swipe');
+                }}
+                onSaveOrganizedWeek={(plan, addToCart) => {
+                  setWeekPlans(prev => ({ ...prev, [plan.weekOffset]: plan }));
+                  setWeekOffset(plan.weekOffset);
+                  if (addToCart) {
+                    const slugs = new Set<string>();
+                    for (const d of plan.days) {
+                      if (d.slots.lunch.recipeSlug) slugs.add(d.slots.lunch.recipeSlug);
+                      if (d.slots.dinner.recipeSlug) slugs.add(d.slots.dinner.recipeSlug);
+                    }
+                    if (slugs.size) setCart(prev => [...new Set([...prev, ...slugs])]);
+                  }
+                  setView('home');
+                  showToast(addToCart ? 'Saved matched week & updated Grocery Cart!' : 'Saved matched week plan!');
+                }}
+                onBackHome={() => setView('home')}
+                onToast={showToast}
               />
             )}
           </AnimatePresence>

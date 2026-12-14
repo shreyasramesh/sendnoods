@@ -86,6 +86,8 @@ export const NON_MEAL_COLLECTIONS = new Set([
   'desserts',
   'cocktails',
   'cocktails & drinks',
+  'café',
+  'cafe',
   'chutneys, raitas & sides',
   'indian breakfast & snacks',
   'starters',
@@ -413,9 +415,6 @@ export function generateWeekPlan(
   // Lunch = generally heavier/heartier meals; Dinner = generally lighter meals
   const heavyLunchPool = mainPool.filter(r => enrichRecipe(r).weight !== 'light');
   const lightDinnerPool = homeDinnerPool.filter(r => enrichRecipe(r).weight !== 'heavy');
-  const morningPool = recipes.filter(
-    r => isMorningMeal(r) && ratings[r.slug] !== 'down' && matchesEquipment(r, settings.equipment)
-  );
 
   const sortPool = (pool: Recipe[]) => {
     const copy = [...pool];
@@ -435,9 +434,7 @@ export function generateWeekPlan(
   const workQueue = sortPool(workPool.length ? workPool : mainPool);
   const lunchQueue = sortPool(heavyLunchPool.length ? heavyLunchPool : mainPool);
   const dinnerQueue = sortPool(lightDinnerPool.length ? lightDinnerPool : homeDinnerPool.length ? homeDinnerPool : dinnerEligible.length ? dinnerEligible : mainPool);
-  const morningQueue = sortPool(morningPool.length ? morningPool : mainPool);
   const used = new Set<string>();
-  const usedMorning = new Set<string>();
 
   const pickNext = (queue: Recipe[], fallback: Recipe[] = mainPool): string | null => {
     const found = queue.find(r => !used.has(r.slug)) || fallback.find(r => !used.has(r.slug)) || queue[0];
@@ -445,13 +442,7 @@ export function generateWeekPlan(
     return found ? found.slug : null;
   };
 
-  const pickMorning = (): string | null => {
-    const found = morningQueue.find(r => !usedMorning.has(r.slug)) || morningQueue[0];
-    if (found) usedMorning.add(found.slug);
-    return found ? found.slug : null;
-  };
-
-  // Pre-build empty days or preserve locked slots
+  // Pre-build empty days or preserve locked slots (skip all breakfast / morning auto-scheduling!)
   const days: DayPlan[] = DAYS.map((day, idx) => {
     const prevDay = existing?.days[idx];
     return {
@@ -470,7 +461,17 @@ export function generateWeekPlan(
     };
   });
 
-  // Pass 1: Office Days rule — evening before an office day is a mild-aroma Work Meal,
+  // Preserve any already-locked recipe slugs so we don't duplicate them
+  days.forEach(d => {
+    if (d.slots.lunch.locked && d.slots.lunch.recipeSlug) used.add(d.slots.lunch.recipeSlug);
+    if (d.slots.dinner.locked && d.slots.dinner.recipeSlug) used.add(d.slots.dinner.recipeSlug);
+  });
+
+  const WEEKDAYS: DayKey[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const WEEKENDS: DayKey[] = ['Sat', 'Sun'];
+  const dayByKey = new Map(days.map(d => [d.day, d]));
+
+  // Pass 1 (Highest Priority): Office Days rule — evening before an office day is a mild-aroma Work Meal,
   // and the office day's lunch is the second portion (cook once, eat twice!)
   DAYS.forEach((day, idx) => {
     if (settings.officeDays.includes(day)) {
@@ -490,14 +491,9 @@ export function generateWeekPlan(
     }
   });
 
-  // Pass 2: Fill mornings, heavier lunches, and lighter dinners
-  days.forEach(d => {
-    if (!d.slots.morning?.locked && !d.slots.morning?.recipeSlug && !d.slots.morning?.freeText) {
-      d.slots.morning = { type: 'morning', recipeSlug: pickMorning(), status: 'planned' };
-    }
-    if (!d.slots.lunch.locked && !d.slots.lunch.recipeSlug && d.slots.lunch.status === 'planned') {
-      d.slots.lunch = { type: 'lunch', recipeSlug: pickNext(lunchQueue, mainPool), status: 'planned' };
-    }
+  // Pass 2 (High Priority): Remaining Weekday Dinners (Mon–Fri)
+  for (const key of WEEKDAYS) {
+    const d = dayByKey.get(key)!;
     const isCooking = settings.cookingDays.includes(d.day);
     if (!d.slots.dinner.locked && !d.slots.dinner.recipeSlug) {
       if (isCooking) {
@@ -506,12 +502,326 @@ export function generateWeekPlan(
         d.slots.dinner = { type: 'dinner', recipeSlug: null, freeText: 'Buy from outside', status: 'eat-out' };
       }
     }
-  });
+  }
+
+  // Pass 3 (High Priority): Weekday WFH Lunches (Mon–Fri non-office days)
+  for (const key of WEEKDAYS) {
+    const d = dayByKey.get(key)!;
+    if (!d.slots.lunch.locked && !d.slots.lunch.recipeSlug && d.slots.lunch.status === 'planned') {
+      d.slots.lunch = { type: 'lunch', recipeSlug: pickNext(lunchQueue, mainPool), status: 'planned' };
+    }
+  }
+
+  // Pass 4 (Lower Priority): Weekends (Sat–Sun) — fill dinners if cooking, keep weekend lunches flexible unless cooking
+  for (const key of WEEKENDS) {
+    const d = dayByKey.get(key)!;
+    const isCooking = settings.cookingDays.includes(d.day);
+    if (!d.slots.dinner.locked && !d.slots.dinner.recipeSlug) {
+      if (isCooking) {
+        d.slots.dinner = { type: 'dinner', recipeSlug: pickNext(dinnerQueue, mainPool), status: 'planned' };
+      } else {
+        d.slots.dinner = { type: 'dinner', recipeSlug: null, freeText: 'Weekend flexible', status: 'eat-out' };
+      }
+    }
+    if (!d.slots.lunch.locked && !d.slots.lunch.recipeSlug && d.slots.lunch.status === 'planned') {
+      if (isCooking) {
+        d.slots.lunch = { type: 'lunch', recipeSlug: pickNext(lunchQueue, mainPool), status: 'planned' };
+      } else {
+        d.slots.lunch = { type: 'lunch', recipeSlug: null, freeText: 'Weekend flexible', status: 'eat-out' };
+      }
+    }
+  }
 
   return {
     weekOffset,
     days,
     notes: existing?.notes ?? '',
+  };
+}
+
+/* ============================================================================
+   COUPLE SWIPE — OFFICE-PLAN DECK BUILDER & SUNDAY MATCH-TO-WEEK ORGANIZER
+   ============================================================================ */
+
+export interface WeekSlotTargets {
+  workMealDinners: number;
+  weekdayDinners: number;
+  weekdayWfhLunches: number;
+  totalWeekdayUnique: number;
+  weekendSlots: number;
+}
+
+/** How many unique Lunch & Dinner recipes are needed to cover the week (zero breakfasts, weekdays first). */
+export function computeWeekSlotTargets(settings: PlanSettings): WeekSlotTargets {
+  const WEEKDAYS: DayKey[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const officeSet = new Set(settings.officeDays);
+  const cookingSet = new Set(settings.cookingDays);
+
+  // Every office day consumes 1 Work Meal cooked the evening before (covers both that dinner + next-day office lunch)
+  const officeEveDays = new Set<DayKey>();
+  DAYS.forEach((day, idx) => {
+    if (officeSet.has(day)) {
+      officeEveDays.add(DAYS[(idx - 1 + 7) % 7]);
+    }
+  });
+  const workMealDinners = officeEveDays.size;
+
+  // Remaining Mon-Fri dinners that aren't already office-eve Work Meals
+  const weekdayDinners = WEEKDAYS.filter(d => !officeEveDays.has(d) && cookingSet.has(d)).length;
+  // Mon-Fri WFH lunches (non-office weekdays)
+  const weekdayWfhLunches = WEEKDAYS.filter(d => !officeSet.has(d)).length;
+
+  const weekendDinners = (['Sat', 'Sun'] as DayKey[]).filter(d => !officeEveDays.has(d) && cookingSet.has(d)).length;
+  const weekendLunches = (['Sat', 'Sun'] as DayKey[]).filter(d => !officeSet.has(d) && cookingSet.has(d)).length;
+
+  return {
+    workMealDinners,
+    weekdayDinners,
+    weekdayWfhLunches,
+    totalWeekdayUnique: workMealDinners + weekdayDinners + weekdayWfhLunches,
+    weekendSlots: weekendDinners + weekendLunches,
+  };
+}
+
+/**
+ * Builds a curated Lunch & Dinner swipe deck (zero breakfasts, zero desserts/drinks/starters):
+ *  - Leads with mild-aroma Work Meals proportional to Office Days
+ *  - Interleaves categories so consecutive cards feel fresh & varied
+ *  - Sizes to ~40 cards so two partners comfortably reach all weekday matches
+ */
+export function buildSwipeDeck(
+  allRecipes: Recipe[],
+  settings: PlanSettings,
+  excludeSlugs: Set<string> = new Set(),
+  targetCount = 40,
+  seed = `${Date.now()}`
+): string[] {
+  const eligible = allRecipes.filter(r => {
+    if (excludeSlugs.has(r.slug)) return false;
+    if (!isMainCourseMeal(r)) return false;
+    if (!matchesEquipment(r, settings.equipment)) return false;
+    return true;
+  });
+
+  const seededSort = (list: Recipe[]) =>
+    [...list].sort((a, b) => hashUnit(`${seed}:${a.slug}`) - hashUnit(`${seed}:${b.slug}`));
+
+  const workPool = seededSort(eligible.filter(r => isOfficeFriendlyMeal(r)));
+  const generalPool = seededSort(eligible.filter(r => !isOfficeFriendlyMeal(r)));
+
+  // Interleave categories for variety
+  const interleaveByCategory = (list: Recipe[]): Recipe[] => {
+    const buckets = new Map<string, Recipe[]>();
+    for (const r of list) {
+      const cat = r.collections[0] || 'Other';
+      const arr = buckets.get(cat) || [];
+      arr.push(r);
+      buckets.set(cat, arr);
+    }
+    const keys = [...buckets.keys()];
+    const out: Recipe[] = [];
+    let added = true;
+    while (added) {
+      added = false;
+      for (const k of keys) {
+        const arr = buckets.get(k)!;
+        if (arr.length) {
+          out.push(arr.shift()!);
+          added = true;
+        }
+      }
+    }
+    return out;
+  };
+
+  const targets = computeWeekSlotTargets(settings);
+  const desiredWorkCount = Math.min(workPool.length, Math.max(8, targets.workMealDinners * 4));
+  const selectedWork = interleaveByCategory(workPool).slice(0, desiredWorkCount);
+  const workSlugs = new Set(selectedWork.map(r => r.slug));
+  const restInterleaved = interleaveByCategory([...generalPool, ...workPool.filter(r => !workSlugs.has(r.slug))]);
+
+  // Weave Work Meals cleanly throughout the first ~24 cards so partners match Office-Eve dishes early
+  // without feeling like 12 identical work meals in a row
+  const deck: string[] = [];
+  let wi = 0;
+  let gi = 0;
+  while (deck.length < targetCount && (wi < selectedWork.length || gi < restInterleaved.length)) {
+    if (wi < selectedWork.length && (deck.length % 3 === 0 || gi >= restInterleaved.length)) {
+      deck.push(selectedWork[wi++].slug);
+    } else if (gi < restInterleaved.length) {
+      deck.push(restInterleaved[gi++].slug);
+    }
+  }
+  return deck;
+}
+
+export interface OrganizedMatchResult {
+  plan: WeekPlan;
+  usedSlugs: string[];
+  unusedMatches: string[];
+  weekdayFilled: number;
+  weekdayTarget: number;
+  workMealsFilled: number;
+  workMealsTarget: number;
+}
+
+/**
+ * Organizes a week's Lunch & Dinner plan directly from the couple's mutual matches.
+ * Zero breakfasts. Strict priority:
+ *   1. Office-Eve Work Meal Dinners -> Next-Day Office Lunches
+ *   2. Remaining Weekday Dinners (Mon–Fri)
+ *   3. Weekday WFH Lunches (Mon–Fri)
+ *   4. Optional Weekend Dinners & Lunches (Sat–Sun) only if extra matches remain
+ */
+export function organizeWeekFromMatches(
+  matchedSlugs: string[],
+  superCraveSlugs: Set<string>,
+  allRecipes: Recipe[],
+  settings: PlanSettings,
+  weekOffset = 1,
+  existing?: WeekPlan | null
+): OrganizedMatchResult {
+  const bySlug = new Map(allRecipes.map(r => [r.slug, r]));
+  const matchedRecipes = matchedSlugs
+    .map(s => bySlug.get(s))
+    .filter((r): r is Recipe => !!r);
+
+  // Rank Super-Craves ahead of regular mutual matches
+  const rank = (list: Recipe[]) =>
+    [...list].sort((a, b) => {
+      const sa = superCraveSlugs.has(a.slug) ? 0 : 1;
+      const sb = superCraveSlugs.has(b.slug) ? 0 : 1;
+      return sa - sb;
+    });
+
+  const workMatches = rank(matchedRecipes.filter(r => isOfficeFriendlyMeal(r)));
+  const dinnerMatches = rank(
+    matchedRecipes.filter(r => enrichRecipe(r).weight !== 'heavy')
+  );
+  const lunchMatches = rank(
+    matchedRecipes.filter(r => enrichRecipe(r).weight === 'heavy' || enrichRecipe(r).weight === 'medium')
+  );
+  const allRanked = rank(matchedRecipes);
+
+  const used = new Set<string>();
+  const pickFrom = (...queues: Recipe[][]): string | null => {
+    for (const q of queues) {
+      const found = q.find(r => !used.has(r.slug));
+      if (found) {
+        used.add(found.slug);
+        return found.slug;
+      }
+    }
+    return null;
+  };
+
+  const days: DayPlan[] = DAYS.map((day, idx) => {
+    const prevDay = existing?.days[idx];
+    return {
+      day,
+      slots: {
+        morning: prevDay?.slots.morning?.locked
+          ? prevDay.slots.morning
+          : { type: 'morning', recipeSlug: null, status: 'planned' },
+        lunch: { type: 'lunch', recipeSlug: null, status: 'planned' },
+        dinner: { type: 'dinner', recipeSlug: null, status: 'planned' },
+      },
+    };
+  });
+
+  const WEEKDAYS: DayKey[] = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const WEEKENDS: DayKey[] = ['Sat', 'Sun'];
+  const dayByKey = new Map(days.map(d => [d.day, d]));
+
+  let workMealsTarget = 0;
+  let workMealsFilled = 0;
+
+  // Pass 1: Office-Eve Work Meal Dinners -> Next-Day Office Lunches
+  DAYS.forEach((day, idx) => {
+    if (settings.officeDays.includes(day)) {
+      workMealsTarget++;
+      const prevIdx = (idx - 1 + 7) % 7;
+      const slug = pickFrom(workMatches, allRanked);
+      if (slug) {
+        workMealsFilled++;
+        days[prevIdx].slots.dinner = { type: 'dinner', recipeSlug: slug, status: 'planned' };
+        days[idx].slots.lunch = {
+          type: 'lunch',
+          recipeSlug: slug,
+          status: 'office-lunch',
+          isWorkMealLeftover: true,
+        };
+      }
+    }
+  });
+
+  // Pass 2: Remaining Weekday Dinners (Mon–Fri)
+  for (const key of WEEKDAYS) {
+    const d = dayByKey.get(key)!;
+    if (!d.slots.dinner.recipeSlug) {
+      if (settings.cookingDays.includes(d.day)) {
+        const slug = pickFrom(dinnerMatches, allRanked);
+        if (slug) d.slots.dinner = { type: 'dinner', recipeSlug: slug, status: 'planned' };
+      } else {
+        d.slots.dinner = { type: 'dinner', recipeSlug: null, freeText: 'Buy from outside', status: 'eat-out' };
+      }
+    }
+  }
+
+  // Pass 3: Weekday WFH Lunches (Mon–Fri non-office days)
+  for (const key of WEEKDAYS) {
+    const d = dayByKey.get(key)!;
+    if (!d.slots.lunch.recipeSlug && d.slots.lunch.status === 'planned') {
+      const slug = pickFrom(lunchMatches, allRanked);
+      if (slug) d.slots.lunch = { type: 'lunch', recipeSlug: slug, status: 'planned' };
+    }
+  }
+
+  // Pass 4: Optional Weekends (Sat–Sun) — ONLY filled if leftover matches remain
+  for (const key of WEEKENDS) {
+    const d = dayByKey.get(key)!;
+    if (!d.slots.dinner.recipeSlug) {
+      const slug = settings.cookingDays.includes(d.day) ? pickFrom(dinnerMatches, allRanked) : null;
+      if (slug) {
+        d.slots.dinner = { type: 'dinner', recipeSlug: slug, status: 'planned' };
+      } else {
+        d.slots.dinner = { type: 'dinner', recipeSlug: null, freeText: 'Weekend flexible', status: 'eat-out' };
+      }
+    }
+    if (!d.slots.lunch.recipeSlug && d.slots.lunch.status === 'planned') {
+      const slug = settings.cookingDays.includes(d.day) ? pickFrom(lunchMatches, allRanked) : null;
+      if (slug) {
+        d.slots.lunch = { type: 'lunch', recipeSlug: slug, status: 'planned' };
+      } else {
+        d.slots.lunch = { type: 'lunch', recipeSlug: null, freeText: 'Weekend flexible', status: 'eat-out' };
+      }
+    }
+  }
+
+  const targets = computeWeekSlotTargets(settings);
+  let weekdayFilled = 0;
+  for (const key of WEEKDAYS) {
+    const d = dayByKey.get(key)!;
+    if (d.slots.dinner.recipeSlug) weekdayFilled++;
+    if (d.slots.lunch.recipeSlug && !d.slots.lunch.isWorkMealLeftover) weekdayFilled++;
+  }
+  // Include Sun night Work Meal if Mon is an office day
+  if (settings.officeDays.includes('Mon') && dayByKey.get('Sun')!.slots.dinner.recipeSlug) {
+    weekdayFilled++;
+  }
+
+  return {
+    plan: {
+      weekOffset,
+      days,
+      notes: existing?.notes ?? '',
+    },
+    usedSlugs: [...used],
+    unusedMatches: matchedSlugs.filter(s => !used.has(s)),
+    weekdayFilled: Math.min(weekdayFilled, targets.totalWeekdayUnique),
+    weekdayTarget: targets.totalWeekdayUnique,
+    workMealsFilled,
+    workMealsTarget,
   };
 }
 

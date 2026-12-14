@@ -1,5 +1,5 @@
 import React from 'react';
-import { Minus, Plus, Shuffle } from 'lucide-react';
+import { Heart, Minus, Plus, Shuffle } from 'lucide-react';
 import { DayKey, DAYS, PlanSettings } from '../lib/planner';
 import { Button, Chip, PageFrame, PageHeader, Panel } from './ui';
 
@@ -7,6 +7,7 @@ interface PlanViewProps {
   settings: PlanSettings;
   onUpdateSettings: (patch: Partial<PlanSettings>) => void;
   onRebuildWeek: () => void;
+  onOpenSwipe?: () => void;
 }
 
 const EQUIPMENT_LIST = ['Stove', 'Oven', 'Air fryer', 'Pressure cooker', 'Blender', 'Slow cooker'];
@@ -18,7 +19,7 @@ const TIME_CAPS: Array<{ label: string; val: number | null }> = [
   { label: 'Any', val: null },
 ];
 
-export const PlanView: React.FC<PlanViewProps> = ({ settings, onUpdateSettings, onRebuildWeek }) => {
+export const PlanView: React.FC<PlanViewProps> = ({ settings, onUpdateSettings, onRebuildWeek, onOpenSwipe }) => {
   const toggleDay = (listKey: 'cookingDays' | 'officeDays', day: DayKey) => {
     const cur = settings[listKey];
     const next = cur.includes(day) ? cur.filter(d => d !== day) : [...cur, day];
@@ -40,10 +41,18 @@ export const PlanView: React.FC<PlanViewProps> = ({ settings, onUpdateSettings, 
         title="Plan"
         subtitle={`Defaults used every time a week is generated · Inner Richmond SF (${settings.zip})`}
         actions={
-          <Button variant="primary" onClick={onRebuildWeek}>
-            <Shuffle className="h-4 w-4" />
-            Rebuild this week
-          </Button>
+          <>
+            {onOpenSwipe && (
+              <Button onClick={onOpenSwipe}>
+                <Heart className="h-4 w-4" style={{ color: '#FF2E88' }} />
+                Couple Swipe
+              </Button>
+            )}
+            <Button variant="primary" onClick={onRebuildWeek}>
+              <Shuffle className="h-4 w-4" />
+              Rebuild this week
+            </Button>
+          </>
         }
       />
 
