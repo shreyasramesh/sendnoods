@@ -1300,7 +1300,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           }
         }
 
-        const renderAdhdStep = (text: string) => {
+        const renderAdhdStep = (text: string, struck: boolean) => {
           const trimmed = text.trim();
           const arrowIdx = trimmed.indexOf('→');
           const mainText = arrowIdx >= 0 ? trimmed.slice(0, arrowIdx).trim() : trimmed;
@@ -1335,6 +1335,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                   style={{
                     background: 'var(--herb-soft)',
                     color: 'var(--herb-deep)',
+                    textDecoration: struck ? 'line-through' : 'none',
                   }}
                 >
                   {doneCue}
@@ -1609,9 +1610,9 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                             >
                               <span
                                 className="font-mono-num mt-1 shrink-0 text-[13px] font-semibold"
-                                style={{ color: 'var(--ink-3)' }}
+                                style={{ color: isChecked ? 'var(--herb-deep)' : 'var(--ink-3)' }}
                               >
-                                {String(st.globalIdx + 1).padStart(2, '0')}
+                                {isChecked ? '✓' : String(st.globalIdx + 1).padStart(2, '0')}
                               </span>
                               <p
                                 className="m-0 leading-[1.58]"
@@ -1621,7 +1622,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                                   textDecoration: isChecked ? 'line-through' : 'none',
                                 }}
                               >
-                                {renderAdhdStep(st.text)}
+                                {renderAdhdStep(st.text, isChecked)}
                               </p>
                             </button>
                             {stepTime != null && (
