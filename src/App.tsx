@@ -618,7 +618,8 @@ export const App: React.FC = () => {
         return cleanDone.length === cur.done.length ? cur : { ...cur, done: cleanDone };
       }
       const base = parseBaseServings(r.serves);
-      return { mode: 'cook', baseServ: base, serv: base, done: [], shop: [], streak: 0, pts: 0, prevUnlocked: false };
+      const defaultServ = recipeKind(r) === 'food' ? 4 : base;
+      return { mode: 'cook', baseServ: base, serv: defaultServ, done: [], shop: [], streak: 0, pts: 0, prevUnlocked: false };
     },
     [progressMap]
   );
@@ -629,7 +630,8 @@ export const App: React.FC = () => {
         prev[r.slug] ||
         (() => {
           const base = parseBaseServings(r.serves);
-          return { mode: 'cook' as CardMode, baseServ: base, serv: base, done: [], shop: [], streak: 0, pts: 0, prevUnlocked: false };
+          const defaultServ = recipeKind(r) === 'food' ? 4 : base;
+          return { mode: 'cook' as CardMode, baseServ: base, serv: defaultServ, done: [], shop: [], streak: 0, pts: 0, prevUnlocked: false };
         })();
       return { ...prev, [r.slug]: updater(cur) };
     });

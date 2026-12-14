@@ -534,32 +534,65 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
         >
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            {/* Standardized Rounded-Full Servings Stepper */}
-            <div
-              data-rich-sound
-              className="inline-flex h-8 items-center rounded-full border px-0.5 sm:h-9 sm:px-1"
-              style={{ background: 'var(--surface-raised)', borderColor: 'var(--hairline-strong)' }}
-            >
-              <button
-                onClick={() => handleServingsChange(Math.max(1, progress.serv - 1))}
-                aria-label="Decrease servings"
-                className="grid h-6 w-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[15px] font-semibold transition-colors hover:bg-black/5 active:scale-90 sm:h-7 sm:w-7 sm:text-[16px]"
-                style={{ color: 'var(--ink)' }}
-              >
-                −
-              </button>
-              <span className="font-mono-num min-w-[74px] text-center text-[12px] font-semibold sm:min-w-[84px] sm:text-[13px]" style={{ color: 'var(--ink)' }}>
-                {progress.serv} {unitWord}
-              </span>
-              <button
-                onClick={() => handleServingsChange(Math.min(16, progress.serv + 1))}
-                aria-label="Increase servings"
-                className="grid h-6 w-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[15px] font-semibold transition-colors hover:bg-black/5 active:scale-90 sm:h-7 sm:w-7 sm:text-[16px]"
-                style={{ color: 'var(--ink)' }}
-              >
-                +
-              </button>
-            </div>
+            {/* Standardized Rounded-Full Servings Stepper (Food defaults to 4 = 2 people × 2 meals: Dinner + Next-Day Lunch) */}
+            {(() => {
+              const isCoupleFood = kind === 'food';
+              const stepSize = isCoupleFood ? 2 : 1;
+              const minServ = isCoupleFood ? 2 : 1;
+              const mealsForTwo = isCoupleFood && progress.serv % 2 === 0 ? progress.serv / 2 : null;
+              const coupleHint =
+                mealsForTwo === 2
+                  ? '2 ppl · 2 meals'
+                  : mealsForTwo === 1
+                    ? '2 ppl · 1 meal'
+                    : mealsForTwo
+                      ? `2 ppl · ${mealsForTwo} meals`
+                      : null;
+              return (
+                <div
+                  data-rich-sound
+                  title={
+                    mealsForTwo === 2
+                      ? '4 servings = 2 people × 2 meals (dinner + next-day lunch)'
+                      : mealsForTwo
+                        ? `${progress.serv} servings = 2 people × ${mealsForTwo} meal${mealsForTwo > 1 ? 's' : ''}`
+                        : undefined
+                  }
+                  className="inline-flex h-8 items-center rounded-full border px-0.5 sm:h-9 sm:px-1"
+                  style={{ background: 'var(--surface-raised)', borderColor: 'var(--hairline-strong)' }}
+                >
+                  <button
+                    onClick={() => handleServingsChange(Math.max(minServ, progress.serv - stepSize))}
+                    aria-label="Decrease servings"
+                    className="grid h-6 w-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[15px] font-semibold transition-colors hover:bg-black/5 active:scale-90 sm:h-7 sm:w-7 sm:text-[16px]"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    −
+                  </button>
+                  <span className="font-mono-num inline-flex items-center gap-1.5 px-1.5 text-center text-[12px] font-semibold sm:px-2 sm:text-[13px]" style={{ color: 'var(--ink)' }}>
+                    <span>
+                      {progress.serv} {unitWord}
+                    </span>
+                    {coupleHint && (
+                      <span
+                        className="rounded-full px-1.5 py-px text-[10px] font-bold"
+                        style={{ background: 'var(--surface-muted)', color: 'var(--ink-2)' }}
+                      >
+                        {coupleHint}
+                      </span>
+                    )}
+                  </span>
+                  <button
+                    onClick={() => handleServingsChange(Math.min(16, progress.serv + stepSize))}
+                    aria-label="Increase servings"
+                    className="grid h-6 w-6 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-[15px] font-semibold transition-colors hover:bg-black/5 active:scale-90 sm:h-7 sm:w-7 sm:text-[16px]"
+                    style={{ color: 'var(--ink)' }}
+                  >
+                    +
+                  </button>
+                </div>
+              );
+            })()}
 
             {/* Standardized Rounded-Full 1 Cook | 2 Cooks Switcher (Cute 3D Chefs) */}
             <div
@@ -1423,6 +1456,9 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                 </h2>
                 <span className="text-[12.5px]" style={{ color: 'var(--ink-3)' }}>
                   {allParsedItems.length} items · {displayServ} {unitWord}
+                  {kind === 'food' && displayServ % 2 === 0
+                    ? ` (2 ppl × ${displayServ / 2} ${displayServ / 2 === 1 ? 'meal' : 'meals'})`
+                    : ''}
                 </span>
               </div>
 
