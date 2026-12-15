@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Loader2, Mic, MicOff, Refrigerator, Search, Sparkles, X } from 'lucide-react';
+import { Loader2, Refrigerator, Search, Sparkles, X } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
 import { getDishImage } from '../lib/dishPhotos';
 import { pantryMatchForRecipe, type CatalogItem } from '../lib/ingredients';
 import { looksLikeAiQuery, runAiRecipeSearch, type AiSearchResult } from '../lib/aiSearch';
-import { canUseVoice, startVoiceListening, stopVoiceListening } from '../lib/voice';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -74,7 +73,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [aiQueryLabel, setAiQueryLabel] = useState('');
-  const [listening, setListening] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -92,11 +90,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const checkInKitchen = inKitchen || (() => false);
 
   useEffect(() => {
-    if (!open) {
-      stopVoiceListening();
-      setListening(false);
-      return;
-    }
+    if (!open) return;
     setTimeout(() => inputRef.current?.focus(), 30);
   }, [open]);
 
@@ -208,27 +202,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose, visibleRows.length]);
 
-  const handleToggleVoice = () => {
-    if (listening) {
-      stopVoiceListening();
-      setListening(false);
-      return;
-    }
-    setListening(true);
-    setAiError('');
-    startVoiceListening({
-      continuous: false,
-      onPartial: txt => setQuery(txt),
-      onFinal: txt => {
-        skipNextAutoSearchRef.current = true;
-        setQuery(txt);
-        void triggerAiSearch(txt, 'auto');
-      },
-      onError: msg => setAiError(msg),
-      onEnd: () => setListening(false),
-    });
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = query.trim();
@@ -303,22 +276,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   style={{ color: 'var(--ink-3)' }}
                 >
                   <X className="h-4 w-4" />
-                </button>
-              )}
-              {canUseVoice() && (
-                <button
-                  type="button"
-                  onClick={handleToggleVoice}
-                  aria-label={listening ? 'Stop voice search' : 'Voice search'}
-                  title={listening ? 'Stop listening' : 'Speak your craving or ingredients'}
-                  className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border transition-transform active:scale-95"
-                  style={{
-                    background: listening ? 'var(--accent)' : 'var(--surface)',
-                    borderColor: listening ? 'var(--accent)' : 'var(--hairline-strong)',
-                    color: listening ? '#FFFFFF' : 'var(--ink-2)',
-                  }}
-                >
-                  {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                 </button>
               )}
               <button

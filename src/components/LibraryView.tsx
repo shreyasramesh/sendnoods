@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Loader2, Mic, MicOff, Refrigerator, RefreshCw, RotateCcw, Search, Sparkles, X } from 'lucide-react';
+import { Loader2, Refrigerator, RefreshCw, RotateCcw, Search, Sparkles, X } from 'lucide-react';
 import { PageFrame, PageHeader } from './ui';
 import type { Recipe, RecipeProgress } from '../types/recipe';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
@@ -8,7 +8,6 @@ import { AirbnbRecipeCard, AirbnbRecipeShelf } from './AirbnbRecipeShelf';
 import { NeonWordplaySign } from './CategoryNeonIcons';
 import { pantryMatchForRecipe, type CatalogItem } from '../lib/ingredients';
 import { runAiRecipeSearch, type AiSearchResult } from '../lib/aiSearch';
-import { canUseVoice, startVoiceListening, stopVoiceListening } from '../lib/voice';
 
 interface LibraryViewProps {
   recipes: Recipe[];
@@ -65,7 +64,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
   const [aiActiveQuery, setAiActiveQuery] = useState('');
-  const [listening, setListening] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const checkInKitchen = inKitchen || (() => false);
@@ -90,7 +88,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
-      stopVoiceListening();
     };
   }, []);
 
@@ -129,26 +126,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     e.preventDefault();
     if (!query.trim()) return;
     void triggerAiSearch(query, 'auto');
-  };
-
-  const handleToggleVoice = () => {
-    if (listening) {
-      stopVoiceListening();
-      setListening(false);
-      return;
-    }
-    setListening(true);
-    setAiError('');
-    startVoiceListening({
-      continuous: false,
-      onPartial: txt => setQuery(txt),
-      onFinal: txt => {
-        setQuery(txt);
-        void triggerAiSearch(txt, 'auto');
-      },
-      onError: msg => setAiError(msg),
-      onEnd: () => setListening(false),
-    });
   };
 
   const categoryItems = useMemo(
@@ -265,7 +242,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         }
       />
 
-      {/* Unified AI Recipe Search Bar (cravings + pantry + voice, inspired by netflix-reco) */}
+      {/* Unified AI Recipe Search Bar (cravings + pantry) */}
       <div
         className="space-y-2.5 rounded-2xl border p-3.5 sm:p-4"
         style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
@@ -304,20 +281,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 style={{ color: 'var(--ink-3)' }}
               >
                 <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-            {canUseVoice() && (
-              <button
-                type="button"
-                onClick={handleToggleVoice}
-                aria-label={listening ? 'Stop voice input' : 'Voice recipe search'}
-                className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 transition-transform active:scale-95"
-                style={{
-                  background: listening ? 'var(--accent)' : 'transparent',
-                  color: listening ? '#FFFFFF' : 'var(--ink-2)',
-                }}
-              >
-                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
               </button>
             )}
           </div>

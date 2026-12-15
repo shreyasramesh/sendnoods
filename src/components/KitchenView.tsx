@@ -1,12 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeftRight,
   Check,
   ChefHat,
   Loader2,
-  Mic,
-  MicOff,
   Pin,
   Plus,
   Refrigerator,
@@ -26,8 +24,7 @@ import {
   type CatalogItem,
 } from '../lib/ingredients';
 import type { Recipe } from '../types/recipe';
-import { parseVoicePantryItems, runAiRecipeSearch, type AiSearchResult, type ParsedPantryItem } from '../lib/aiSearch';
-import { canUseVoice, startVoiceListening, stopVoiceListening } from '../lib/voice';
+import { parsePantryItems, runAiRecipeSearch, type AiSearchResult, type ParsedPantryItem } from '../lib/aiSearch';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { AirbnbRecipeCard } from './AirbnbRecipeShelf';
 import { NeonWordplaySign } from './CategoryNeonIcons';
@@ -95,10 +92,9 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
   const [addAisle, setAddAisle] = useState<Aisle>('Fruit & Veg');
   const [addPermanent, setAddPermanent] = useState(false);
 
-  // Voice & text auto-detection state
-  const [voiceOpen, setVoiceOpen] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [transcript, setTranscript] = useState('');
+  // Quick text auto-detection state
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkText, setBulkText] = useState('');
   const [parsing, setParsing] = useState(false);
   const [parseError, setParseError] = useState('');
   const [detected, setDetected] = useState<ParsedPantryItem[]>([]);
@@ -108,10 +104,6 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
   const [aiPantryLoading, setAiPantryLoading] = useState(false);
   const [aiPantryError, setAiPantryError] = useState('');
   const [aiPantryRes, setAiPantryRes] = useState<AiSearchResult | null>(null);
-
-  useEffect(() => {
-    return () => stopVoiceListening();
-  }, []);
 
   const catalogKeys = useMemo(() => new Set(catalog.map(c => c.key)), [catalog]);
   const stockedItems = useMemo(() => catalog.filter(c => inStock(c.key)), [catalog, inStock]);
@@ -184,14 +176,14 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
     return AISLES.filter(a => m.has(a)).map(a => ({ aisle: a, count: m.get(a)! }));
   }, [tab, stockedItems, catalog]);
 
-  // Voice handlers
+  // Smart bulk text parser
   const handleDetectTranscript = async (textToParse: string) => {
     const clean = textToParse.trim();
     if (!clean) return;
     setParsing(true);
     setParseError('');
     try {
-      const items = await parseVoicePantryItems(clean);
+      const items = await parsePantryItems(clean);
       setDetected(items);
       if (items.length === 0) setParseError('No pantry items detected — try listing ingredients with quantities.');
     } catch (e) {
@@ -199,27 +191,6 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
     } finally {
       setParsing(false);
     }
-  };
-
-  const handleToggleVoice = () => {
-    if (listening) {
-      stopVoiceListening();
-      setListening(false);
-      return;
-    }
-    setVoiceOpen(true);
-    setParseError('');
-    setListening(true);
-    startVoiceListening({
-      continuous: true,
-      onPartial: txt => setTranscript(txt),
-      onFinal: txt => {
-        setTranscript(txt);
-        if (txt.trim()) void handleDetectTranscript(txt);
-      },
-      onError: msg => setParseError(msg),
-      onEnd: () => setListening(false),
-    });
   };
 
   const handleApplyDetected = () => {
@@ -237,8 +208,8 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
     });
     onApplyParsedItems(payload);
     setDetected([]);
-    setTranscript('');
-    setVoiceOpen(false);
+    setBulkText('');
+    setBulkOpen(false);
   };
 
   const handleManualAdd = (e: React.FormEvent) => {
@@ -420,14 +391,14 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
     <PageFrame>
       <PageHeader
         title="Pantry"
-        subtitle={`${stockedCount} items on hand · American/Western naming with zero duplicates · voice-ready.`}
+        subtitle={`${stockedCount} items on hand · American/Western naming with zero duplicates.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="primary" onClick={() => setVoiceOpen(o => !o)}>
-              <Mic className="h-4 w-4" />
-              Voice update
+            <Button variant="primary" onClick={() => setBulkOpen(o => !o)}>
+              <Sparkles className="h-4 w-4" />
+              Quick update
             </Button>
-            <Button variant={addOpen ? 'secondary' : 'secondary'} onClick={() => setAddOpen(o => !o)}>
+            <Button variant="secondary" onClick={() => setAddOpen(o => !o)}>
               <Plus className="h-4 w-4" />
               Add item
             </Button>
@@ -435,9 +406,9 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
         }
       />
 
-      {/* Voice Auto-Detection Pantry Panel (speak or type -> normalized Western editable review list) */}
+      {/* Smart Bulk Pantry Update Panel (type/paste -> normalized Western editable review list) */}
       <AnimatePresence>
-        {voiceOpen && (
+        {bulkOpen && (
           <motion.section
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -446,18 +417,18 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
             className="space-y-4 rounded-[22px] border p-4 sm:p-5"
             style={{
               background: 'var(--surface)',
-              borderColor: listening ? 'var(--accent)' : 'var(--hairline-strong)',
+              borderColor: 'var(--hairline-strong)',
               boxShadow: 'var(--shadow-card)',
             }}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: 'var(--accent)' }}>
-                  <Mic className="h-3.5 w-3.5" />
-                  Voice Pantry Detector
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Quick Pantry Update
                 </div>
                 <h2 className="m-0 mt-0.5 text-[17px] font-extrabold" style={{ color: 'var(--ink)' }}>
-                  Tell me what&apos;s in your fridge &amp; pantry right now
+                  List what&apos;s in your fridge &amp; pantry right now
                 </h2>
                 <p className="m-0 mt-0.5 text-[12.5px]" style={{ color: 'var(--ink-2)' }}>
                   Try: “4 brinjals, 2 blocks of paneer, a bunch of dhania, half bag spinach, add smoked paprika permanently, out of curd.” Indian names automatically convert to Western names.
@@ -465,12 +436,8 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  stopVoiceListening();
-                  setListening(false);
-                  setVoiceOpen(false);
-                }}
-                aria-label="Close voice pantry panel"
+                onClick={() => setBulkOpen(false)}
+                aria-label="Close quick pantry update panel"
                 className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border bg-transparent"
                 style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
               >
@@ -478,26 +445,13 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
               </button>
             </div>
 
-            {/* Mic + Live Editable Transcript */}
+            {/* Type / Paste Bulk Items */}
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
-              <button
-                type="button"
-                onClick={handleToggleVoice}
-                className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 px-5 text-[14px] font-bold transition-transform active:scale-95"
-                style={{
-                  background: listening ? 'var(--accent)' : 'var(--ink)',
-                  color: listening ? '#FFFFFF' : 'var(--bg)',
-                }}
-              >
-                {listening ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
-                <span>{listening ? 'Stop & detect' : canUseVoice() ? 'Start speaking' : 'Voice unavailable'}</span>
-              </button>
-
               <textarea
                 rows={2}
-                value={transcript}
-                onChange={e => setTranscript(e.target.value)}
-                placeholder="Live voice transcript appears here — or type/paste items directly…"
+                value={bulkText}
+                onChange={e => setBulkText(e.target.value)}
+                placeholder="Type or paste items with quantities (e.g. 2 blocks paneer, 4 eggplants, out of yogurt)…"
                 className="min-w-0 flex-1 resize-none rounded-2xl border px-3.5 py-2.5 text-[14px] outline-none"
                 style={{
                   background: 'var(--surface-raised)',
@@ -508,8 +462,8 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
 
               <button
                 type="button"
-                disabled={parsing || !transcript.trim()}
-                onClick={() => void handleDetectTranscript(transcript)}
+                disabled={parsing || !bulkText.trim()}
+                onClick={() => void handleDetectTranscript(bulkText)}
                 className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border px-4 text-[13.5px] font-bold transition-transform active:scale-95 disabled:opacity-45"
                 style={{
                   background: 'var(--herb-solid)',
@@ -791,12 +745,12 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
                   1-Tap Staple Packs
                 </h2>
                 <p className="m-0 text-[12.5px]" style={{ color: 'var(--ink-2)' }}>
-                  Toggle full spice &amp; basic sets in one tap, or use Voice Update above for exact fridge counts.
+                  Toggle full spice &amp; basic sets in one tap, or use Quick Update above for exact fridge counts.
                 </p>
               </div>
-              <Button variant="primary" onClick={() => setVoiceOpen(true)}>
-                <Mic className="h-4 w-4" />
-                Speak fridge items
+              <Button variant="primary" onClick={() => setBulkOpen(true)}>
+                <Sparkles className="h-4 w-4" />
+                Quick update list
               </Button>
             </div>
 
@@ -1058,11 +1012,11 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
                 {query ? `No ingredients match “${query}”` : 'No items on hand in this filter yet'}
               </div>
               <div className="flex flex-wrap justify-center gap-2">
-                <Button variant="primary" onClick={() => setVoiceOpen(true)}>
-                  <Mic className="h-4 w-4" />
-                  Voice add items
+                <Button variant="primary" onClick={() => setBulkOpen(true)}>
+                  <Sparkles className="h-4 w-4" />
+                  Quick update pantry
                 </Button>
-                <Button onClick={() => setTab('update')}>Quick update pantry</Button>
+                <Button onClick={() => setTab('update')}>Browse staples</Button>
               </div>
             </div>
           ) : (

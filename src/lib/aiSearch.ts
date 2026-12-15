@@ -92,8 +92,8 @@ export async function runAiRecipeSearch(opts: {
   };
 }
 
-/** Parse spoken or typed pantry dictation into normalized, deduplicated American/Western pantry items */
-export async function parseVoicePantryItems(transcript: string): Promise<ParsedPantryItem[]> {
+/** Parse typed/pasted pantry notes into normalized, deduplicated American/Western pantry items */
+export async function parsePantryItems(transcript: string): Promise<ParsedPantryItem[]> {
   const res = await fetch('/api/pantry-parse', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

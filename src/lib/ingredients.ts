@@ -482,7 +482,7 @@ export const FRIDGE_STAPLES = [
   'carrot', 'cucumber', 'mushroom', 'cilantro', 'mint', 'lemon', 'lime', 'green chili', 'scallions',
 ];
 
-/** Normalize any user/voice pantry string into a Western canonical key + display name + aisle. */
+/** Normalize any user pantry string into a Western canonical key + display name + aisle. */
 export function normalizePantryInput(raw: string): { key: string; name: string; aisle: Aisle; normalizedFrom?: string } {
   const cleaned = raw.trim();
   const canon = canonicalName(cleaned);
