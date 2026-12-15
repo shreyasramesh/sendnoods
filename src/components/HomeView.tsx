@@ -9,13 +9,11 @@ import {
   Shuffle,
   ShoppingBag,
   ShoppingBasket,
-  Snowflake,
   X,
 } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
 import type { DayKey, MealSlot, MealSlotType, PlanSettings, SlotStatus, WeekPlan } from '../lib/planner';
 import { enrichRecipe, getNextOfficeDay, getWeekDateLabel } from '../lib/planner';
-import { getRecipeFreezeHint } from '../lib/ingredients';
 import { fmtDuration } from '../lib/scaling';
 import { DishImage } from './DishImage';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
@@ -217,7 +215,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const renderMealRow = (day: DayKey, slotType: MealSlotType, slot: MealSlot | undefined) => {
     const recipe = slot?.recipeSlug ? bySlug[slot.recipeSlug] : undefined;
     const enriched = recipe ? enrichRecipe(recipe) : null;
-    const freezeHint = recipe ? getRecipeFreezeHint(recipe) : null;
     const isCooked = slot?.status === 'cooked';
     const isBuyOutside = slot?.status === 'eat-out' || /^buy from outside/i.test(slot?.freeText || '');
     const inCart = recipe ? (cartSlugs?.has(recipe.slug) ?? false) : false;
@@ -334,12 +331,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   {enriched.pairingLabel && (
                     <div className="text-[12px] font-medium" style={{ color: 'var(--ink-2)' }}>
                       {enriched.pairingLabel}
-                    </div>
-                  )}
-                  {freezeHint && !isCooked && (
-                    <div className="inline-flex items-center gap-1 text-[12px] font-semibold" style={{ color: '#C2592B' }}>
-                      <Snowflake className="h-3 w-3 shrink-0" />
-                      <span className="truncate">{freezeHint}</span>
                     </div>
                   )}
                 </div>
