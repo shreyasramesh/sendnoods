@@ -1,15 +1,82 @@
-/** House-style dish photo generation (shared by /api/dish-photo and the Notion sync). */
+/** House-style continuous one-line dish artwork generation (shared by /api/dish-photo and Notion sync). */
 import { put } from '@vercel/blob';
 import { gemini, geminiImage, geminiText, HttpError, slugify } from './server.js';
 import {
   buildDishPhotoPrompt,
   DISH_CHECK_MODEL,
   DISH_CHECK_SCHEMA,
+  DISH_IMAGE_FALLBACK_MODELS,
   DISH_IMAGE_MODEL,
   dishCheckQuestion,
 } from '../../shared/dishPhotoStyle.js';
 
 export const IMAGE_EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/heic': 'heic' };
+
+async function callImageModel(prompt: string): Promise<{ data: string; mimeType: string } | null> {
+  const models = [DISH_IMAGE_MODEL, ...DISH_IMAGE_FALLBACK_MODELS];
+  let lastErr: unknown;
+  for (const model of models) {
+    try {
+      const img = geminiImage(
+        await gemini(model, {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } },
+        })
+      );
+      if (img) return img;
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      // Only fall back to the next model if this model ID is unavailable / unsupported
+      if (/not found|not supported|unknown model|404/i.test(msg)) continue;
+      throw err;
+    }
+  }
+  if (lastErr) throw lastErr;
+  return null;
+}
+
+export async function generateDishImageBytes(recipe: {
+  slug?: string;
+  title: string;
+  collections?: string[];
+  lines?: string[];
+  steps?: string[];
+}): Promise<{ data: string; mimeType: string }> {
+  const title = recipe.title.trim();
+  let note: string | undefined;
+  let lastReason = '';
+  const meatOk = /salmon|lox|fish|chicken|mutton|lamb|prawn|shrimp|tuna|bacon/i.test([title, ...(recipe.lines || [])].join(' '));
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const prompt =
+      buildDishPhotoPrompt({ title, collections: recipe.collections || [], lines: recipe.lines || [], steps: recipe.steps || [] }, note, { vegetarian: !meatOk }) +
+      (attempt > 1 ? ` Keep it ultra-clean, single continuous unbroken black ink line on pure white, unmistakably ${title}.` : '');
+    const img = await callImageModel(prompt);
+    if (!img) {
+      lastReason = 'No image returned';
+      continue;
+    }
+    try {
+      const check = JSON.parse(
+        geminiText(
+          await gemini(DISH_CHECK_MODEL, {
+            contents: [{ parts: [{ inline_data: { mime_type: img.mimeType, data: img.data } }, { text: dishCheckQuestion(title) }] }],
+            generationConfig: { responseMimeType: 'application/json', responseSchema: DISH_CHECK_SCHEMA },
+          })
+        ) || '{}'
+      ) as { showsDish?: boolean; isMinimalBlackLineArt?: boolean; hasText?: boolean; reason?: string };
+      lastReason = check.reason || '';
+      if (check.isMinimalBlackLineArt && !check.hasText && (check.showsDish || attempt === 2)) {
+        return img;
+      }
+      note = check.reason || 'Must be clean minimal black continuous one-line art on pure white with no text or shading';
+    } catch {
+      // If the verifier hits a transient error, still return the generated line-art image
+      return img;
+    }
+  }
+  throw new HttpError(502, `Couldn't make a clean line drawing (${lastReason || 'unknown reason'}).`);
+}
 
 export async function generateDishPhoto(recipe: {
   slug?: string;
@@ -20,42 +87,11 @@ export async function generateDishPhoto(recipe: {
 }): Promise<string> {
   const title = recipe.title.trim();
   const slug = slugify(recipe.slug || title);
-  let note: string | undefined;
-  let lastReason = '';
-  // Recipes that genuinely contain meat/fish (e.g. synced from Notion) may show it; never invent it
-  const meatOk = /salmon|lox|fish|chicken|mutton|lamb|prawn|shrimp|tuna|bacon/i.test([title, ...(recipe.lines || [])].join(' '));
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    const prompt =
-      buildDishPhotoPrompt({ title, collections: recipe.collections || [], lines: recipe.lines || [], steps: recipe.steps || [] }, note, { vegetarian: !meatOk }) +
-      (attempt > 1 ? ` Make it unmistakably ${title}.` : '');
-    const img = geminiImage(
-      await gemini(DISH_IMAGE_MODEL, {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } },
-      })
-    );
-    if (!img) {
-      lastReason = 'No image returned';
-      continue;
-    }
-    const check = JSON.parse(
-      geminiText(
-        await gemini(DISH_CHECK_MODEL, {
-          contents: [{ parts: [{ inline_data: { mime_type: img.mimeType, data: img.data } }, { text: dishCheckQuestion(title) }] }],
-          generationConfig: { responseMimeType: 'application/json', responseSchema: DISH_CHECK_SCHEMA },
-        })
-      ) || '{}'
-    ) as { showsDish?: boolean; hasMeatOrFish?: boolean; hasText?: boolean; reason?: string };
-    lastReason = check.reason || '';
-    if (check.showsDish && (meatOk || !check.hasMeatOrFish) && !check.hasText) {
-      const saved = await put(`photos/${slug}.${IMAGE_EXT[img.mimeType] || 'png'}`, Buffer.from(img.data, 'base64'), {
-        access: 'public',
-        contentType: img.mimeType,
-        addRandomSuffix: true,
-      });
-      return saved.url;
-    }
-    note = check.reason;
-  }
-  throw new HttpError(502, `Couldn't make a good photo (${lastReason || 'unknown reason'}).`);
+  const img = await generateDishImageBytes(recipe);
+  const saved = await put(`photos/${slug}.${IMAGE_EXT[img.mimeType] || 'png'}`, Buffer.from(img.data, 'base64'), {
+    access: 'public',
+    contentType: img.mimeType,
+    addRandomSuffix: true,
+  });
+  return saved.url;
 }

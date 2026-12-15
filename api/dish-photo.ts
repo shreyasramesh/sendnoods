@@ -9,7 +9,7 @@
  */
 import { put } from '@vercel/blob';
 import { handle, HttpError, requirePasscode, slugify } from './_lib/server.js';
-import { generateDishPhoto, IMAGE_EXT as EXT } from './_lib/dishPhoto.js';
+import { generateDishImageBytes, generateDishPhoto, IMAGE_EXT as EXT } from './_lib/dishPhoto.js';
 
 export const maxDuration = 300;
 
@@ -24,6 +24,7 @@ export const POST = handle(async request => {
     steps?: string[];
     image?: string;
     mimeType?: string;
+    inline?: boolean;
   };
   const title = (body.title || '').trim();
   if (!title) throw new HttpError(400, 'Missing title.');
@@ -39,7 +40,13 @@ export const POST = handle(async request => {
     return { url: saved.url, generated: false };
   }
 
-  // 2) Generate in the house style (verified, retried once)
+  // 2) Return base64 bytes inline (used by CLI batch generation for local static assets)
+  if (body.inline) {
+    const img = await generateDishImageBytes({ slug, title, collections: body.collections, lines: body.lines, steps: body.steps });
+    return { data: img.data, mimeType: img.mimeType, generated: true };
+  }
+
+  // 3) Generate in the house style (verified, retried once) and store in Vercel Blob
   const url = await generateDishPhoto({ slug, title, collections: body.collections, lines: body.lines, steps: body.steps });
   return { url, generated: true };
 });
