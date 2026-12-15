@@ -33,7 +33,7 @@ import { HomeView } from './components/HomeView';
 import { LibraryView } from './components/LibraryView';
 import { RecipeCard } from './components/RecipeCard';
 import { GroceryView } from './components/GroceryView';
-import { KitchenView } from './components/KitchenView';
+import { KitchenView, type PantryApplyPayload } from './components/KitchenView';
 import { PlanView } from './components/PlanView';
 import { SwipeView } from './components/SwipeView';
 import { TimerDock } from './components/TimerDock';
@@ -124,10 +124,29 @@ export const App: React.FC = () => {
   const [weekPlans, setWeekPlans] = useState<Record<number, WeekPlan>>({});
   /** Recipes added to the shopping cart (slugs) */
   const [cart, setCart] = useState<string[]>([]);
-  /** Kitchen inventory: canonical ingredient key -> on hand */
-  const [kitchenStock, setKitchenStock] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(DEFAULT_STOCKED.map(k => [k, true]))
-  );
+  /** Kitchen inventory: canonical Western ingredient key -> on hand */
+  const [kitchenStock, setKitchenStock] = useState<Record<string, boolean>>(() => {
+    const saved = PERSISTED_STATE?.kitchenStock;
+    if (saved && typeof saved === 'object') {
+      const normalized: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(saved as Record<string, boolean>)) {
+        const nk = canonicalName(k) || k;
+        normalized[nk] = Boolean(normalized[nk] || v);
+      }
+      return normalized;
+    }
+    return Object.fromEntries(DEFAULT_STOCKED.map(k => [k, true]));
+  });
+  /** Pantry quantities on hand (e.g. "2 lbs", "4 pcs", "1 bunch") */
+  const [kitchenQty, setKitchenQty] = useState<Record<string, string>>(() => {
+    const saved = PERSISTED_STATE?.kitchenQty;
+    return saved && typeof saved === 'object' ? saved : {};
+  });
+  /** Permanent household pantry staples */
+  const [kitchenPermanent, setKitchenPermanent] = useState<Record<string, boolean>>(() => {
+    const saved = PERSISTED_STATE?.kitchenPermanent;
+    return saved && typeof saved === 'object' ? saved : {};
+  });
   /** Ingredients the cook added to the Kitchen that no recipe uses */
   const [kitchenExtras, setKitchenExtras] = useState<Array<{ key: string; name: string; aisle: Aisle }>>([]);
   const [manualGroceries, setManualGroceries] = useState<Array<{ id: string; name: string }>>([]);
@@ -185,7 +204,16 @@ export const App: React.FC = () => {
         if (raw.settings) setSettings({ ...DEFAULT_PLAN_SETTINGS, ...raw.settings });
         if (raw.weekPlans) setWeekPlans(raw.weekPlans);
         if (Array.isArray(raw.cart)) setCart(raw.cart);
-        if (raw.kitchenStock && typeof raw.kitchenStock === 'object') setKitchenStock(raw.kitchenStock);
+        if (raw.kitchenStock && typeof raw.kitchenStock === 'object') {
+          const normalized: Record<string, boolean> = {};
+          for (const [k, v] of Object.entries(raw.kitchenStock as Record<string, boolean>)) {
+            const nk = canonicalName(k) || k;
+            normalized[nk] = Boolean(normalized[nk] || v);
+          }
+          setKitchenStock(normalized);
+        }
+        if (raw.kitchenQty && typeof raw.kitchenQty === 'object') setKitchenQty(raw.kitchenQty);
+        if (raw.kitchenPermanent && typeof raw.kitchenPermanent === 'object') setKitchenPermanent(raw.kitchenPermanent);
         if (Array.isArray(raw.kitchenExtras)) setKitchenExtras(raw.kitchenExtras);
         // Older saves stored store-channel grocery items; only keep the hand-added ones
         if (Array.isArray(raw.manualGroceries))
@@ -231,6 +259,8 @@ export const App: React.FC = () => {
           weekPlans,
           cart,
           kitchenStock,
+          kitchenQty,
+          kitchenPermanent,
           kitchenExtras,
           manualGroceries,
           checkedGroceryIds,
@@ -245,7 +275,7 @@ export const App: React.FC = () => {
     } catch {
       // ignore
     }
-  }, [activeSlug, theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, cookedLog, customRecipes]);
+  }, [activeSlug, theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenQty, kitchenPermanent, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, cookedLog, customRecipes]);
 
   // Load all 134 Notion recipes
   useEffect(() => {
@@ -478,12 +508,13 @@ export const App: React.FC = () => {
     });
   }, [allRecipes, bySlug, weekOffset, settings, ratings]);
 
+  const inKitchen = useCallback((key: string) => !!kitchenStock[key], [kitchenStock]);
+
   const currentPlan = useMemo(() => {
-    return weekPlans[weekOffset] || generateWeekPlan(allRecipes, settings, ratings, weekOffset);
-  }, [weekPlans, weekOffset, allRecipes, settings, ratings]);
+    return weekPlans[weekOffset] || generateWeekPlan(allRecipes, settings, ratings, weekOffset, undefined, inKitchen);
+  }, [weekPlans, weekOffset, allRecipes, settings, ratings, inKitchen]);
 
   /* ---------- Cart → Groceries, Kitchen catalog ---------- */
-  const inKitchen = useCallback((key: string) => !!kitchenStock[key], [kitchenStock]);
   const groceryItems = useMemo(
     () => buildCartGroceries(cart, bySlug, manualGroceries, groceryStoreOverrides),
     [cart, bySlug, manualGroceries, groceryStoreOverrides]
@@ -649,49 +680,106 @@ export const App: React.FC = () => {
   const handleRebuildWeek = useCallback(() => {
     setWeekPlans(prev => ({
       ...prev,
-      [weekOffset]: generateWeekPlan(allRecipes, settings, ratings, weekOffset, prev[weekOffset]),
+      [weekOffset]: generateWeekPlan(allRecipes, settings, ratings, weekOffset, prev[weekOffset], inKitchen),
     }));
-    showToast('Built a fresh week matching your settings');
-  }, [allRecipes, settings, ratings, weekOffset, showToast]);
+    showToast(settings.usePantryFirst ? 'Rebuilt week maximizing your pantry!' : 'Built a fresh week matching your settings');
+  }, [allRecipes, settings, ratings, weekOffset, inKitchen, showToast]);
+
+  const handleTogglePantryMode = useCallback(() => {
+    const nextUsePantry = !settings.usePantryFirst;
+    const nextSettings = { ...settings, usePantryFirst: nextUsePantry };
+    setSettings(nextSettings);
+    setWeekPlans(prev => ({
+      ...prev,
+      [weekOffset]: generateWeekPlan(allRecipes, nextSettings, ratings, weekOffset, prev[weekOffset], inKitchen),
+    }));
+    showToast(
+      nextUsePantry
+        ? 'Pantry-first ON · picked dishes using your pantry!'
+        : 'Pantry-first OFF · back to balanced variety'
+    );
+  }, [settings, allRecipes, ratings, weekOffset, inKitchen, showToast]);
 
   const handleSwapSlot = useCallback(
     (day: DayKey, slotType: MealSlotType, targetSlug?: string, customText?: string) => {
+      const curPlan = weekPlans[weekOffset] || currentPlan;
+      const candidateNextOffice = slotType === 'dinner' ? getNextOfficeDay(day, settings.officeDays) : null;
+      const nextDayPlan = candidateNextOffice ? curPlan.days.find(d => d.day === candidateNextOffice) : undefined;
+      const isLinkedOfficeDinner = Boolean(candidateNextOffice && nextDayPlan?.slots.lunch.isWorkMealLeftover);
+      const currentDayPlan = curPlan.days.find(d => d.day === day);
+      const wasOfficeLeftoverLunch = Boolean(slotType === 'lunch' && currentDayPlan?.slots.lunch.isWorkMealLeftover);
+
       if (customText !== undefined) {
         const trimmed = customText.trim();
+        const isBuyOutside = /^buy from outside/i.test(trimmed);
         setWeekPlans(prev => {
           const base = prev[weekOffset] || currentPlan;
-          const nextDays = base.days.map(d =>
-            d.day === day
-              ? {
+          const nextDays = base.days.map(d => {
+            if (d.day === day) {
+              return {
+                ...d,
+                slots: {
+                  ...d.slots,
+                  [slotType]: {
+                    type: slotType,
+                    recipeSlug: null,
+                    freeText: trimmed || undefined,
+                    status: (isBuyOutside ? 'eat-out' : 'planned') as SlotStatus,
+                    locked: false,
+                    // Independently editing an office lunch unlinks it from the previous day's dinner
+                    isWorkMealLeftover: slotType === 'lunch' ? false : d.slots[slotType]?.isWorkMealLeftover,
+                  },
+                },
+              };
+            }
+            // If updating a dinner linked to tomorrow's office lunch:
+            // sync tomorrow's lunch if it's a home meal; unlink if cleared or buying outside
+            if (isLinkedOfficeDinner && candidateNextOffice && d.day === candidateNextOffice && !d.slots.lunch.locked) {
+              if (!trimmed || isBuyOutside) {
+                return {
                   ...d,
                   slots: {
                     ...d.slots,
-                    [slotType]: {
-                      type: slotType,
-                      recipeSlug: null,
-                      freeText: trimmed || undefined,
-                      status: 'planned' as SlotStatus,
-                      locked: false,
-                    },
+                    lunch: { ...d.slots.lunch, isWorkMealLeftover: false, status: 'planned' as SlotStatus },
                   },
-                }
-              : d
-          );
+                };
+              }
+              return {
+                ...d,
+                slots: {
+                  ...d.slots,
+                  lunch: {
+                    type: 'lunch' as const,
+                    recipeSlug: null,
+                    freeText: trimmed,
+                    status: 'office-lunch' as SlotStatus,
+                    isWorkMealLeftover: true,
+                  },
+                },
+              };
+            }
+            return d;
+          });
           return { ...prev, [weekOffset]: { ...base, days: nextDays } };
         });
-        showToast(trimmed ? `Set ${day} ${slotType} to ${trimmed}` : `Cleared ${day} ${slotType}`);
+        if (wasOfficeLeftoverLunch) {
+          showToast(trimmed ? `Updated ${day} lunch (removed office-pack link)` : `Cleared ${day} lunch (removed office-pack link)`);
+        } else if (isLinkedOfficeDinner && trimmed && !isBuyOutside) {
+          showToast(`Updated ${day} dinner & ${candidateNextOffice} office lunch to ${trimmed}`);
+        } else {
+          showToast(trimmed ? `Set ${day} ${slotType} to ${trimmed}` : `Cleared ${day} ${slotType}`);
+        }
         return;
       }
 
-      const cur = weekPlans[weekOffset] || currentPlan;
       let pick: Recipe | undefined;
       if (targetSlug) {
         pick = bySlug[targetSlug];
       } else {
-        pick = pickComplementaryDish(cur, day, slotType, allRecipes, bySlug, settings) ?? undefined;
+        pick = pickComplementaryDish(curPlan, day, slotType, allRecipes, bySlug, settings) ?? undefined;
       }
       if (!pick) return;
-      const nextOfficeDay = slotType === 'dinner' ? getNextOfficeDay(day, settings.officeDays) : null;
+
       setWeekPlans(prev => {
         const base = prev[weekOffset] || currentPlan;
         const nextDays = base.days.map(d => {
@@ -700,12 +788,20 @@ export const App: React.FC = () => {
               ...d,
               slots: {
                 ...d.slots,
-                [slotType]: { type: slotType, recipeSlug: pick!.slug, freeText: undefined, status: 'planned' as SlotStatus, locked: false },
+                [slotType]: {
+                  type: slotType,
+                  recipeSlug: pick!.slug,
+                  freeText: undefined,
+                  status: 'planned' as SlotStatus,
+                  locked: false,
+                  // Updating an office lunch independently removes its leftover tag (and previous night's pack tag)
+                  isWorkMealLeftover: slotType === 'lunch' ? false : undefined,
+                },
               },
             };
           }
-          // Keep next day's office lunch synced with the previous night's cook-once-pack-for-office dinner
-          if (nextOfficeDay && d.day === nextOfficeDay && !d.slots.lunch.locked) {
+          // Keep next day's office lunch synced by default whenever it is linked to this dinner
+          if (isLinkedOfficeDinner && candidateNextOffice && d.day === candidateNextOffice && !d.slots.lunch.locked) {
             return {
               ...d,
               slots: {
@@ -724,11 +820,13 @@ export const App: React.FC = () => {
         });
         return { ...prev, [weekOffset]: { ...base, days: nextDays } };
       });
-      showToast(
-        nextOfficeDay
-          ? `Swapped ${day} dinner & ${nextOfficeDay} office lunch to ${pick.title}`
-          : `Swapped ${day} ${slotType} to ${pick.title}`
-      );
+      if (wasOfficeLeftoverLunch) {
+        showToast(`Swapped ${day} lunch to ${pick.title} (removed office-pack link)`);
+      } else if (isLinkedOfficeDinner && candidateNextOffice) {
+        showToast(`Swapped ${day} dinner & ${candidateNextOffice} office lunch to ${pick.title}`);
+      } else {
+        showToast(`Swapped ${day} ${slotType} to ${pick.title}`);
+      }
     },
     [allRecipes, bySlug, settings, weekPlans, weekOffset, currentPlan, showToast]
   );
@@ -1161,6 +1259,7 @@ export const App: React.FC = () => {
                 onUpdateNotes={notes => setWeekPlans(prev => ({ ...prev, [weekOffset]: { ...currentPlan, notes } }))}
                 onGoGrocery={() => setView('grocery')}
                 onOpenSwipe={() => setView('swipe')}
+                onTogglePantryMode={handleTogglePantryMode}
                 inKitchen={inKitchen}
               />
             )}
@@ -1181,6 +1280,9 @@ export const App: React.FC = () => {
                 onQueryChange={setLibraryQuery}
                 progressMap={progressMap}
                 onOpenRecipe={openRecipe}
+                inKitchen={inKitchen}
+                pantryCatalog={catalog}
+                kitchenQty={kitchenQty}
               />
             )}
 
@@ -1335,15 +1437,76 @@ export const App: React.FC = () => {
               <KitchenView
                 key="kitchen"
                 catalog={catalog}
+                recipes={allRecipes}
                 inStock={inKitchen}
+                kitchenQty={kitchenQty}
+                kitchenPermanent={kitchenPermanent}
                 onToggleStock={key => setKitchenStock(prev => ({ ...prev, [key]: !prev[key] }))}
+                onSetQuantity={(key, qty) => {
+                  setKitchenQty(prev => {
+                    const next = { ...prev };
+                    if (qty) next[key] = qty;
+                    else delete next[key];
+                    return next;
+                  });
+                  if (qty) setKitchenStock(prev => ({ ...prev, [key]: true }));
+                }}
+                onTogglePermanent={key => {
+                  setKitchenPermanent(prev => {
+                    const nextVal = !prev[key];
+                    const next = { ...prev };
+                    if (nextVal) next[key] = true;
+                    else delete next[key];
+                    return next;
+                  });
+                }}
                 onSetMany={(keys, stocked) => setKitchenStock(prev => ({ ...prev, ...Object.fromEntries(keys.map(k => [k, stocked])) }))}
-                onAddItem={(name, aisle) => {
+                onAddItem={(name, aisle, qty, permanent) => {
                   const key = canonicalName(name) || name.toLowerCase().trim();
                   setKitchenExtras(prev => (prev.some(e => e.key === key) ? prev : [...prev, { key, name, aisle }]));
                   setKitchenStock(prev => ({ ...prev, [key]: true }));
-                  showToast(`Added "${name}" to Kitchen`);
+                  if (qty) setKitchenQty(prev => ({ ...prev, [key]: qty }));
+                  if (permanent) setKitchenPermanent(prev => ({ ...prev, [key]: true }));
+                  showToast(`Added "${name}" to Pantry${permanent ? ' (permanent)' : ''}`);
                 }}
+                onApplyParsedItems={(items: PantryApplyPayload[]) => {
+                  setKitchenExtras(prev => {
+                    const next = [...prev];
+                    for (const it of items) {
+                      if (it.action !== 'remove' && !next.some(e => e.key === it.key) && !catalog.some(c => c.key === it.key)) {
+                        next.push({ key: it.key, name: it.name, aisle: it.aisle });
+                      }
+                    }
+                    return next;
+                  });
+                  setKitchenStock(prev => {
+                    const next = { ...prev };
+                    for (const it of items) {
+                      next[it.key] = it.action !== 'remove';
+                    }
+                    return next;
+                  });
+                  setKitchenQty(prev => {
+                    const next = { ...prev };
+                    for (const it of items) {
+                      if (it.action === 'remove') delete next[it.key];
+                      else if (it.quantity) next[it.key] = it.quantity;
+                    }
+                    return next;
+                  });
+                  setKitchenPermanent(prev => {
+                    const next = { ...prev };
+                    for (const it of items) {
+                      if (it.action === 'add_permanent') next[it.key] = true;
+                      else if (it.action === 'remove') delete next[it.key];
+                    }
+                    return next;
+                  });
+                  showToast(`Updated ${items.length} pantry ${items.length === 1 ? 'item' : 'items'}`);
+                }}
+                onOpenRecipe={openRecipe}
+                cartSlugs={cartSet}
+                onToggleCart={toggleCart}
                 substitutions={substitutions}
                 onOpenSubstitutions={ing => setSubTarget({ ingredient: ing })}
               />
@@ -1398,7 +1561,15 @@ export const App: React.FC = () => {
         </div>
       </main>
 
-      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} recipes={allRecipes} onSelect={openRecipe} />
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        recipes={allRecipes}
+        onSelect={openRecipe}
+        inKitchen={inKitchen}
+        pantryCatalog={catalog}
+        kitchenQty={kitchenQty}
+      />
 
       <AddRecipeModal
         open={videoModalOpen}

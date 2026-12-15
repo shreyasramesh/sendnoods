@@ -74,84 +74,116 @@ export function defaultStoreFor(key: string): GroceryStore {
   return 'trader-joes';
 }
 
-/** Same ingredient, different words → one name */
+/** Same ingredient, different words → one American / Western canonical name (zero Indian/Western duplicates!) */
 const SYNONYMS: Array<[RegExp, string]> = [
-  [/^(fresh )?(coriander|cilantro)( leaves| sprigs?| sprig)?$|^chopped coriander$|^fresh coriander$/, 'coriander leaves'],
-  [/^(hing|asafoetida)$/, 'hing'],
-  [/^(kasuri|kasturi) methi( powder)?$|^dry fenugreek leaves$|^dried fenugreek leaves$/, 'kasuri methi'],
-  [/^(jeera|cumin)( seeds?)?$/, 'cumin seeds'],
-  [/^(ground cumin|cumin powder|roasted cumin powder)$/, 'cumin powder'],
-  [/^(ground coriander|coriander powder|dhania powder)$/, 'coriander powder'],
-  [/^(haldi|turmeric)( powder)?$/, 'turmeric'],
-  [/^(kashmiri )?(red )?chilli powder$|^kashmiri red chilli powder$|^chili powder$/, 'kashmiri red chilli powder'],
-  [/^(green chill?ies?|green chill?i|fresh green chill?ies?|green chili peppers?)$/, 'green chilli'],
-  [/^(dried |dry )?(kashmiri )?red chill?ies?$|^dried red chill?i$/, 'dried red chilli'],
-  [/^(amchur|amchoor)( powder)?$|^dry mango powder$/, 'amchur'],
-  [/^(curd|dahi|plain yog(h)?urt|yog(h)?urt)$/, 'curd'],
-  [/^greek yog(h)?urt$|^hung curd$/, 'greek yogurt'],
-  [/^(extra[- ]virgin |good )?olive oil$/, 'olive oil'],
-  [/^(neutral |cooking |vegetable |sunflower |refined )?oil$/, 'cooking oil'],
-  [/^(spring onions?|scallions?|green onions?)( greens)?$/, 'spring onion'],
-  [/^(black pepper|freshly ground black pepper|black pepper powder|ground black pepper|pepper)$/, 'black pepper'],
-  [/^(lemon juice|fresh lemon juice|lemons?)$/, 'lemon'],
+  // Produce & Herbs — Indian / British → American / Western
+  [/^(brinjals?|baingan|kathirikai|vankaya|aubergines?|eggplants?|baby eggplants?|indian eggplants?)$/, 'eggplant'],
+  [/^(fresh )?(coriander|cilantro|dhania|dhaniya|kothamalli)( leaves| sprigs?| sprig)?$|^chopped coriander$|^fresh coriander$|^packed fresh coriander$/, 'cilantro'],
+  [/^(capsicums?|shimla mirch|bell peppers?|green bell pepper|red bell pepper|yellow bell pepper|sweet pepper)$/, 'bell pepper'],
+  [/^(bhindi|bhendi|lady'?s? ?fingers?|okras?)$/, 'okra'],
+  [/^(spring onions?|scallions?|green onions?)( bulb| white| green| greens)?s?$/, 'scallions'],
+  [/^(palak|spinach|baby spinach)$/, 'spinach'],
+  [/^(matar|mutter|green peas|peas|frozen peas)$/, 'green peas'],
+  [/^(aloo|alu|potatoes?|boiled potatoes?|baby potatoes?)$/, 'potato'],
+  [/^(gobi|gobhi|cauliflower)$/, 'cauliflower'],
+  [/^(pyaz|pyaaz|onions?|chopped onion|finely chopped onion|red onions?|yellow onions?)$/, 'onion'],
+  [/^(tamatar|tomatoes?|chopped tomatoes?|diced tomato(es)?|ripe tomatoes?|red tomato)$/, 'tomato'],
+  [/^(adrak|ginger|grated (fresh )?ginger|fresh ginger)$/, 'ginger'],
+  [/^(lahsun|lasun|garlic( cloves?)?)$/, 'garlic'],
+  [/^(pudina|mint|mint leaves|fresh mint|chopped fresh mint|each chopped fresh mint)$/, 'mint'],
+  [/^(courgettes?|zucchinis?)$/, 'zucchini'],
+  [/^(rocket|arugula)$/, 'arugula'],
+  [/^(lauki|dudhi|ghiya|bottle gourd)$/, 'bottle gourd'],
+  [/^(karela|bitter gourd|bitter melon)$/, 'bitter melon'],
+  [/^(turai|tori|ridge gourd)$/, 'ridge gourd'],
+  [/^(tindora|ivy gourd)$/, 'ivy gourd'],
+  [/^(mooli|daikon|daikon radish|white radish)$/, 'daikon radish'],
+  [/^(kaddu|pumpkin)$/, 'pumpkin'],
+  [/^(gajar|carrots?)$/, 'carrot'],
+  [/^(patta gobi|band gobi|cabbage)$/, 'cabbage'],
+  [/^(hari mirch|green chill?ies?|green chill?i|fresh green chill?ies?|green chili peppers?)$/, 'green chili'],
+  [/^(dried |dry )?(kashmiri )?red chill?ies?$|^dried red chill?i$|^red chili pepper$/, 'dried red chili'],
+  [/^(beetroots?|beets?)$/, 'beet'],
+  [/^(french beans|haricots verts|green beans)$/, 'green beans'],
+  [/^(methi leaves|fresh fenugreek leaves|fenugreek leaves)$/, 'fenugreek leaves'],
+  [/^(lemon juice|fresh lemon juice|lemons?|nimbu)$/, 'lemon'],
   [/^(lime juice|limes?)$/, 'lime'],
-  [/^(tomatoes?|chopped tomatoes?|diced tomato(es)?|ripe tomatoes?)$/, 'tomato'],
-  [/^(onions?|chopped onion|finely chopped onion|red onions?)$/, 'onion'],
-  [/^(potatoes?|boiled potatoes?)$/, 'potato'],
-  [/^(eggs?)$/, 'egg'],
-  [/^(paneer|firm paneer|low-fat paneer|cottage cheese)$/, 'paneer'],
-  [/^(mint|mint leaves|fresh mint|chopped fresh mint)$/, 'mint leaves'],
   [/^(basil|basil leaves|fresh basil)$/, 'basil'],
-  [/^(parsley|chopped (fresh )?parsley|fresh parsley)$/, 'parsley'],
-  [/^(dill|chopped fresh dill|fresh dill( fronds)?)$/, 'dill'],
-  [/^(garlic( cloves?)?)$/, 'garlic'],
-  [/^(ginger|grated (fresh )?ginger)$/, 'ginger'],
-  [/^(cardamom|green cardamom|cardamom powder|ground cardamom)$/, 'cardamom'],
-  [/^(cinnamon|ground cinnamon|cinnamon stick)$/, 'cinnamon'],
-  [/^(cornflour|cornstarch|corn starch)$/, 'cornflour'],
-  [/^(maida|all-purpose flour|plain flour|flour)$/, 'all-purpose flour'],
-  [/^(atta|whole wheat flour)$/, 'whole wheat flour (atta)'],
-  [/^(besan|gram flour|chickpea flour)$/, 'besan'],
-  [/^(sooji|suji|rava|semolina|fine semolina)$/, 'semolina (rava)'],
-  [/^(soy sauce|light soy sauce)$/, 'soy sauce'],
-  [/^(ghee|desi ghee)$/, 'ghee'],
-  [/^(salt|fine salt|kosher salt|flaky salt|sea salt)$/, 'salt'],
-  [/^(fresh cream|cream|heavy cream|double cream)$/, 'fresh cream'],
-  [/^(cashews?|cashew nuts?)$/, 'cashews'],
-  [/^(curry leaves|curry leaf)$/, 'curry leaves'],
-  [/^(bay leaf|bay leaves)$/, 'bay leaf'],
-  [/^sev$|^(thin |thick )?sev$/, 'sev'],
-  [/^(khasta )?kachori$/, 'kachori'],
-  [/^papdi$/, 'papdi'],
+  [/^thai basil leaves$/, 'thai basil'],
+  [/^(parsley|chopped (fresh )?parsley|fresh parsley|packed fresh parsley)$/, 'parsley'],
+  [/^(dill|chopped fresh dill|fresh dill( fronds)?|dill fronds?)$/, 'dill'],
+  [/^(curry leaves|curry leaf|kadi patta|kariveppilai)$/, 'curry leaves'],
   [/^pomegranate( arils?| seeds)?$/, 'pomegranate'],
-  [/^(plain )?(whole-milk |full-fat )?(yog(h)?urt|curd|dahi)$/, 'curd'],
-  [/^(sweet )?(tamarind|imli)( date)?( chutney)?$|^(sweet|meethi) chutney$/, 'tamarind chutney'],
-  [/^(green )?(mint-coriander|coriander-mint|mint|hari) chutney$|^green chutney$/, 'green chutney'],
-  [/^kashmiri red chili powder$|^red chili powder$/, 'kashmiri red chilli powder'],
-  [/^(puffed rice|murmura|kurmura|mamra)$/, 'puffed rice'],
-  [/^(capsicum|bell peppers?|green bell pepper)$/, 'bell pepper'],
+
+  // Dairy & Fats — Indian / British → American / Western
+  [/^(plain )?(whole-milk |full-fat )?(curd|dahi|yog(h)?urt)$/, 'yogurt'],
+  [/^greek yog(h)?urt$|^hung curd$/, 'greek yogurt'],
+  [/^(malai|fresh cream|cream|heavy cream|double cream|whipping cream)$/, 'heavy cream'],
+  [/^(paneer|firm paneer|low-fat paneer|cottage cheese)$/, 'paneer'],
+  [/^(melted |white )?butter$/, 'butter'],
+  [/^(ghee|desi ghee|clarified butter)$/, 'ghee'],
   [/^parmesan cheese$/, 'parmesan'],
   [/^mozzarella cheese$/, 'mozzarella'],
-  [/^(melted |white )?butter$/, 'butter'],
-  [/^refined flour$/, 'all-purpose flour'],
-  [/^(castor|caster|white) sugar$/, 'sugar'],
-  [/^icing sugar$/, 'powdered sugar'],
-  [/^thai basil leaves$/, 'thai basil'],
-  [/^dill fronds?$/, 'dill'],
-  [/^virgin olive oil$/, 'olive oil'],
-  [/^red tomato$/, 'tomato'],
-  [/^spring onion (bulb|white|green)s?$/, 'spring onion'],
-  [/^tahini paste$/, 'tahini'],
-  [/^(slivered )?pistachio( powder)?$/, 'pistachio'],
+  [/^(eggs?)$/, 'egg'],
+  [/^(extra[- ]virgin |virgin |good )?olive oil$/, 'olive oil'],
+  [/^(neutral |cooking |vegetable |sunflower |refined )?oil$/, 'cooking oil'],
+
+  // Spices & Masalas — Indian → American / Western where equivalent exists
+  [/^(hing|asafoetida|asafetida)$/, 'asafoetida'],
+  [/^(kasuri|kasturi) methi( powder)?$|^dry fenugreek leaves$|^dried fenugreek leaves$/, 'dried fenugreek leaves'],
+  [/^(methi seeds?|fenugreek seeds?)$/, 'fenugreek seeds'],
+  [/^(jeera|cumin)( seeds?)?$/, 'cumin seeds'],
+  [/^(ground cumin|cumin powder|roasted cumin powder|jeera powder)$/, 'cumin powder'],
+  [/^(ground coriander|coriander powder|dhania powder|dhaniya powder)$/, 'coriander powder'],
+  [/^(haldi|turmeric)( powder)?$/, 'turmeric'],
+  [/^(kashmiri )?(red )?chill?i powder$|^kashmiri red chill?i powder$|^red chili powder$|^lal mirch( powder)?$/, 'red chili powder'],
+  [/^(amchur|amchoor)( powder)?$|^dry mango powder$|^mango powder$/, 'mango powder'],
+  [/^(ajwain|carom seeds?)$/, 'carom seeds'],
+  [/^(saunf|fennel seeds?)$/, 'fennel seeds'],
+  [/^(rai|sarson|mustard seeds?)$/, 'mustard seeds'],
+  [/^(elaichi|cardamom|green cardamom|cardamom powder|ground cardamom)$/, 'cardamom'],
+  [/^(dalchini|cinnamon|ground cinnamon|cinnamon stick)$/, 'cinnamon'],
+  [/^(laung|cloves?)$/, 'cloves'],
+  [/^(tej patta|bay leaf|bay leaves)$/, 'bay leaf'],
+  [/^(kalonji|nigella seeds?)$/, 'nigella seeds'],
+  [/^(til|sesame seeds?)$/, 'sesame seeds'],
+  [/^(imli|tamarind)$/, 'tamarind'],
+  [/^(black pepper|freshly ground black pepper|black pepper powder|ground black pepper|pepper|kali mirch)$/, 'black pepper'],
+  [/^(salt|fine salt|kosher salt|flaky salt|sea salt|namak)$/, 'salt'],
+  [/^(kala namak|black salt)$/, 'black salt'],
+
+  // Flours, Grains & Legumes — Indian → American / Western
+  [/^(cornflour|cornstarch|corn starch)$/, 'cornstarch'],
+  [/^(maida|all-purpose flour|plain flour|refined flour|flour)$/, 'all-purpose flour'],
+  [/^(atta|whole wheat flour|whole wheat flour \(atta\)|chapati flour)$/, 'whole wheat flour'],
+  [/^(besan|gram flour|chickpea flour)$/, 'chickpea flour'],
+  [/^(sooji|suji|rava|rawa|upma rawa|semolina|fine semolina|semolina \(rava\))$/, 'semolina'],
+  [/^(poha|flattened rice|beaten rice)$/, 'flattened rice'],
+  [/^(sabudana|tapioca pearls|sago)$/, 'tapioca pearls'],
+  [/^(puffed rice|murmura|kurmura|mamra)$/, 'puffed rice'],
+  [/^(rajma|red kidney beans?|kidney beans?)$/, 'kidney beans'],
+  [/^(kabuli chana|chole|garbanzo beans?|chickpeas?)$/, 'chickpeas'],
+  [/^(kala chana|black chickpeas?)$/, 'black chickpeas'],
+  [/^(green moong|whole moong|mung beans?)$/, 'mung beans'],
   [/^white urad dal$/, 'urad dal'],
   [/^sona masuri rice$/, 'sona masoori rice'],
   [/^tukda basmati rice$/, 'basmati rice'],
-  [/^upma rawa$/, 'semolina (rava)'],
+
+  // Sauces, Nuts & Sweeteners
+  [/^(soy sauce|light soy sauce)$/, 'soy sauce'],
+  [/^(cashews?|cashew nuts?|kaju)$/, 'cashews'],
+  [/^(badam|almonds?)$/, 'almonds'],
+  [/^(slivered )?pistachio( powder)?$/, 'pistachio'],
+  [/^(gud|gur|jaggery)$/, 'jaggery'],
+  [/^(castor|caster|white) sugar$/, 'sugar'],
+  [/^(icing sugar|confectioners'? sugar|powdered sugar)$/, 'powdered sugar'],
+  [/^tahini paste$/, 'tahini'],
   [/^vanilla$/, 'vanilla extract'],
-  [/^packed fresh coriander$/, 'coriander leaves'],
-  [/^packed fresh parsley$/, 'parsley'],
-  [/^each chopped fresh mint$/, 'mint leaves'],
-  [/^red chili pepper$/, 'dried red chilli'],
+  [/^(sweet )?(tamarind|imli)( date)?( chutney)?$|^(sweet|meethi) chutney$/, 'tamarind chutney'],
+  [/^(green )?(mint-coriander|coriander-mint|mint|hari) chutney$|^green chutney$/, 'green chutney'],
+  [/^sev$|^(thin |thick )?sev$/, 'sev'],
+  [/^(khasta )?kachori$/, 'kachori'],
+  [/^papdi$/, 'papdi'],
 ];
 
 const JUNK =
@@ -199,16 +231,16 @@ export function displayName(key: string): string {
 }
 
 const AISLE_RULES: Array<[RegExp, Aisle]> = [
-  [/\b(bell pepper|capsicum|chilli$|green chilli|jalape|serrano|bird' eye|french beans|green beans|snow peas)\b/, 'Fruit & Veg'],
+  [/\b(bell pepper|capsicum|chill?i$|green chill?i|jalape|serrano|bird' eye|french beans|green beans|snow peas)\b/, 'Fruit & Veg'],
   [/\b(seeds?)\b/, 'Spices & Masalas'],
-  [/\b(coriander leaves|mint|basil|parsley|dill|curry leaves|chives|thyme|rosemary|sage|oregano leaves|lemongrass|kaffir|thai basil|microgreens|herbs?)/, 'Herbs'],
+  [/\b(cilantro|coriander leaves|mint|basil|parsley|dill|curry leaves|chives|thyme|rosemary|sage|oregano leaves|lemongrass|kaffir|thai basil|microgreens|fenugreek leaves|herbs?)/, 'Herbs'],
   [/\b(paneer|milk|curd|yogurt|cream|cheese|butter(?!nut)|ghee|egg(?!plant)|feta|mozzarella|parmesan|ricotta|halloumi|khoya|condensed|mascarpone|cheddar|gouda|mayonnaise)/, 'Dairy & Eggs'],
-  [/\b(powder|masala|seeds?|turmeric|hing|cardamom|clove|cinnamon|pepper(corn)?s?|salt|chaat|bay leaf|kasuri methi|saffron|nutmeg|mace|javitri|star anise|ajwain|chilli flakes|paprika|cayenne|oregano|za'atar|sumac|amchur|fenugreek|dried red chilli|byadgi|guntur|black pepper|garam|seasoning|spice)\b/, 'Spices & Masalas'],
-  [/\b(rice|dal|lentil|flour|atta|besan|semolina|rava|poha|oats?|millet|quinoa|pasta|penne|spaghetti|noodle|gnocchi|tortellini|couscous|bean|chickpea|rajma|chana|moong|urad|toor|masoor|sabudana|vermicelli|jowar|bajra|ragi|sattu)/, 'Grains, Dals & Flours'],
-  [/\b(oil|sauce|vinegar|ketchup|chutney|green chutney|tamarind|paste|mustard|miso|tahini|stock|broth|wine|mirin|sriracha|hoisin|doubanjiang|gochujang|chilli crisp|pesto|hummus|salsa|coconut milk)\b/, 'Oils, Sauces & Condiments'],
+  [/\b(powder|masala|seeds?|turmeric|hing|asafoetida|cardamom|cloves?|cinnamon|pepper(corn)?s?|salt|chaat|bay leaf|kasuri methi|dried fenugreek|saffron|nutmeg|mace|javitri|star anise|ajwain|carom|chill?i flakes|paprika|cayenne|oregano|za'atar|sumac|amchur|mango powder|fenugreek|dried red chill?i|byadgi|guntur|black pepper|garam|seasoning|spice)\b/, 'Spices & Masalas'],
+  [/\b(rice|dal|lentil|flour|atta|besan|chickpea flour|cornstarch|semolina|rava|poha|flattened rice|tapioca|oats?|millet|quinoa|pasta|penne|spaghetti|noodle|gnocchi|tortellini|couscous|bean|chickpea|rajma|chana|moong|mung|urad|toor|masoor|sabudana|vermicelli|jowar|bajra|ragi|sattu)/, 'Grains, Dals & Flours'],
+  [/\b(oil|sauce|vinegar|ketchup|chutney|green chutney|tamarind|paste|mustard|miso|tahini|stock|broth|wine|mirin|sriracha|hoisin|doubanjiang|gochujang|chill?i crisp|pesto|hummus|salsa|coconut milk)\b/, 'Oils, Sauces & Condiments'],
   [/\b(bread|pav|bun|tortilla|bagel|pita|naan|roti|sev|papdi|puri|farsan|biscuit|cracker|lavash|filo|pastry|breadcrumb|kachori|chips|crisps|murmura|puffed rice)/, 'Bakery & Snacks'],
   [/\b(cashew|almond|pistachio|walnut|peanut|nut|raisin|date|sugar|jaggery|honey|maple|chocolate|cocoa|coconut|sesame|desiccated)/, 'Nuts & Sweeteners'],
-  [/\b(onion|tomato|potato|garlic|ginger|chilli|lemon|lime|carrot|pea|cabbage|cauliflower|broccoli|spinach|palak|methi leaves|capsicum|bell pepper|cucumber|mushroom|eggplant|brinjal|baingan|okra|bhindi|zucchini|pumpkin|corn|beetroot|radish|avocado|mango|banana|apple|pear|pineapple|pomegranate|berr|grape|celery|leek|kale|lettuce|arugula|rocket|cabbage|sprout|tofu|edamame|gourd|drumstick|jalape|shallot|scallion|spring onion|fruit|vegetable|greens|olive|asparagus|squash|sweet potato|yam|beans sprouts)/, 'Fruit & Veg'],
+  [/\b(onion|tomato|potato|garlic|ginger|chill?i|lemon|lime|carrot|pea|cabbage|cauliflower|broccoli|spinach|palak|capsicum|bell pepper|cucumber|mushroom|eggplant|brinjal|baingan|okra|bhindi|zucchini|pumpkin|corn|beet|radish|daikon|avocado|mango|banana|apple|pear|pineapple|pomegranate|berr|grape|celery|leek|kale|lettuce|arugula|rocket|sprout|tofu|edamame|gourd|melon|drumstick|jalape|shallot|scallion|spring onion|fruit|vegetable|greens|olive|asparagus|squash|sweet potato|yam|bean sprouts)/, 'Fruit & Veg'],
 ];
 
 export function aisleOf(key: string): Aisle {
@@ -262,27 +294,76 @@ export function buildCatalog(recipes: Recipe[]): CatalogItem[] {
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** Staples assumed in stock on a fresh install (matches the old default pantry) */
+/** Staples assumed in stock on a fresh install */
 export const DEFAULT_STOCKED = [
-  'ghee', 'olive oil', 'butter', 'cooking oil', 'whole wheat flour (atta)', 'basmati rice', 'toor dal', 'urad dal',
+  'ghee', 'olive oil', 'butter', 'cooking oil', 'whole wheat flour', 'basmati rice', 'toor dal', 'urad dal',
   'turmeric', 'cumin seeds', 'coriander powder', 'garam masala', 'salt', 'black pepper', 'onion', 'garlic', 'ginger',
-  'kashmiri red chilli powder', 'mustard seeds', 'hing', 'sugar',
+  'red chili powder', 'mustard seeds', 'asafoetida', 'sugar',
 ];
 
 /** Quick-stock preset: core Indian spice box & dal staples */
 export const INDIAN_PANTRY_STAPLES = [
   'ghee', 'cooking oil', 'mustard oil', 'salt', 'turmeric', 'cumin seeds', 'cumin powder',
-  'coriander powder', 'kashmiri red chilli powder', 'garam masala', 'hing', 'mustard seeds',
-  'kasuri methi', 'amchur', 'chaat masala', 'cardamom', 'cinnamon', 'clove', 'bay leaf',
-  'dried red chilli', 'toor dal', 'chana dal', 'urad dal', 'masoor dal', 'moong dal',
-  'basmati rice', 'whole wheat flour (atta)', 'besan', 'semolina (rava)', 'poha', 'jaggery',
+  'coriander powder', 'red chili powder', 'garam masala', 'asafoetida', 'mustard seeds',
+  'dried fenugreek leaves', 'mango powder', 'chaat masala', 'cardamom', 'cinnamon', 'cloves', 'bay leaf',
+  'dried red chili', 'toor dal', 'chana dal', 'urad dal', 'masoor dal', 'moong dal',
+  'basmati rice', 'whole wheat flour', 'chickpea flour', 'semolina', 'flattened rice', 'jaggery',
 ];
 
 /** Quick-stock preset: everyday global cooking basics */
 export const EVERYDAY_BASICS = [
-  'olive oil', 'butter', 'salt', 'black pepper', 'sugar', 'all-purpose flour', 'cornflour',
+  'olive oil', 'butter', 'salt', 'black pepper', 'sugar', 'all-purpose flour', 'cornstarch',
   'soy sauce', 'vinegar', 'honey', 'baking soda', 'onion', 'garlic', 'ginger', 'lemon', 'egg', 'milk',
 ];
+
+/** Quick-stock preset: common fridge produce & proteins */
+export const FRIDGE_STAPLES = [
+  'paneer', 'yogurt', 'greek yogurt', 'milk', 'butter', 'tofu', 'heavy cream', 'parmesan', 'mozzarella',
+  'onion', 'tomato', 'potato', 'garlic', 'ginger', 'spinach', 'bell pepper', 'eggplant', 'cauliflower',
+  'carrot', 'cucumber', 'mushroom', 'cilantro', 'mint', 'lemon', 'lime', 'green chili', 'scallions',
+];
+
+/** Normalize any user/voice pantry string into a Western canonical key + display name + aisle. */
+export function normalizePantryInput(raw: string): { key: string; name: string; aisle: Aisle; normalizedFrom?: string } {
+  const cleaned = raw.trim();
+  const canon = canonicalName(cleaned);
+  const key = canon || cleaned.toLowerCase().replace(/\s+/g, ' ');
+  const name = displayName(key);
+  const changed = cleaned.toLowerCase() !== key.toLowerCase() && cleaned.toLowerCase() !== `${key}s`;
+  return {
+    key,
+    name,
+    aisle: aisleOf(key),
+    normalizedFrom: changed ? cleaned : undefined,
+  };
+}
+
+export interface RecipePantryMatch {
+  have: number;
+  total: number;
+  pct: number;
+  matched: string[];
+  missing: string[];
+}
+
+/** Computes how much of a recipe can be made from what's currently in the user's pantry. */
+export function pantryMatchForRecipe(
+  recipe: Pick<Recipe, 'lines'>,
+  inKitchen: (key: string) => boolean
+): RecipePantryMatch {
+  const seen = new Set<string>();
+  const matched: string[] = [];
+  const missing: string[] = [];
+  for (const u of recipeIngredients(recipe)) {
+    if (seen.has(u.key)) continue;
+    seen.add(u.key);
+    if (inKitchen(u.key)) matched.push(u.name);
+    else missing.push(u.name);
+  }
+  const total = matched.length + missing.length;
+  const pct = total > 0 ? Math.round((matched.length / total) * 100) : 0;
+  return { have: matched.length, total, pct, matched, missing };
+}
 
 export interface CartGroceryItem {
   key: string;

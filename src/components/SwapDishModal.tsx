@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Clock, PencilLine, Search, Shuffle, ShoppingBag, X } from 'lucide-react';
+import { Check, Clock, PencilLine, Refrigerator, Search, Shuffle, ShoppingBag, X } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
 import { enrichRecipe, isMainCourseMeal, isMorningMeal, type MealSlotType } from '../lib/planner';
+import { pantryMatchForRecipe } from '../lib/ingredients';
 import { fmtDuration } from '../lib/scaling';
 import { DishImage } from './DishImage';
 
@@ -18,6 +19,7 @@ interface SwapDishModalProps {
   onBuyFromOutside?: (note?: string) => void;
   onSurpriseMe: () => void;
   onClose: () => void;
+  inKitchen?: (key: string) => boolean;
 }
 
 export const SwapDishModal: React.FC<SwapDishModalProps> = ({
@@ -33,9 +35,11 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
   onBuyFromOutside,
   onSurpriseMe,
   onClose,
+  inKitchen,
 }) => {
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<string>('All');
+  const [pantrySort, setPantrySort] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -77,11 +81,17 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
         );
       })
       .sort((a, b) => {
+        if (pantrySort && inKitchen) {
+          const pa = pantryMatchForRecipe(a, inKitchen);
+          const pb = pantryMatchForRecipe(b, inKitchen);
+          if (pb.pct !== pa.pct) return pb.pct - pa.pct;
+          return pb.have - pa.have;
+        }
         const aIn = inWeekSlugs.has(a.slug) ? 1 : 0;
         const bIn = inWeekSlugs.has(b.slug) ? 1 : 0;
         return aIn - bIn || a.title.localeCompare(b.title);
       });
-  }, [query, cat, recipes, mealRecipes, inWeekSlugs]);
+  }, [query, cat, recipes, mealRecipes, inWeekSlugs, pantrySort, inKitchen]);
 
   if (!open) return null;
 
@@ -182,6 +192,22 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
                 Buy from outside
               </button>
             )}
+            {inKitchen && (
+              <button
+                type="button"
+                onClick={() => setPantrySort(v => !v)}
+                aria-pressed={pantrySort}
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border px-3.5 py-2 text-[13px] font-bold transition-transform active:scale-95"
+                style={{
+                  background: pantrySort ? 'var(--herb-solid)' : 'var(--surface)',
+                  borderColor: pantrySort ? 'var(--herb-solid)' : 'var(--hairline-strong)',
+                  color: pantrySort ? 'var(--on-herb)' : 'var(--herb-deep)',
+                }}
+              >
+                <Refrigerator className="h-3.5 w-3.5" />
+                Use pantry
+              </button>
+            )}
           </div>
 
           {/* Search input */}
@@ -262,6 +288,7 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
             {filtered.map(r => {
               const isCurrent = currentRecipe?.slug === r.slug;
               const enriched = enrichRecipe(r);
+              const pm = inKitchen ? pantryMatchForRecipe(r, inKitchen) : null;
               return (
                 <button
                   key={r.slug}
@@ -283,11 +310,19 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
                     <span className="block truncate text-[14px] font-bold" style={{ color: 'var(--ink)' }}>
                       {r.title}
                     </span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11.5px]" style={{ color: 'var(--ink-3)' }}>
                       <span className="truncate">{r.collections[0] || 'Meal'}</span>
                       <span>·</span>
                       <Clock className="h-3 w-3 shrink-0" />
                       <span>{fmtDuration(enriched.timeMinutes)}</span>
+                      {pm && pm.total > 0 && (
+                        <>
+                          <span>·</span>
+                          <span style={{ color: pm.pct >= 70 ? 'var(--herb-deep)' : 'var(--ink-3)' }}>
+                            {pm.have}/{pm.total} pantry
+                          </span>
+                        </>
+                      )}
                     </span>
                   </span>
                   {isCurrent && (

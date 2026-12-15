@@ -125,6 +125,21 @@ export const PlanView: React.FC<PlanViewProps> = ({ settings, onUpdateSettings, 
           </div>
         </Panel>
 
+        <Panel
+          title="Maximize pantry usage"
+          description="Prioritize recipes that use as many ingredients from your current Pantry as possible when building or shuffling the week."
+          className="md:col-span-2"
+        >
+          <div className="flex flex-wrap gap-2">
+            <Chip
+              active={!!settings.usePantryFirst}
+              onClick={() => onUpdateSettings({ usePantryFirst: !settings.usePantryFirst })}
+            >
+              {settings.usePantryFirst ? 'Pantry-first ON' : 'Use pantry first'}
+            </Chip>
+          </div>
+        </Panel>
+
         <Panel title="What you can cook with" className="md:col-span-2">
           <div className="flex flex-wrap gap-2">
             {EQUIPMENT_LIST.map(eq => (

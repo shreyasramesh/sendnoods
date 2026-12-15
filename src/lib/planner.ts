@@ -1,4 +1,5 @@
 import type { Recipe } from '../types/recipe';
+import { pantryMatchForRecipe } from './ingredients';
 
 export type CleanFat = 'Ghee' | 'Olive oil' | 'Butter' | 'Refined avocado oil' | 'None';
 export type StoreChannel = 'tj-target' | 'jai-ho' | 'sprouts-safeway' | 'whole-foods';
@@ -40,6 +41,7 @@ export interface PlanSettings {
   maxTimeMinutes: number | null; // 30 | 45 | 60 | null (Any)
   weeklyBudget: number;
   cheapestMode: boolean;
+  usePantryFirst?: boolean;
   equipment: string[];
   zip: string;
 }
@@ -391,7 +393,8 @@ export function generateWeekPlan(
   settings: PlanSettings,
   ratings: Record<string, 'up' | 'down'>,
   weekOffset: number,
-  existing?: WeekPlan
+  existing?: WeekPlan,
+  inKitchen?: (key: string) => boolean
 ): WeekPlan {
   const mainPool = recipes.filter(r => {
     if (!isMainCourseMeal(r)) return false;
@@ -418,12 +421,22 @@ export function generateWeekPlan(
 
   const sortPool = (pool: Recipe[]) => {
     const copy = [...pool];
-    if (settings.cheapestMode) {
+    const seed = existing ? `${Math.random()}` : `${getWeekMonday(weekOffset)}`;
+    if (settings.usePantryFirst && inKitchen) {
+      const scores = new Map(
+        copy.map(r => {
+          const pm = pantryMatchForRecipe(r, inKitchen);
+          const jitter = hashUnit(`${seed}:${r.slug}`) * 8;
+          const upBoost = ratings[r.slug] === 'up' ? 10 : 0;
+          return [r.slug, pm.pct + upBoost - jitter];
+        })
+      );
+      copy.sort((a, b) => scores.get(b.slug)! - scores.get(a.slug)!);
+    } else if (settings.cheapestMode) {
       copy.sort((a, b) => enrichRecipe(a).costPerServing - enrichRecipe(b).costPerServing);
     } else {
       // Stable per-week shuffle with rating boost. A fresh plan for the same week is always identical
       // (so reloads don't reshuffle); an explicit rebuild (existing passed) gets a new random seed.
-      const seed = existing ? `${Math.random()}` : `${getWeekMonday(weekOffset)}`;
       const key = (slug: string) => hashUnit(`${seed}:${slug}`) + (ratings[slug] === 'up' ? -0.35 : 0);
       const keys = new Map(copy.map(r => [r.slug, key(r.slug)]));
       copy.sort((a, b) => keys.get(a.slug)! - keys.get(b.slug)!);

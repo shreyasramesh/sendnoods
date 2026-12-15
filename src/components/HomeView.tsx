@@ -5,6 +5,7 @@ import {
   Check,
   Clock,
   Heart,
+  Refrigerator,
   Shuffle,
   ShoppingBag,
   ShoppingBasket,
@@ -83,6 +84,7 @@ interface HomeViewProps {
   onJumpToCollection: (col: string) => void;
   onGoGrocery: () => void;
   onOpenSwipe?: () => void;
+  onTogglePantryMode?: () => void;
   cartSlugs?: Set<string>;
   onToggleCart?: (slug: string) => void;
   inKitchen?: (key: string) => boolean;
@@ -150,8 +152,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onJumpToCollection,
   onGoGrocery,
   onOpenSwipe,
+  onTogglePantryMode,
   cartSlugs,
   onToggleCart,
+  inKitchen,
 }) => {
   const [selectedPill, setSelectedPill] = useState<string>('All');
   const [swapTarget, setSwapTarget] = useState<{ day: DayKey; slotType: MealSlotType } | null>(null);
@@ -219,7 +223,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const inCart = recipe ? (cartSlugs?.has(recipe.slug) ?? false) : false;
     const label = recipe ? recipe.title : slot?.freeText || '';
     const slotLabel = slotType === 'morning' ? 'Morning' : slotType === 'lunch' ? 'Lunch' : 'Dinner';
-    const nextOffice = slotType === 'dinner' ? getNextOfficeDay(day, settings.officeDays) : null;
+    const candidateNextOffice = slotType === 'dinner' ? getNextOfficeDay(day, settings.officeDays) : null;
+    const nextOfficeDayPlan = candidateNextOffice ? plan.days.find(d => d.day === candidateNextOffice) : undefined;
+    // Show "Packs for <day> office lunch" ONLY while the next day's lunch is actually linked as an office leftover
+    const nextOffice =
+      candidateNextOffice && nextOfficeDayPlan?.slots.lunch.isWorkMealLeftover
+        ? candidateNextOffice
+        : null;
     const isOfficeLunchSlot = slotType === 'lunch' && settings.officeDays.includes(day);
     const Icon = slotType === 'morning' ? MorningIcon : slotType === 'lunch' ? LunchIcon : DinnerIcon;
 
@@ -282,7 +292,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold tracking-[0.06em] uppercase" style={{ color: 'var(--ink-3)' }}>
               <Icon className="h-3.5 w-3.5" />
               <span>{slotLabel}</span>
-              {nextOffice && recipe && (
+              {nextOffice && (recipe || label) && !isBuyOutside && (
                 <span
                   className="rounded-full px-2 py-px text-[10px] font-bold tracking-[0.02em] normal-case"
                   style={{ background: 'var(--surface-muted)', color: 'var(--ink-2)' }}
@@ -290,7 +300,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   Packs for {nextOffice} office lunch
                 </span>
               )}
-              {isOfficeLunchSlot && slot?.isWorkMealLeftover && recipe && (
+              {isOfficeLunchSlot && slot?.isWorkMealLeftover && (recipe || label) && !isBuyOutside && (
                 <span
                   className="rounded-full px-2 py-px text-[10px] font-bold tracking-[0.02em] normal-case"
                   style={{ background: 'var(--herb-soft)', color: 'var(--herb-deep)' }}
@@ -439,6 +449,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Button onClick={onOpenSwipe} title="Sunday Couple Swipe — swipe Lunch & Dinner cards together">
                   <Heart className="h-4 w-4" style={{ color: '#FF2E88' }} />
                   Couple Swipe
+                </Button>
+              )}
+              {onTogglePantryMode && (
+                <Button
+                  variant={settings.usePantryFirst ? 'primary' : 'secondary'}
+                  onClick={onTogglePantryMode}
+                  title="Select recipes that make the most use of your current pantry"
+                >
+                  <Refrigerator className="h-4 w-4" />
+                  {settings.usePantryFirst ? 'Using pantry' : 'Use pantry'}
                 </Button>
               )}
               <Button onClick={onRebuildWeek} title="Re-pick every unlocked meal">
@@ -603,6 +623,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               if (swapTarget) onSwapSlot(swapTarget.day, swapTarget.slotType);
             }}
             onClose={() => setSwapTarget(null)}
+            inKitchen={inKitchen}
           />
         );
       })()}
