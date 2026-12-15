@@ -78,6 +78,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const autoTimerRef = useRef<number | null>(null);
+  const skipNextAutoSearchRef = useRef(false);
 
   const bySlug = useMemo(() => {
     const m: Record<string, Recipe> = {};
@@ -101,6 +103,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const triggerAiSearch = async (q: string, mode: 'auto' | 'pantry' | 'craving' = 'auto') => {
     const trimmed = q.trim();
     if (!trimmed && mode !== 'pantry') return;
+    if (autoTimerRef.current) {
+      window.clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
     abortRef.current?.abort();
     const ac = new AbortController();
     abortRef.current = ac;
@@ -134,6 +140,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   // Auto-trigger AI search smoothly after short pause when user types a natural craving/pantry query
   useEffect(() => {
     if (!open) return;
+    if (skipNextAutoSearchRef.current) {
+      skipNextAutoSearchRef.current = false;
+      return;
+    }
     const trimmed = query.trim();
     if (!trimmed) {
       setAiResult(null);
@@ -142,10 +152,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       return;
     }
     if (!looksLikeAiQuery(trimmed)) return;
-    const t = window.setTimeout(() => {
+    autoTimerRef.current = window.setTimeout(() => {
+      autoTimerRef.current = null;
       void triggerAiSearch(trimmed, 'auto');
     }, 550);
-    return () => window.clearTimeout(t);
+    return () => {
+      if (autoTimerRef.current) {
+        window.clearTimeout(autoTimerRef.current);
+        autoTimerRef.current = null;
+      }
+    };
   }, [query, open]);
 
   const localMatches = useMemo(() => {
@@ -204,6 +220,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       continuous: false,
       onPartial: txt => setQuery(txt),
       onFinal: txt => {
+        skipNextAutoSearchRef.current = true;
         setQuery(txt);
         void triggerAiSearch(txt, 'auto');
       },
@@ -325,6 +342,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   key={chip.label}
                   type="button"
                   onClick={() => {
+                    skipNextAutoSearchRef.current = true;
                     setQuery(chip.label);
                     void triggerAiSearch(chip.query, chip.mode);
                   }}
@@ -376,6 +394,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                               key={f}
                               type="button"
                               onClick={() => {
+                                skipNextAutoSearchRef.current = true;
                                 setQuery(f);
                                 void triggerAiSearch(f, 'auto');
                               }}

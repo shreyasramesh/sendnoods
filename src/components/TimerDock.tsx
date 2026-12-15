@@ -61,7 +61,7 @@ export const TimerDock: React.FC<TimerDockProps> = ({
   return (
     <aside
       aria-label="Active kitchen timers"
-      className="pointer-events-none fixed right-3 left-3 bottom-[76px] z-50 flex flex-col gap-2 md:right-5 md:left-auto md:bottom-[80px] md:w-[356px] lg:right-6 lg:bottom-6 lg:w-[368px]"
+      className="pointer-events-none fixed right-3 left-3 bottom-[76px] z-50 flex flex-col gap-2 md:right-5 md:left-auto md:bottom-[80px] md:w-[376px] lg:right-6 lg:bottom-6 lg:w-[384px]"
     >
       {/* Multi-Timer Header / Dynamic Compact Strip when 2+ timers are active */}
       {isMulti && (
@@ -297,12 +297,12 @@ export const TimerDock: React.FC<TimerDockProps> = ({
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1">
                       {!tm.finished && (
                         <button
                           type="button"
                           onClick={() => onToggle(tm.slug, tm.cellIndex)}
-                          className="inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-lg border px-2 text-[11px] font-bold transition-transform active:scale-95"
+                          className="inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border px-2 text-[11px] font-bold whitespace-nowrap transition-transform active:scale-95"
                           style={{
                             background: tm.running ? 'var(--surface)' : 'var(--ink)',
                             borderColor: tm.running ? 'var(--hairline-strong)' : 'var(--ink)',
@@ -317,7 +317,7 @@ export const TimerDock: React.FC<TimerDockProps> = ({
                         <button
                           type="button"
                           onClick={() => onAdjust(tm.slug, tm.cellIndex, -60)}
-                          className="font-mono-num min-h-[28px] cursor-pointer rounded-lg border px-2 text-[11px] font-bold transition-transform active:scale-95"
+                          className="font-mono-num min-h-[28px] shrink-0 cursor-pointer rounded-lg border px-1.5 text-[11px] font-bold whitespace-nowrap transition-transform active:scale-95"
                           style={{ background: 'var(--surface)', borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
                         >
                           -1m
@@ -326,7 +326,7 @@ export const TimerDock: React.FC<TimerDockProps> = ({
                       <button
                         type="button"
                         onClick={() => onAdjust(tm.slug, tm.cellIndex, 60)}
-                        className="font-mono-num min-h-[28px] cursor-pointer rounded-lg border px-2 text-[11px] font-bold transition-transform active:scale-95"
+                        className="font-mono-num min-h-[28px] shrink-0 cursor-pointer rounded-lg border px-1.5 text-[11px] font-bold whitespace-nowrap transition-transform active:scale-95"
                         style={{ background: 'var(--surface)', borderColor: 'var(--hairline-strong)', color: 'var(--ink)' }}
                       >
                         +1m
@@ -336,7 +336,7 @@ export const TimerDock: React.FC<TimerDockProps> = ({
                         onClick={() => onReset(tm.slug, tm.cellIndex)}
                         title="Reset timer"
                         aria-label="Reset timer"
-                        className="grid h-7 w-7 cursor-pointer place-items-center rounded-lg border transition-transform active:scale-95"
+                        className="grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-lg border transition-transform active:scale-95"
                         style={{ background: 'var(--surface)', borderColor: 'var(--hairline-strong)', color: 'var(--ink-3)' }}
                       >
                         <RotateCcw className="h-3 w-3" />
@@ -344,7 +344,7 @@ export const TimerDock: React.FC<TimerDockProps> = ({
                       <button
                         type="button"
                         onClick={e => onDone(tm.slug, tm.cellIndex, e)}
-                        className="ml-auto inline-flex min-h-[28px] cursor-pointer items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition-transform active:scale-95"
+                        className="ml-auto inline-flex min-h-[28px] shrink-0 cursor-pointer items-center gap-1 rounded-lg border px-2 text-[11px] font-bold whitespace-nowrap transition-transform active:scale-95"
                         style={{ background: 'var(--herb-solid)', borderColor: 'var(--herb-solid)', color: 'var(--on-herb)' }}
                       >
                         <Check className="h-3 w-3" />

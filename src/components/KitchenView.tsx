@@ -450,8 +450,8 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
               boxShadow: 'var(--shadow-card)',
             }}
           >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-[11px] font-extrabold tracking-[0.08em] uppercase" style={{ color: 'var(--accent)' }}>
                   <Mic className="h-3.5 w-3.5" />
                   Voice Pantry Detector
@@ -471,7 +471,7 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
                   setVoiceOpen(false);
                 }}
                 aria-label="Close voice pantry panel"
-                className="grid h-8 w-8 cursor-pointer place-items-center rounded-full border bg-transparent"
+                className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border bg-transparent"
                 style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
               >
                 <X className="h-4 w-4" />
@@ -743,16 +743,16 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
 
       {/* Main 4-Tab Pantry Workspace Switcher */}
       <div
-        className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-2xl border p-1.5"
+        className="no-scrollbar flex items-center gap-1 overflow-x-auto rounded-2xl border p-1.5 sm:gap-1.5"
         style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
         role="tablist"
       >
         {(
           [
-            { id: 'pantry', label: `On hand (${stockedCount})`, icon: <Refrigerator className="h-4 w-4" /> },
-            { id: 'update', label: 'Update right now', icon: <Sparkles className="h-4 w-4" /> },
-            { id: 'cook', label: 'Cook from pantry', icon: <ChefHat className="h-4 w-4" /> },
-            { id: 'catalog', label: `All ingredients (${catalog.length})`, icon: <Search className="h-4 w-4" /> },
+            { id: 'pantry', label: `On hand (${stockedCount})`, shortLabel: `On hand (${stockedCount})`, icon: <Refrigerator className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> },
+            { id: 'update', label: 'Update right now', shortLabel: 'Update', icon: <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> },
+            { id: 'cook', label: 'Cook from pantry', shortLabel: 'Cook', icon: <ChefHat className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> },
+            { id: 'catalog', label: `All ingredients (${catalog.length})`, shortLabel: `All (${catalog.length})`, icon: <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> },
           ] as const
         ).map(t => {
           const active = tab === t.id;
@@ -763,14 +763,15 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => setTab(t.id)}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-3.5 py-2 text-[13px] font-bold transition-colors"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border-0 px-2.5 py-2 text-[12.5px] font-bold transition-colors sm:px-3.5 sm:text-[13px]"
               style={{
                 background: active ? 'var(--ink)' : 'transparent',
                 color: active ? 'var(--bg)' : 'var(--ink-2)',
               }}
             >
               {t.icon}
-              <span>{t.label}</span>
+              <span className="sm:hidden">{t.shortLabel}</span>
+              <span className="hidden sm:inline">{t.label}</span>
             </button>
           );
         })}

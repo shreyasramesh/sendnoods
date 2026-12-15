@@ -270,9 +270,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         className="space-y-2.5 rounded-2xl border p-3.5 sm:p-4"
         style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
       >
-        <form onSubmit={handleSearchSubmit} className="flex flex-wrap items-center gap-2">
+        <form onSubmit={handleSearchSubmit} className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <div
-            className="relative flex min-h-[44px] min-w-[220px] flex-1 items-center rounded-full border px-3.5"
+            className="relative flex min-h-[44px] min-w-0 flex-1 items-center rounded-full border px-3.5"
             style={{ borderColor: 'var(--hairline-strong)', background: 'var(--surface-raised)' }}
           >
             <Sparkles className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
@@ -324,7 +324,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           <button
             type="submit"
             disabled={aiLoading || !query.trim()}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border-0 px-4 text-[13.5px] font-bold transition-transform active:scale-95 disabled:opacity-45"
+            className="inline-flex min-h-[44px] w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 px-5 text-[13.5px] font-bold transition-transform active:scale-95 disabled:opacity-55 sm:w-auto"
             style={{ background: 'var(--ink)', color: 'var(--bg)' }}
           >
             {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
