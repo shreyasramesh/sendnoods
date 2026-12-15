@@ -85,6 +85,7 @@ export interface RecipeEnrichment {
  * (Snacks, chaats, desserts, cocktails, and chutneys/sides.)
  */
 export const NON_MEAL_COLLECTIONS = new Set([
+  'brunch',
   'desserts',
   'cocktails',
   'cocktails & drinks',
@@ -108,18 +109,18 @@ export const MEAL_COLLECTIONS = new Set([
   'italian & mediterranean',
   'mexican',
   'work meals',
-  'brunch',
   'breads & rice',
   'recipes to try',
 ]);
 
 /**
  * Dish-level guard for items inside meal-eligible categories that aren't standalone
- * lunch/dinner main courses (e.g. Medu Vada, Maddur Vada, Paneer Tikka, Garlic Naan,
- * Phulka, Jeera Rice, Hummus, Guacamole, Miso Soup, Momo Pockets, Sweet Potato Fries).
+ * lunch/dinner main courses (e.g. Granola, Toasts, Bagels, Omelettes, Frittatas, Shakshuka,
+ * Medu Vada, Maddur Vada, Paneer Tikka, Garlic Naan, Phulka, Jeera Rice, Hummus, Guacamole,
+ * Miso Soup, Momo Pockets, Sweet Potato Fries).
  */
 const NON_MEAL_TITLE_RE =
-  /\b(vadas?|pakoras?|pakode|samosas?|chaat|dhokla|kebabs?|kaap|fries|momos?|dumplings?|spring rolls?|bhalla|papdi|bhel|kachori|chutneys?|raita|dips?|baba ganoush|guacamole|silken tofu|naan|phulkas?|rotis?|chapatis?|apollo bagels?|jeera rice|paneer tikka|miso soup|kachumber|greek salad|pear & blue cheese salad|rava upma|upma|poha|cheela|laddus?|halwa|cheesecakes?|brownies?|cookies?|gulab jamun|kheer|shrikhand|mysore pak|roll cake|martinis?|margaritas?|mojitos?|negronis?|cocktails?|mocktails?|lassi)\b/i;
+  /\b(granola|toasts?|bagels?|omelettes?|frittatas?|shakshuka|huevos rancheros|pancakes?|waffles?|muffins?|overnight oats|vadas?|pakoras?|pakode|samosas?|chaat|dhokla|kebabs?|kababs?|kaap|fries|momos?|dumplings?|spring rolls?|bhalla|papdi|bhel|kachori|chutneys?|raita|dips?|baba ganoush|guacamole|silken tofu|naan|phulkas?|rotis?|chapatis?|jeera rice|paneer tikka|miso soup|kachumber|greek salad|pear & blue cheese salad|house made italian sausage|rava upma|upma|poha|cheela|chilla|laddus?|halwa|cheesecakes?|brownies?|cookies?|gulab jamun|kheer|shrikhand|mysore pak|roll cake|martinis?|margaritas?|mojitos?|negronis?|cocktails?|mocktails?|lassi)\b/i;
 
 const MORNING_TITLE_RE =
   /\b(omelette|frittata|shakshuka|toast|bagel|poha|upma|cheela|idli|dosa|pongal|paratha|oats|huevos|avocado|breakfast|brunch|sandwich)\b/i;
@@ -148,13 +149,13 @@ const STRONG_AROMA_TITLE_RE =
  * and packing for office lunch (no strong Indian spice/garlic aroma).
  */
 export function isOfficeFriendlyMeal(r: Recipe): boolean {
+  if (!isMainCourseMeal(r)) return false;
   const cols = (r.collections || []).map(c => c.trim().toLowerCase());
   if (cols.some(c => INDIAN_COLLECTIONS.has(c))) return false;
   if (STRONG_AROMA_TITLE_RE.test(r.title)) return false;
   if (cols.includes('work meals')) return true;
-  if (!isMainCourseMeal(r)) return false;
   // Also allow mild non-Indian salads, wraps, sandwiches, bowls, and pastas
-  return /\b(salad|wrap|sandwich|bowl|pasta|gnocchi|tortellini|quesadilla|taco|risotto|frittata)\b/i.test(r.title);
+  return /\b(salad|wrap|sandwich|bowl|pasta|gnocchi|tortellini|quesadilla|taco|risotto)\b/i.test(r.title);
 }
 
 /** Check whether a recipe can be cooked with the user's enabled kitchen equipment. */
