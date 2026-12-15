@@ -463,16 +463,18 @@ export const App: React.FC = () => {
     return map;
   }, [allRecipes]);
 
-  // Auto-seed current week plan once recipes load, and auto-heal cached plans that contain
-  // non-meal items (snacks, desserts, vadas, chutneys, cocktails, brunch) in unlocked planned slots.
+  const inKitchen = useCallback((key: string) => !!kitchenStock[key], [kitchenStock]);
+
+  // Auto-seed current week plan once main recipes finish loading, and auto-heal empty or invalid cached plans.
   useEffect(() => {
-    if (allRecipes.length < 10) return;
+    if (!recipesLoaded || allRecipes.length < 10) return;
     setWeekPlans(prev => {
       const existing = prev[weekOffset];
-      if (!existing) {
+      const hasAnyRecipe = existing?.days.some(d => Boolean(d.slots.lunch.recipeSlug || d.slots.dinner.recipeSlug));
+      if (!existing || !hasAnyRecipe) {
         return {
           ...prev,
-          [weekOffset]: generateWeekPlan(allRecipes, settings, ratings, weekOffset),
+          [weekOffset]: generateWeekPlan(allRecipes, settings, ratings, weekOffset, undefined, inKitchen),
         };
       }
       const missingMorning = existing.days.some(d => !d.slots.morning);
@@ -486,7 +488,7 @@ export const App: React.FC = () => {
       );
       if (!hasInvalidMeal && !missingMorning) return prev;
       if (missingMorning && !hasInvalidMeal) {
-        const fresh = generateWeekPlan(allRecipes, settings, ratings, weekOffset);
+        const fresh = generateWeekPlan(allRecipes, settings, ratings, weekOffset, undefined, inKitchen);
         return {
           ...prev,
           [weekOffset]: {
@@ -503,12 +505,10 @@ export const App: React.FC = () => {
       }
       return {
         ...prev,
-        [weekOffset]: generateWeekPlan(allRecipes, settings, ratings, weekOffset, existing),
+        [weekOffset]: generateWeekPlan(allRecipes, settings, ratings, weekOffset, existing, inKitchen),
       };
     });
-  }, [allRecipes, bySlug, weekOffset, settings, ratings]);
-
-  const inKitchen = useCallback((key: string) => !!kitchenStock[key], [kitchenStock]);
+  }, [recipesLoaded, allRecipes, bySlug, weekOffset, settings, ratings, inKitchen]);
 
   const currentPlan = useMemo(() => {
     return weekPlans[weekOffset] || generateWeekPlan(allRecipes, settings, ratings, weekOffset, undefined, inKitchen);
