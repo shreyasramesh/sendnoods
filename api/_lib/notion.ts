@@ -403,13 +403,45 @@ export async function parseRecipePage(pageId: string): Promise<ParsedNotionRecip
 
   return {
     servesText,
-    sourceText,
+    sourceText: sourceText ? shortenSource(sourceText) : null,
     sourceUrl: sourceUrl || youtubeUrl,
     youtubeUrl,
     ingredientSections: sections.filter(s => s.items.length),
     steps,
     text: text.join('\n'),
   };
+}
+
+function shortenSource(raw: string): string {
+  const t = raw.replace(/^source\s*:\s*/i, '').trim();
+  if (/crossroads kitchen/i.test(t)) return 'Crossroads Kitchen';
+  if (/noor baqtiar/i.test(t)) return 'Noor Baqtiar';
+  if (/panacea palm/i.test(t)) return 'Panacea Palm';
+  if (/jane on fillmore/i.test(t)) return 'Jane on Fillmore';
+  if (/bon app[eé]tit/i.test(t)) return 'Bon Appétit';
+  if (/hebbar'?s kitchen/i.test(t)) return "Hebbar's Kitchen";
+  if (/pick up limes/i.test(t)) return 'Pick Up Limes';
+  if (/truffles on the rocks/i.test(t)) return 'Truffles On The Rocks';
+  if (/drifter'?s joint/i.test(t)) return "Drifter's Joint";
+  if (/kricket club/i.test(t)) return 'Kricket Club';
+  if (/lava'?s kitchen/i.test(t)) return "Lava's Kitchen";
+  if (/handwritten recipe card/i.test(t)) return 'Recipe Card';
+  if (/cafe menu recreation/i.test(t)) return 'Seattle Cafe';
+  if (/google search/i.test(t)) return 'Google Search';
+  if (/your food lab/i.test(t)) return 'Your Food Lab';
+
+  let s = t
+    .replace(/https?:\/\/[^\s)>,]+/gi, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/["“][^"”]*["”]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const recPoss = s.match(/^(?:recreation|adapted|inspired)\s+(?:of|from|by)\s+(?:the\s+)?([A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,3})['’]s\b/i);
+  if (recPoss) return recPoss[1].trim();
+  const fromPlace = s.match(/\b(?:from|at|by)\s+([A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,3})/);
+  if (fromPlace) return fromPlace[1].trim();
+  s = s.split(/[.;—–,]/)[0].trim();
+  return s.split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
 }
 
 export const undash = (id: string) => id.replace(/-/g, '');

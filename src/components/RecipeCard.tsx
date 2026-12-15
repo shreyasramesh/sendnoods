@@ -120,16 +120,44 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const headerEnriched = useMemo(() => enrichRecipe(recipe), [recipe]);
   const smartDefaults = useMemo(() => getSmartDefaultsForRecipe(recipe), [recipe]);
   const displaySource = useMemo(() => {
-    const raw = (recipe.sourceText || recipe.summary || '').trim();
+    const raw = (recipe.sourceText || '').trim();
     if (raw) {
       const embeddedUrl = raw.match(/https?:\/\/[^\s)>,]+/i)?.[0] || null;
       const url = recipe.sourceUrl || embeddedUrl || null;
-      const cleanedText = raw
-        .replace(/https?:\/\/[^\s)>,]+/gi, '')
-        .replace(/\(\s*\)/g, '')
-        .replace(/\s{2,}/g, ' ')
-        .replace(/[\s—–-]+$/g, '')
-        .trim();
+      const shortLabel = (() => {
+        if (/crossroads kitchen/i.test(raw)) return 'Crossroads Kitchen';
+        if (/noor baqtiar/i.test(raw)) return 'Noor Baqtiar';
+        if (/panacea palm/i.test(raw)) return 'Panacea Palm';
+        if (/jane on fillmore/i.test(raw)) return 'Jane on Fillmore';
+        if (/bon app[eé]tit/i.test(raw)) return 'Bon Appétit';
+        if (/hebbar'?s kitchen/i.test(raw)) return "Hebbar's Kitchen";
+        if (/pick up limes/i.test(raw)) return 'Pick Up Limes';
+        if (/truffles on the rocks/i.test(raw)) return 'Truffles On The Rocks';
+        if (/drifter'?s joint/i.test(raw)) return "Drifter's Joint";
+        if (/kricket club/i.test(raw)) return 'Kricket Club';
+        if (/lava'?s kitchen/i.test(raw)) return "Lava's Kitchen";
+        if (/handwritten recipe card/i.test(raw)) return 'Recipe Card';
+        if (/cafe menu recreation/i.test(raw)) return 'Seattle Cafe';
+        if (/google search/i.test(raw)) return 'Google Search';
+        if (/your food lab/i.test(raw)) return 'Your Food Lab';
+
+        let s = raw
+          .replace(/^source\s*:\s*/i, '')
+          .replace(/https?:\/\/[^\s)>,]+/gi, '')
+          .replace(/\([^)]*\)/g, '')
+          .replace(/["“][^"”]*["”]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        const recPoss = s.match(/^(?:recreation|adapted|inspired)\s+(?:of|from|by)\s+(?:the\s+)?([A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,3})['’]s\b/i);
+        if (recPoss) return recPoss[1].trim();
+        const fromPlace = s.match(/\b(?:from|at|by)\s+([A-Z][\w'’.-]+(?:\s+[A-Z][\w'’.-]+){0,3})/);
+        if (fromPlace) return fromPlace[1].trim();
+
+        s = s.split(/[.;—–,]/)[0].trim();
+        return s.split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
+      })();
+
       let hostLabel: string | null = null;
       if (url) {
         try {
@@ -138,20 +166,21 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           hostLabel = 'Link';
         }
       }
-      return { text: cleanedText || hostLabel || 'Recipe source', url, hostLabel };
+      if (!shortLabel && !url) return null;
+      return { text: shortLabel || hostLabel || 'Source', url, hostLabel };
     }
     if (!recipe.source) {
       const yfl = YFL_VIDEOS[recipe.slug];
       if (yfl) {
         return {
-          text: 'Your Food Lab (Chef Sanjyot Keer)',
+          text: 'Your Food Lab',
           url: `https://www.youtube.com/watch?v=${yfl.videoId}`,
           hostLabel: 'YouTube',
         };
       }
     }
     return null;
-  }, [recipe.sourceText, recipe.summary, recipe.sourceUrl, recipe.source, recipe.slug]);
+  }, [recipe.sourceText, recipe.sourceUrl, recipe.source, recipe.slug]);
   const [videoStart, setVideoStart] = useState<{ t: number; n: number } | null>(null);
   const videoRef = useRef<HTMLDivElement>(null);
   const seekVideo = (t: number) => {
