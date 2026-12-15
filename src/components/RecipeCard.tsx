@@ -20,7 +20,7 @@ import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
 import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Check, CheckCircle2, ExternalLink, Image as ImageIcon, Pause, Play, RotateCcw, ShoppingBasket, Timer, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Check, CheckCircle2, ExternalLink, Image as ImageIcon, Pause, Pencil, Play, RotateCcw, ShoppingBasket, Timer, Trash2, X } from 'lucide-react';
 import { YFL_VIDEOS } from '../data/yflVideos';
 import { OriginalCardModal } from './OriginalCardModal';
 import { YesChefNeonSign } from './BrandMotifs';
@@ -45,6 +45,8 @@ interface RecipeCardProps {
   onReset: () => void;
   /** Only for recipes the cook added (shows a Delete action) */
   onDelete?: () => void;
+  /** Rename the recipe title (persists across sessions, devices, and search) */
+  onRenameTitle?: (nextTitle: string) => void;
   inCart?: boolean;
   onToggleCart?: () => void;
   onGoToCart?: () => void;
@@ -61,6 +63,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onBackToLibrary,
   backLabel = 'Back',
   onDelete,
+  onRenameTitle,
   inCart,
   onToggleCart,
   onGoToCart,
@@ -80,6 +83,24 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   const [scrubbing, setScrubbing] = useState(false);
   const [displayServ, setDisplayServ] = useState(progress.serv);
   const [flashQty, setFlashQty] = useState(false);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState(recipe.title);
+  const titleInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setEditingTitle(false);
+    setTitleDraft(recipe.title);
+  }, [recipe.slug, recipe.title]);
+
+  const commitTitleEdit = () => {
+    const clean = titleDraft.replace(/\s+/g, ' ').trim();
+    setEditingTitle(false);
+    if (!clean || clean === recipe.title) {
+      setTitleDraft(recipe.title);
+      return;
+    }
+    onRenameTitle?.(clean);
+  };
   const [dirFontIdx, setDirFontIdx] = useState<number>(() => {
     try {
       const saved = Number(localStorage.getItem('yesschef-dir-font-idx'));
@@ -406,12 +427,87 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
               <div className="mb-0.5 text-[11px] font-bold tracking-[0.04em] uppercase sm:mb-1 sm:text-[12px]" style={{ color: 'var(--accent)' }}>
                 {(recipe.collections || ['Cookbook']).join(' · ')}
               </div>
-              <h1
-                className="m-0 mb-1 text-[20px] leading-[1.14] font-extrabold tracking-[-0.028em] sm:mb-1.5 sm:text-[32px]"
-                style={{ color: 'var(--ink)', textWrap: 'balance' }}
-              >
-                {recipe.title}
-              </h1>
+              {editingTitle ? (
+                <form
+                  onSubmit={e => {
+                    e.preventDefault();
+                    commitTitleEdit();
+                  }}
+                  className="mb-1.5 flex items-center gap-1.5 sm:mb-2"
+                >
+                  <input
+                    ref={titleInputRef}
+                    type="text"
+                    autoFocus
+                    maxLength={120}
+                    value={titleDraft}
+                    onChange={e => setTitleDraft(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Escape') {
+                        setEditingTitle(false);
+                        setTitleDraft(recipe.title);
+                      }
+                    }}
+                    aria-label="Recipe title"
+                    className="min-w-0 flex-1 rounded-xl border-2 px-2.5 py-1 text-[18px] leading-[1.2] font-extrabold tracking-[-0.02em] outline-none sm:px-3 sm:py-1.5 sm:text-[26px]"
+                    style={{
+                      background: 'var(--surface-raised)',
+                      borderColor: 'var(--accent)',
+                      color: 'var(--ink)',
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Save recipe title"
+                    title="Save title"
+                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 transition-transform active:scale-95 sm:h-9 sm:w-9"
+                    style={{ background: 'var(--herb-solid)', color: 'var(--on-herb)' }}
+                  >
+                    <Check className="h-4 w-4" strokeWidth={2.5} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingTitle(false);
+                      setTitleDraft(recipe.title);
+                    }}
+                    aria-label="Cancel editing title"
+                    title="Cancel"
+                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border bg-transparent transition-transform active:scale-95 sm:h-9 sm:w-9"
+                    style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </form>
+              ) : (
+                <div className="group mb-1 flex items-start gap-1.5 sm:mb-1.5 sm:gap-2">
+                  <h1
+                    className="m-0 min-w-0 text-[20px] leading-[1.14] font-extrabold tracking-[-0.028em] sm:text-[32px]"
+                    style={{ color: 'var(--ink)', textWrap: 'balance' }}
+                  >
+                    {recipe.title}
+                  </h1>
+                  {onRenameTitle && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTitleDraft(recipe.title);
+                        setEditingTitle(true);
+                        setTimeout(() => {
+                          titleInputRef.current?.focus();
+                          titleInputRef.current?.select();
+                        }, 15);
+                      }}
+                      aria-label="Edit recipe title"
+                      title="Edit recipe title"
+                      className="mt-0.5 grid h-7 w-7 shrink-0 cursor-pointer place-items-center rounded-full border bg-transparent opacity-65 transition-all hover:opacity-100 active:scale-95 sm:mt-1 sm:h-8 sm:w-8"
+                      style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
               <p className="m-0 text-[12px] sm:text-[13.5px]" style={{ color: 'var(--ink-2)' }}>
                 {recipe.serves || `${recipe.cells.length} steps`}
               </p>

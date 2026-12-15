@@ -110,9 +110,27 @@ export function requestDishPhoto(
 /*  Cloud library                                                       */
 /* ------------------------------------------------------------------ */
 
+export async function fetchCloudLibrary(): Promise<{ recipes: Recipe[]; titleOverrides: Record<string, string> }> {
+  const data = await api<{ recipes: Recipe[]; titleOverrides?: Record<string, string> }>('/api/recipes', { method: 'GET' });
+  return {
+    recipes: (data.recipes || []).map(r => ({ ...r, cloud: true })),
+    titleOverrides: data.titleOverrides && typeof data.titleOverrides === 'object' ? data.titleOverrides : {},
+  };
+}
+
 export async function fetchCloudRecipes(): Promise<Recipe[]> {
-  const data = await api<{ recipes: Recipe[] }>('/api/recipes', { method: 'GET' });
-  return (data.recipes || []).map(r => ({ ...r, cloud: true }));
+  const { recipes } = await fetchCloudLibrary();
+  return recipes;
+}
+
+export async function renameRecipeInCloud(
+  slug: string,
+  title: string
+): Promise<{ slug: string; title: string; notionUpdated?: boolean }> {
+  return api<{ slug: string; title: string; notionUpdated?: boolean }>('/api/recipes', {
+    method: 'PATCH',
+    json: { slug, title },
+  });
 }
 
 export async function saveRecipeToCloud(recipe: Recipe): Promise<Recipe> {

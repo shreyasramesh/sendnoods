@@ -41,7 +41,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { AddRecipeModal } from './components/AddRecipeModal';
 import { SubstitutionModal } from './components/SubstitutionModal';
 import { getDefaultGroceryMap } from './lib/shortcuts';
-import { deleteRecipeFromCloud, fetchCloudRecipes, getPasscode, PasscodeError, saveRecipeToCloud, setPasscode, syncFromNotion } from './lib/videoImport';
+import { deleteRecipeFromCloud, fetchCloudLibrary, fetchCloudRecipes, getPasscode, PasscodeError, renameRecipeInCloud, saveRecipeToCloud, setPasscode, syncFromNotion } from './lib/videoImport';
 
 const LS_KEY = 'yesschef-full-v1';
 const NO_RATINGS: Record<string, 'up' | 'down'> = {};
@@ -99,6 +99,10 @@ function spawnDopamineBurst(clientX: number, clientY: number, ptsText: string | 
 export const App: React.FC = () => {
   const [recipes, setRecipes] = useState<Recipe[]>(CRAFT_COCKTAILS);
   const [customRecipes, setCustomRecipes] = useState<Recipe[]>([]);
+  const [titleOverrides, setTitleOverrides] = useState<Record<string, string>>(() => {
+    const saved = PERSISTED_STATE?.titleOverrides;
+    return saved && typeof saved === 'object' ? saved : {};
+  });
   const [collections, setCollections] = useState<string[]>(['Cocktails & Drinks']);
   // Initial state comes from the URL so deep links (/recipe/:slug, /library/:collection, …) work on first paint
   const [initialRoute] = useState(() => parseRoute(window.location.pathname, window.location.search));
@@ -283,12 +287,13 @@ export const App: React.FC = () => {
           recipeAlwaysSubs,
           cookedLog,
           customRecipes,
+          titleOverrides,
         })
       );
     } catch {
       // ignore
     }
-  }, [activeSlug, theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenQty, kitchenPermanent, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, cookedLog, customRecipes]);
+  }, [activeSlug, theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenQty, kitchenPermanent, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, cookedLog, customRecipes, titleOverrides]);
 
   // Load all 134 Notion recipes
   useEffect(() => {
@@ -314,11 +319,13 @@ export const App: React.FC = () => {
     () =>
       // Cloud recipes override built-ins with the same slug (e.g. a built-in recipe edited in Notion)
       [...customRecipes, ...recipes.filter(r => !customRecipes.some(c => c.slug === r.slug))].map(r => {
+        const overrideTitle = titleOverrides[r.slug];
+        const base = overrideTitle ? { ...r, title: overrideTitle } : r;
         // Link recipes to their Your Food Lab video (photo + embedded video on the recipe page)
-        const yfl = YFL_VIDEOS[r.slug];
-        if (r.source || !yfl) return r;
+        const yfl = YFL_VIDEOS[base.slug];
+        if (base.source || !yfl) return base;
         return {
-          ...r,
+          ...base,
           source: {
             type: 'youtube' as const,
             videoId: yfl.videoId,
@@ -331,7 +338,7 @@ export const App: React.FC = () => {
           },
         };
       }),
-    [customRecipes, recipes]
+    [customRecipes, recipes, titleOverrides]
   );
 
   // Dynamically include any new Notion categories synced to the cloud (e.g. Starters, Salads & Sides, or future sections)
@@ -351,9 +358,12 @@ export const App: React.FC = () => {
   const [cloudReady, setCloudReady] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    fetchCloudRecipes()
-      .then(async cloud => {
+    fetchCloudLibrary()
+      .then(async ({ recipes: cloud, titleOverrides: cloudTitles }) => {
         if (cancelled) return;
+        if (cloudTitles && Object.keys(cloudTitles).length > 0) {
+          setTitleOverrides(prev => ({ ...prev, ...cloudTitles }));
+        }
         const cloudSlugs = new Set(cloud.map(r => r.slug));
         // Recipes added before cloud sync existed (or while offline) live only in this browser — upload them
         const localOnly = (PERSISTED_STATE?.customRecipes ?? []).filter(
@@ -475,6 +485,31 @@ export const App: React.FC = () => {
     });
     return map;
   }, [allRecipes]);
+
+  const renameRecipe = useCallback(
+    async (slug: string, rawTitle: string) => {
+      const nextTitle = rawTitle.replace(/\s+/g, ' ').trim();
+      if (!nextTitle || nextTitle.length > 120) return;
+      const prevTitle = bySlug[slug]?.title || '';
+      if (prevTitle === nextTitle) return;
+
+      // Instant optimistic update everywhere (Home, Library, Search, AI Search, Pantry, Grocery, Swipe, Timers, Card PNG)
+      setTitleOverrides(prev => ({ ...prev, [slug]: nextTitle }));
+      setCustomRecipes(prev => prev.map(r => (r.slug === slug ? { ...r, title: nextTitle } : r)));
+      setTimers(prev => prev.map(t => (t.slug === slug ? { ...t, recipeTitle: nextTitle } : t)));
+      showToast(`Renamed to “${nextTitle}”`);
+
+      try {
+        const res = await renameRecipeInCloud(slug, nextTitle);
+        if (res.notionUpdated) {
+          showToast(`Renamed to “${nextTitle}” · synced to Notion`);
+        }
+      } catch {
+        // Saved locally; remains visible immediately in this browser
+      }
+    },
+    [bySlug, showToast]
+  );
 
   const inKitchen = useCallback((key: string) => !!kitchenStock[key], [kitchenStock]);
 
@@ -1294,7 +1329,9 @@ export const App: React.FC = () => {
                 notionSyncing={notionSyncing}
                 cartSlugs={cartSet}
                 onToggleCart={toggleCart}
-                recentlyAdded={[...customRecipes].sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')))}
+                recentlyAdded={[...customRecipes]
+                  .map(r => (titleOverrides[r.slug] ? { ...r, title: titleOverrides[r.slug] } : r))
+                  .sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')))}
                 onQueryChange={setLibraryQuery}
                 progressMap={progressMap}
                 onOpenRecipe={openRecipe}
@@ -1346,6 +1383,7 @@ export const App: React.FC = () => {
                   updateProgress(activeRecipe, p => ({ ...p, shop: [...shopSet] }));
                 }}
                 onDelete={customSlugs.has(activeRecipe.slug) ? () => void deleteCustomRecipe(activeRecipe) : undefined}
+                onRenameTitle={nextTitle => void renameRecipe(activeRecipe.slug, nextTitle)}
                 inCart={cartSet.has(activeRecipe.slug)}
                 onToggleCart={() => toggleCart(activeRecipe.slug)}
                 onGoToCart={() => setView('grocery')}
