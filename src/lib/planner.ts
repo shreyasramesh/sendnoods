@@ -1,5 +1,6 @@
 import type { Recipe } from '../types/recipe';
 import { pantryMatchForRecipe } from './ingredients';
+import { getRecipePairing } from '../data/pairings';
 
 export type CleanFat = 'Ghee' | 'Olive oil' | 'Butter' | 'Refined avocado oil' | 'None';
 export type StoreChannel = 'tj-target' | 'jai-ho' | 'sprouts-safeway' | 'whole-foods';
@@ -278,21 +279,19 @@ export function enrichRecipe(r: Recipe): RecipeEnrichment {
       : 2.15 + (hash % 160) / 100;
   const costPerServing = Math.round(baseCost * 100) / 100;
 
-  // Accompaniment & curry/sabzi pairing (quinoa, rice, or chapatis)
+  // Accompaniment classification + curated pairing for every recipe
   const lowerTitle = r.title.toLowerCase();
   let accompaniment: RecipeEnrichment['accompaniment'] = 'Complete meal';
-  let pairingLabel: string | null = null;
   if (cols.includes('cocktail')) accompaniment = 'Cocktail';
   else if (cols.includes('dessert')) accompaniment = 'Dessert';
   else if (cols.includes('chutney') || /dip|fries|silken tofu|pakora|samosa|kaap|kebab|hummus|baba ganoush|miso|spring roll|guacamole/.test(lowerTitle)) {
     accompaniment = 'Add-on';
   } else if (cols.includes('paneer') || /\b(baingan|dal makhani|aloo gobi|bhindi|malai kofta|palak|kaddu|sabzi|masala|tikka|ghee roast|afghani)\b/.test(lowerTitle)) {
     accompaniment = 'Chapatis';
-    pairingLabel = 'Pair with chapatis, quinoa, or rice';
   } else if (/\b(curry|stew|gojju|sambar|rasam|rajma|tom kha|chole|dal tadka|dal|kadhi|korma)\b/.test(lowerTitle)) {
     accompaniment = 'Rice';
-    pairingLabel = 'Pair with rice, quinoa, or chapatis';
   }
+  const pairingLabel: string | null = getRecipePairing(r);
 
   // Meal weight: Lunch prefers heavier/heartier dishes; Dinner prefers lighter dishes
   const HEAVY_RE =

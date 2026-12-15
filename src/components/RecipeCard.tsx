@@ -20,7 +20,7 @@ import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
 import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
-import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Check, CheckCircle2, ExternalLink, Image as ImageIcon, Pause, Pencil, Play, RotateCcw, ShoppingBasket, Timer, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, BookOpen, Check, CheckCircle2, ExternalLink, Image as ImageIcon, Pause, Pencil, Play, RotateCcw, ShoppingBasket, Timer, Trash2, Utensils, X } from 'lucide-react';
 import { YFL_VIDEOS } from '../data/yflVideos';
 import { OriginalCardModal } from './OriginalCardModal';
 import { YesChefNeonSign } from './BrandMotifs';
@@ -580,6 +580,21 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
                       <ExternalLink className="h-2.5 w-2.5 shrink-0" />
                     </a>
                   )}
+                </div>
+              )}
+              {headerEnriched.pairingLabel && (
+                <div
+                  data-testid="recipe-pairing"
+                  className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-[11.5px] leading-snug sm:text-[12.5px]"
+                  style={{ color: 'var(--ink-3)' }}
+                >
+                  <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ink-2)' }}>
+                    <Utensils className="h-3 w-3 shrink-0 translate-y-[1px]" />
+                    Pair with:
+                  </span>
+                  <span className="min-w-0 break-words" style={{ color: 'var(--ink-2)' }}>
+                    {headerEnriched.pairingLabel.replace(/^Pair with\s+/i, '')}
+                  </span>
                 </div>
               )}
             </div>
