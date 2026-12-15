@@ -343,20 +343,20 @@ textarea:focus-visible {
   filter: invert(1) contrast(1.14) brightness(0.94);
 }
 
-/* Continuous one-line recipe artwork — blends cleanly into Light paper & inverts to chalk-white in Dark mode */
+/* Continuous one-line + 2-color pastel splash artwork — blends into Light paper & keeps true hues in Dark mode */
 .dish-line-art {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   mix-blend-mode: multiply;
-  filter: grayscale(1) contrast(1.2);
+  filter: contrast(1.06) saturate(1.08);
   user-select: none;
 }
 
 [data-theme="hearth"] .dish-line-art {
   mix-blend-mode: screen;
-  filter: grayscale(1) invert(1) contrast(1.16) brightness(0.95);
+  filter: invert(1) hue-rotate(180deg) saturate(1.45) contrast(1.08) brightness(1.04);
 }
 
 .dish-line-art-dark {
@@ -365,7 +365,7 @@ textarea:focus-visible {
   height: 100%;
   object-fit: contain;
   mix-blend-mode: screen;
-  filter: grayscale(1) invert(1) contrast(1.16) brightness(0.96);
+  filter: invert(1) hue-rotate(180deg) saturate(1.45) contrast(1.08) brightness(1.04);
   user-select: none;
 }
 

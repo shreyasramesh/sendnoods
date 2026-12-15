@@ -1,6 +1,6 @@
 import type { Recipe } from '../types/recipe';
 
-const ART_VERSION = 'oneline1';
+const ART_VERSION = 'pastel1';
 
 // All 134 built-in recipes + 28 craft cocktails have dedicated continuous one-line ink drawings
 // stored locally in /assets/recipes/<slug>.jpg.
