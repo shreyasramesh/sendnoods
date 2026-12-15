@@ -73,30 +73,23 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
         compactWidth ? 'w-[158px] sm:w-[178px] md:w-[184px] lg:w-[208px]' : 'w-full'
       }`}
     >
-      {/* Square Airbnb Photo Container */}
+      {/* Square Editorial Line-Art Container */}
       <div
-        className="relative aspect-square w-full overflow-hidden rounded-[18px]"
-        style={{ background: 'var(--surface-muted)' }}
+        className="relative aspect-square w-full overflow-hidden rounded-[18px] border"
+        style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
       >
-        <div className="h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.05]">
+        <div className="h-full w-full p-1 transition-transform duration-300 ease-out group-hover:scale-[1.04]">
           <DishImage recipe={recipe} />
         </div>
 
-        {/* Subtle top gradient for crisp badge/heart legibility */}
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-16"
-          style={{
-            background: 'linear-gradient(to bottom, rgba(0,0,0,0.22), rgba(0,0,0,0))',
-          }}
-        />
-
-        {/* Top-left Airbnb frosted pill badge */}
+        {/* Top-left frosted pill badge */}
         {autoBadge && (
           <span
-            className="absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-[-0.01em] shadow-sm backdrop-blur-md"
+            className="absolute top-2.5 left-2.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-[-0.01em] shadow-sm backdrop-blur-md"
             style={{
-              background: 'rgba(255, 255, 255, 0.92)',
-              color: '#18181B',
+              background: 'var(--surface-raised)',
+              borderColor: 'var(--hairline-strong)',
+              color: 'var(--ink)',
             }}
           >
             {autoBadge}
@@ -114,8 +107,12 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
             aria-pressed={!!inCart}
             aria-label={inCart ? `Remove ${recipe.title} from cart` : `Add ${recipe.title} to cart`}
             title={inCart ? 'In your cart — tap to remove' : 'Add to cart'}
-            className="absolute top-2.5 right-2.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border-0 shadow-sm backdrop-blur-md transition-transform active:scale-90"
-            style={{ background: inCart ? 'var(--herb-solid)' : 'rgba(255,255,255,0.92)', color: inCart ? '#fff' : '#18181B' }}
+            className="absolute top-2.5 right-2.5 grid h-8 w-8 cursor-pointer place-items-center rounded-full border shadow-sm backdrop-blur-md transition-transform active:scale-90"
+            style={{
+              background: inCart ? 'var(--herb-solid)' : 'var(--surface-raised)',
+              borderColor: inCart ? 'var(--herb-solid)' : 'var(--hairline-strong)',
+              color: inCart ? '#fff' : 'var(--ink)',
+            }}
           >
             {inCart ? <Check className="h-4 w-4" /> : <ShoppingBasket className="h-4 w-4" />}
           </button>

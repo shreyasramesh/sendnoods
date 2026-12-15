@@ -343,6 +343,32 @@ textarea:focus-visible {
   filter: invert(1) contrast(1.14) brightness(0.94);
 }
 
+/* Continuous one-line recipe artwork — blends cleanly into Light paper & inverts to chalk-white in Dark mode */
+.dish-line-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.2);
+  user-select: none;
+}
+
+[data-theme="hearth"] .dish-line-art {
+  mix-blend-mode: screen;
+  filter: grayscale(1) invert(1) contrast(1.16) brightness(0.95);
+}
+
+.dish-line-art-dark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  filter: grayscale(1) invert(1) contrast(1.16) brightness(0.96);
+  user-select: none;
+}
+
 .sketch-plaque {
   background: var(--surface-raised);
   border-color: var(--hairline-strong);

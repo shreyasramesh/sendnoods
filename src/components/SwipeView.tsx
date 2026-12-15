@@ -31,7 +31,7 @@ import {
   type PlanSettings,
   type WeekPlan,
 } from '../lib/planner';
-import { getDishImage } from '../lib/dishPhotos';
+import { DishImage } from './DishImage';
 import { fmtDuration } from '../lib/scaling';
 import {
   buildPartnerLink,
@@ -93,7 +93,6 @@ const SwipeDeckCard: React.FC<{
 
   const enriched = useMemo(() => enrichRecipe(recipe), [recipe]);
   const workSafe = useMemo(() => isOfficeFriendlyMeal(recipe), [recipe]);
-  const img = useMemo(() => getDishImage(recipe), [recipe]);
   const category = recipe.collections[0] || 'Main';
 
   const handleDragEnd = (_: unknown, info: { offset: { x: number; y: number }; velocity: { x: number; y: number } }) => {
@@ -130,29 +129,11 @@ const SwipeDeckCard: React.FC<{
       }`}
       whileTap={isTop ? { scale: 0.995 } : undefined}
     >
-      {/* Full-Bleed Dish Photo */}
+      {/* Full-Bleed Continuous One-Line Dish Artwork on Charcoal */}
       <div className="relative h-full w-full" style={{ background: '#141114' }}>
-        <img
-          src={img.src}
-          alt={recipe.title}
-          draggable={false}
-          onError={e => {
-            if (img.fallback && e.currentTarget.src !== new URL(img.fallback, window.location.origin).href) {
-              e.currentTarget.src = img.fallback;
-              e.currentTarget.style.transform = '';
-              e.currentTarget.style.objectPosition = '';
-            }
-          }}
-          className="h-full w-full object-cover"
-          style={
-            img.crop
-              ? {
-                  objectPosition: `${img.crop.x}% ${img.crop.y}%`,
-                  transform: img.crop.z !== 1 ? `scale(${img.crop.z})` : undefined,
-                }
-              : undefined
-          }
-        />
+        <div className="flex h-full w-full items-center justify-center px-6 pt-12 pb-36">
+          <DishImage recipe={recipe} darkSurface eager={isTop} />
+        </div>
 
         {/* Smooth Bottom & Top Scrims for Legibility */}
         <div
@@ -1095,7 +1076,6 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
                 matches.map(slug => {
                   const r = bySlug[slug];
                   if (!r) return null;
-                  const img = getDishImage(r);
                   const isSuper = superCraves.has(slug);
                   const isWork = isOfficeFriendlyMeal(r);
                   return (
@@ -1104,7 +1084,12 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
                       className="flex items-center gap-2.5 rounded-xl border p-2"
                       style={{ background: 'var(--surface-raised)', borderColor: 'var(--hairline)' }}
                     >
-                      <img src={img.src} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+                      <span
+                        className="relative block h-10 w-10 shrink-0 overflow-hidden rounded-lg border p-0.5"
+                        style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+                      >
+                        <DishImage recipe={r} alt="" />
+                      </span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[13px] font-bold" style={{ color: 'var(--ink)' }}>
                           {r.title}
@@ -1271,7 +1256,12 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
                               }}
                             >
                               {r ? (
-                                <img src={getDishImage(r).src} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
+                                <span
+                                  className="relative block h-9 w-9 shrink-0 overflow-hidden rounded-lg border p-0.5"
+                                  style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+                                >
+                                  <DishImage recipe={r} alt="" />
+                                </span>
                               ) : (
                                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style={{ background: 'var(--surface-muted)', color: 'var(--ink-3)' }}>
                                   <Utensils className="h-4 w-4" />
@@ -1330,7 +1320,14 @@ export const SwipeView: React.FC<SwipeViewProps> = ({
                                   onClick={() => handleTapOrganizeSlot(dayKey, slotKey)}
                                   className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left"
                                 >
-                                  {r && <img src={getDishImage(r).src} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />}
+                                  {r && (
+                                    <span
+                                      className="relative block h-9 w-9 shrink-0 overflow-hidden rounded-lg border p-0.5"
+                                      style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+                                    >
+                                      <DishImage recipe={r} alt="" />
+                                    </span>
+                                  )}
                                   <div className="min-w-0 flex-1">
                                     <div className="text-[10px] font-bold tracking-[0.05em] uppercase" style={{ color: 'var(--ink-3)' }}>
                                       {slotKey}

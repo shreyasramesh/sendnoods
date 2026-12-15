@@ -255,7 +255,10 @@ export const GroceryView: React.FC<GroceryViewProps> = ({
                   className="flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-[13px] font-semibold"
                   style={{ color: 'var(--ink)' }}
                 >
-                  <span className="relative block h-7 w-7 overflow-hidden rounded-full">
+                  <span
+                    className="relative block h-7 w-7 overflow-hidden rounded-full border p-0.5"
+                    style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+                  >
                     <DishImage recipe={r} />
                   </span>
                   {r.title}

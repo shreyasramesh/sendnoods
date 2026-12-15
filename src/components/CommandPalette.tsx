@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Loader2, Refrigerator, Search, Sparkles, X } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
-import { getDishImage } from '../lib/dishPhotos';
+import { DishImage } from './DishImage';
 import { pantryMatchForRecipe, type CatalogItem } from '../lib/ingredients';
 import { looksLikeAiQuery, runAiRecipeSearch, type AiSearchResult } from '../lib/aiSearch';
 
@@ -24,40 +24,14 @@ const QUICK_PROMPTS = [
   { label: 'Refreshing cocktail', query: 'Crisp refreshing cocktail or drink', mode: 'craving' as const },
 ];
 
-const SearchThumb: React.FC<{ recipe: Recipe }> = ({ recipe }) => {
-  const img = getDishImage(recipe);
-  return (
-    <span
-      className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-[10px] border"
-      style={{ borderColor: 'var(--hairline)', background: 'var(--bg-subtle)' }}
-    >
-      <img
-        src={img.src}
-        alt=""
-        width={44}
-        height={44}
-        loading="lazy"
-        decoding="async"
-        onError={e => {
-          if (img.fallback && e.currentTarget.src !== new URL(img.fallback, window.location.origin).href) {
-            e.currentTarget.src = img.fallback;
-            e.currentTarget.style.transform = '';
-            e.currentTarget.style.objectPosition = '';
-          }
-        }}
-        className="h-full w-full object-cover"
-        style={
-          img.crop
-            ? {
-                objectPosition: `${img.crop.x}% ${img.crop.y}%`,
-                transform: img.crop.z !== 1 ? `scale(${img.crop.z})` : undefined,
-              }
-            : undefined
-        }
-      />
-    </span>
-  );
-};
+const SearchThumb: React.FC<{ recipe: Recipe }> = ({ recipe }) => (
+  <span
+    className="relative block h-11 w-11 shrink-0 overflow-hidden rounded-[10px] border p-0.5"
+    style={{ borderColor: 'var(--hairline)', background: 'var(--surface-muted)' }}
+  >
+    <DishImage recipe={recipe} alt="" />
+  </span>
+);
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
