@@ -17,6 +17,7 @@ import {
 import { buildIngredientSections, fmtClock, fmtDuration, scaleIngredientParts } from '../lib/scaling';
 import { classifyAction, FoodIcon } from './Icons';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
+import { DishImage } from './DishImage';
 import { RecipeVideoPanel } from './RecipeVideoPanel';
 import { fmtTimestamp } from '../lib/videoImport';
 import { enrichRecipe } from '../lib/planner';
@@ -446,12 +447,19 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           />
         </div>
 
-        {/* Row 1: Clean Editorial Title (+ compact Neon Emblem for drinks) + Standardized Pill Toggle */}
+        {/* Row 1: Dish One-Line Artwork + Editorial Title & Metadata + Standardized Pill Toggle */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2.5 border-b px-3.5 pt-3.5 pb-3 sm:gap-4 sm:px-7 sm:pt-6 sm:pb-5"
+          className="flex flex-wrap items-center justify-between gap-3 border-b px-3.5 pt-3.5 pb-3 sm:gap-5 sm:px-7 sm:pt-6 sm:pb-5"
           style={{ borderColor: 'var(--hairline)' }}
         >
-          <div className="min-w-0 flex-[1_1_220px] sm:flex-[1_1_320px]">
+          <div className="flex min-w-0 flex-[1_1_240px] items-center gap-3.5 sm:flex-[1_1_360px] sm:gap-5">
+            <div
+              data-testid="recipe-hero-image"
+              className="relative h-[82px] w-[82px] shrink-0 overflow-hidden rounded-[18px] border p-1 sm:h-[116px] sm:w-[116px] sm:rounded-[22px] sm:p-1.5"
+              style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+            >
+              <DishImage recipe={recipe} eager />
+            </div>
             <div className="min-w-0 flex-1">
               <div className="mb-0.5 text-[11px] font-bold tracking-[0.04em] uppercase sm:mb-1 sm:text-[12px]" style={{ color: 'var(--accent)' }}>
                 {(recipe.collections || ['Cookbook']).join(' · ')}
