@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
+  ArrowRight,
   RefreshCw,
   Check,
   Clock,
@@ -157,6 +158,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const [selectedPill, setSelectedPill] = useState<string>('All');
   const [swapTarget, setSwapTarget] = useState<{ day: DayKey; slotType: MealSlotType } | null>(null);
+  const [actionTarget, setActionTarget] = useState<{ day: DayKey; slotType: MealSlotType } | null>(null);
+  const [pressingKey, setPressingKey] = useState<string | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+  const pressStartRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    pressStartRef.current = null;
+    setPressingKey(null);
+  };
+
+  useEffect(() => () => clearLongPress(), []);
+
+  useEffect(() => {
+    if (!actionTarget) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActionTarget(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [actionTarget]);
 
   const inWeekSlugs = useMemo(() => {
     const s = new Set<string>();
@@ -230,12 +256,61 @@ export const HomeView: React.FC<HomeViewProps> = ({
     const isOfficeLunchSlot = slotType === 'lunch' && settings.officeDays.includes(day);
     const Icon = slotType === 'morning' ? MorningIcon : slotType === 'lunch' ? LunchIcon : DinnerIcon;
 
+    const rowKey = `${day}:${slotType}`;
+    const isPressing = pressingKey === rowKey;
+
+    const startLongPress = (e: React.PointerEvent) => {
+      // Only activate press-and-hold menu on touch/pen or viewports below lg (mobile & foldable screens)
+      if (e.pointerType === 'mouse' && window.innerWidth >= 1024) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      clearLongPress();
+      pressStartRef.current = { x: e.clientX, y: e.clientY };
+      setPressingKey(rowKey);
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTimerRef.current = null;
+        pressStartRef.current = null;
+        suppressClickRef.current = true;
+        setPressingKey(null);
+        try {
+          navigator.vibrate?.(18);
+        } catch {
+          // ignore on unsupported browsers
+        }
+        setActionTarget({ day, slotType });
+      }, 420);
+    };
+
+    const moveLongPress = (e: React.PointerEvent) => {
+      const start = pressStartRef.current;
+      if (!start) return;
+      if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
+        clearLongPress();
+      }
+    };
+
     return (
       <div key={slotType} className="py-1" style={{ borderColor: 'var(--hairline)' }}>
         <div
           role="link"
           tabIndex={0}
+          onPointerDown={startLongPress}
+          onPointerMove={moveLongPress}
+          onPointerUp={clearLongPress}
+          onPointerCancel={clearLongPress}
+          onPointerLeave={clearLongPress}
+          onContextMenu={e => {
+            if (window.innerWidth < 1024) {
+              e.preventDefault();
+              clearLongPress();
+              suppressClickRef.current = true;
+              setActionTarget({ day, slotType });
+            }
+          }}
           onClick={() => {
+            if (suppressClickRef.current) {
+              suppressClickRef.current = false;
+              return;
+            }
             if (recipe) onOpenRecipe(recipe.slug);
             else setSwapTarget({ day, slotType });
           }}
@@ -246,7 +321,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               else setSwapTarget({ day, slotType });
             }
           }}
-          className="group -mx-1.5 flex cursor-pointer items-center gap-3 rounded-2xl px-1.5 py-2.5 transition-colors hover:bg-black/[0.025] dark:hover:bg-white/[0.03] sm:gap-3.5 md:py-3"
+          style={{
+            WebkitTouchCallout: 'none',
+            transform: isPressing ? 'scale(0.985)' : undefined,
+            background: isPressing ? 'var(--surface-muted)' : undefined,
+          }}
+          className="group -mx-1.5 flex cursor-pointer touch-manipulation select-none items-center gap-3 rounded-2xl px-1.5 py-2.5 transition-[transform,background-color] duration-150 hover:bg-black/[0.025] dark:hover:bg-white/[0.03] sm:gap-3.5 md:py-3"
         >
           {/* Recipe Photo (or quiet empty slot square) */}
           {recipe ? (
@@ -344,10 +424,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </span>
               )}
 
-              {/* Labeled Shef's Kitchen Action Pills */}
+              {/* Inline Action Pills on Desktop; Mobile/Foldable uses native Press & Hold Action Sheet */}
               <div
-                className="flex flex-wrap items-center gap-2"
+                className="hidden flex-wrap items-center gap-2 lg:flex"
                 onClick={e => e.stopPropagation()}
+                onPointerDown={e => e.stopPropagation()}
               >
                 {recipe && onToggleCart && (
                   <button
@@ -433,7 +514,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="space-y-5">
         <PageHeader
           title={plan.weekOffset === 0 ? 'This week' : plan.weekOffset === 1 ? 'Next week' : getWeekDateLabel(plan.weekOffset)}
-          subtitle={getWeekDateLabel(plan.weekOffset)}
+          subtitle={
+            <span>
+              {getWeekDateLabel(plan.weekOffset)}
+              <span className="lg:hidden"> · Hold any meal for options</span>
+            </span>
+          }
           actions={
             <>
               {onOpenSwipe && (
@@ -584,6 +670,183 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         )}
       </section>
+
+      {/* Mobile / Foldable Press-and-Hold Meal Action Sheet */}
+      <AnimatePresence>
+        {actionTarget && (() => {
+          const dayObj = plan.days.find(d => d.day === actionTarget.day);
+          const slot = dayObj?.slots[actionTarget.slotType];
+          const recipe = slot?.recipeSlug ? bySlug[slot.recipeSlug] : undefined;
+          const label = recipe ? recipe.title : slot?.freeText || '';
+          const isCooked = slot?.status === 'cooked';
+          const inCart = recipe ? (cartSlugs?.has(recipe.slug) ?? false) : false;
+          const slotLabel = actionTarget.slotType === 'morning' ? 'Morning' : actionTarget.slotType === 'lunch' ? 'Lunch' : 'Dinner';
+
+          return (
+            <motion.div
+              key="meal-action-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={() => setActionTarget(null)}
+              className="fixed inset-0 z-50 flex items-end justify-center p-2.5 sm:p-4"
+              style={{ background: 'var(--backdrop)', backdropFilter: 'blur(6px)' }}
+            >
+              <motion.div
+                key="meal-action-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Options for ${label || slotLabel}`}
+                initial={{ y: 36, opacity: 0, scale: 0.98 }}
+                animate={{ y: 0, opacity: 1, scale: 1 }}
+                exit={{ y: 28, opacity: 0, scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                onClick={e => e.stopPropagation()}
+                className="w-full max-w-[440px] overflow-hidden rounded-[26px] border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+                style={{
+                  background: 'var(--surface-raised)',
+                  borderColor: 'var(--hairline-strong)',
+                  boxShadow: 'var(--shadow-card)',
+                }}
+              >
+                {/* Grab handle */}
+                <div className="mx-auto mb-3 h-1 w-9 rounded-full" style={{ background: 'var(--hairline-strong)' }} />
+
+                {/* Meal summary header */}
+                <div className="mb-3.5 flex items-center gap-3 border-b pb-3.5" style={{ borderColor: 'var(--hairline)' }}>
+                  {recipe && (
+                    <div
+                      className="h-12 w-12 shrink-0 overflow-hidden rounded-xl"
+                      style={{ background: 'var(--surface-muted)' }}
+                    >
+                      <DishImage recipe={recipe} />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-bold tracking-[0.08em] uppercase" style={{ color: 'var(--ink-3)' }}>
+                      {FULL_DAY_NAME[actionTarget.day]} · {slotLabel}
+                    </div>
+                    <div className="truncate text-[16px] font-extrabold tracking-[-0.015em]" style={{ color: 'var(--ink)' }}>
+                      {label || `Empty ${slotLabel.toLowerCase()} slot`}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActionTarget(null)}
+                    aria-label="Close options"
+                    className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border bg-transparent active:scale-95"
+                    style={{ borderColor: 'var(--hairline-strong)', color: 'var(--ink-2)' }}
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Tactile 48px+ action rows */}
+                <div className="flex flex-col gap-2">
+                  {recipe && onToggleCart && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onToggleCart(recipe.slug);
+                        setActionTarget(null);
+                      }}
+                      className="flex min-h-[48px] w-full cursor-pointer items-center justify-between rounded-2xl border px-4 text-[14.5px] font-bold transition-transform active:scale-[0.98]"
+                      style={{
+                        background: inCart ? 'var(--herb-soft)' : 'var(--surface)',
+                        borderColor: inCart ? 'var(--herb-border)' : 'var(--hairline-strong)',
+                        color: inCart ? 'var(--herb-deep)' : 'var(--ink)',
+                      }}
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <ShoppingBasket className="h-4 w-4" />
+                        {inCart ? 'In cart (tap to remove)' : 'Add to cart'}
+                      </span>
+                      {inCart && <Check className="h-4 w-4" />}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const target = actionTarget;
+                      setActionTarget(null);
+                      setSwapTarget(target);
+                    }}
+                    className="flex min-h-[48px] w-full cursor-pointer items-center justify-between rounded-2xl border px-4 text-[14.5px] font-bold transition-transform active:scale-[0.98]"
+                    style={{
+                      background: 'var(--surface)',
+                      borderColor: 'var(--hairline-strong)',
+                      color: 'var(--ink)',
+                    }}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <RefreshCw className="h-4 w-4" />
+                      {label ? 'Swap meal' : 'Choose meal'}
+                    </span>
+                    <ArrowRight className="h-4 w-4 opacity-45" />
+                  </button>
+
+                  {label && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSetSlotStatus(actionTarget.day, actionTarget.slotType, isCooked ? 'planned' : 'cooked');
+                        setActionTarget(null);
+                      }}
+                      className="flex min-h-[48px] w-full cursor-pointer items-center justify-between rounded-2xl border px-4 text-[14.5px] font-bold transition-transform active:scale-[0.98]"
+                      style={{
+                        background: isCooked ? 'var(--herb-solid)' : 'var(--surface)',
+                        borderColor: isCooked ? 'var(--herb-solid)' : 'var(--hairline-strong)',
+                        color: isCooked ? 'var(--on-herb)' : 'var(--ink)',
+                      }}
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <Check className="h-4 w-4" />
+                        {isCooked ? 'Cooked (tap to undo)' : 'Mark as Done'}
+                      </span>
+                    </button>
+                  )}
+
+                  {recipe && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionTarget(null);
+                        onOpenRecipe(recipe.slug);
+                      }}
+                      className="flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-2xl border px-4 text-[13.5px] font-semibold transition-transform active:scale-[0.98]"
+                      style={{
+                        background: 'transparent',
+                        borderColor: 'var(--hairline)',
+                        color: 'var(--ink-2)',
+                      }}
+                    >
+                      <span>Open recipe card</span>
+                      <ArrowRight className="h-3.5 w-3.5 opacity-55" />
+                    </button>
+                  )}
+
+                  {label && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSwapSlot(actionTarget.day, actionTarget.slotType, undefined, '');
+                        setActionTarget(null);
+                      }}
+                      className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-0 bg-transparent px-4 text-[13.5px] font-bold transition-transform active:scale-[0.98]"
+                      style={{ color: '#DC2626' }}
+                    >
+                      <X className="h-4 w-4" />
+                      Remove from plan
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {(() => {
         const dayObj = swapTarget ? plan.days.find(d => d.day === swapTarget.day) : null;
