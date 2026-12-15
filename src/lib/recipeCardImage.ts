@@ -73,20 +73,32 @@ export function buildFallbackCardSvg(recipe: Recipe): string {
   const servesH = 44;
   const headerBottom = margin + titleH + servesH;
 
-  // Measure each ingredient row
+  // Measure each ingredient row, ensuring single-row flowchart cells never clip labels or timer pills
+  const minSingleRowH = new Map<number, number>();
+  const labelMaxChars = Math.max(10, Math.floor((actualStepColW - 20) / 8.8));
+  recipe.cells.forEach((cell, idx) => {
+    const sp = spans[idx];
+    if (!sp || cell.full || sp[0] !== sp[1]) return;
+    const labelLines = wrapText(cell.label, labelMaxChars).length;
+    const needed = labelLines * 22 + (cell.timer ? 34 : 0) + 22;
+    const cur = minSingleRowH.get(sp[0]) || 0;
+    if (needed > cur) minSingleRowH.set(sp[0], needed);
+  });
+
   const rowTops: number[] = [];
   const rowHeights: number[] = [];
   const rowWrapped: string[][] = [];
   let y = headerBottom;
 
-  for (const line of recipe.lines) {
+  recipe.lines.forEach((line, idx) => {
     rowTops.push(y);
     const wrapped = wrapText(line.t, line.h ? 32 : 35);
     rowWrapped.push(wrapped);
-    const h = line.h ? 40 : Math.max(46, wrapped.length * 28 + 18);
+    const baseH = line.h ? 40 : Math.max(46, wrapped.length * 28 + 18);
+    const h = Math.max(baseH, minSingleRowH.get(idx) || 0);
     rowHeights.push(h);
     y += h;
-  }
+  });
 
   const gridBottom = y;
 
