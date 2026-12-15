@@ -11,6 +11,7 @@ const AISLES = [
   'Oils, Sauces & Condiments',
   'Bakery & Snacks',
   'Nuts & Sweeteners',
+  'Bar & Drinks',
   'Other',
 ] as const;
 

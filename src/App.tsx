@@ -130,7 +130,8 @@ export const App: React.FC = () => {
     if (saved && typeof saved === 'object') {
       const normalized: Record<string, boolean> = {};
       for (const [k, v] of Object.entries(saved as Record<string, boolean>)) {
-        const nk = canonicalName(k) || k;
+        const nk = canonicalName(k);
+        if (!nk) continue;
         normalized[nk] = Boolean(normalized[nk] || v);
       }
       return normalized;
@@ -207,7 +208,8 @@ export const App: React.FC = () => {
         if (raw.kitchenStock && typeof raw.kitchenStock === 'object') {
           const normalized: Record<string, boolean> = {};
           for (const [k, v] of Object.entries(raw.kitchenStock as Record<string, boolean>)) {
-            const nk = canonicalName(k) || k;
+            const nk = canonicalName(k);
+            if (!nk) continue;
             normalized[nk] = Boolean(normalized[nk] || v);
           }
           setKitchenStock(normalized);

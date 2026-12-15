@@ -15,6 +15,7 @@ export type Aisle =
   | 'Oils, Sauces & Condiments'
   | 'Bakery & Snacks'
   | 'Nuts & Sweeteners'
+  | 'Bar & Drinks'
   | 'Other';
 
 export const AISLES: Aisle[] = [
@@ -26,6 +27,7 @@ export const AISLES: Aisle[] = [
   'Oils, Sauces & Condiments',
   'Bakery & Snacks',
   'Nuts & Sweeteners',
+  'Bar & Drinks',
   'Other',
 ];
 
@@ -74,21 +76,21 @@ export function defaultStoreFor(key: string): GroceryStore {
   return 'trader-joes';
 }
 
-/** Same ingredient, different words → one American / Western canonical name (zero Indian/Western duplicates!) */
+/** Same ingredient, different words / spellings → one clean American / Western canonical name */
 const SYNONYMS: Array<[RegExp, string]> = [
-  // Produce & Herbs — Indian / British → American / Western
+  // Produce & Herbs — Indian / British / Variants → American / Western
   [/^(brinjals?|baingan|kathirikai|vankaya|aubergines?|eggplants?|baby eggplants?|indian eggplants?)$/, 'eggplant'],
-  [/^(fresh )?(coriander|cilantro|dhania|dhaniya|kothamalli)( leaves| sprigs?| sprig)?$|^chopped coriander$|^fresh coriander$|^packed fresh coriander$/, 'cilantro'],
-  [/^(capsicums?|shimla mirch|bell peppers?|green bell pepper|red bell pepper|yellow bell pepper|sweet pepper)$/, 'bell pepper'],
+  [/^(fresh |micro )?(coriander|cilantro|dhania|dhaniya|kothamalli)( leaves| sprigs?| sprig)?$|^chopped coriander$|^fresh coriander$|^packed fresh coriander$/, 'cilantro'],
+  [/^(capsicums?|green capsicum|red capsicum|yellow capsicum|shimla mirch|bell peppers?|green bell pepper|red bell pepper|yellow bell pepper|sweet pepper)$/, 'bell pepper'],
   [/^(bhindi|bhendi|lady'?s? ?fingers?|okras?)$/, 'okra'],
-  [/^(spring onions?|scallions?|green onions?)( bulb| white| green| greens)?s?$/, 'scallions'],
+  [/^(green )?(spring onions?|scallions?|green onions?)( bulb| white| green| greens)?s?$/, 'scallions'],
   [/^(palak|spinach|baby spinach)$/, 'spinach'],
   [/^(matar|mutter|green peas|peas|frozen peas)$/, 'green peas'],
-  [/^(aloo|alu|potatoes?|boiled potatoes?|baby potatoes?)$/, 'potato'],
-  [/^(gobi|gobhi|cauliflower)$/, 'cauliflower'],
-  [/^(pyaz|pyaaz|onions?|chopped onion|finely chopped onion|red onions?|yellow onions?)$/, 'onion'],
+  [/^(aloo|alu|potatoes?|boiled potatoes?|baby potatoes?|raw potatoes?|floury potatoes?|waxy potatoes?|truffle potatoes?)$/, 'potato'],
+  [/^(gobi|gobhi|cauliflower( head)?)$/, 'cauliflower'],
+  [/^(pyaz|pyaaz|onions?|chopped onion|finely chopped onion|red onions?|yellow onions?|white onions?)$/, 'onion'],
   [/^(tamatar|tomatoes?|chopped tomatoes?|diced tomato(es)?|ripe tomatoes?|red tomato)$/, 'tomato'],
-  [/^(adrak|ginger|grated (fresh )?ginger|fresh ginger)$/, 'ginger'],
+  [/^(adrak|ginger|grated (fresh )?ginger|fresh ginger|ginger julienne)$/, 'ginger'],
   [/^(lahsun|lasun|garlic( cloves?)?)$/, 'garlic'],
   [/^(pudina|mint|mint leaves|fresh mint|chopped fresh mint|each chopped fresh mint)$/, 'mint'],
   [/^(courgettes?|zucchinis?)$/, 'zucchini'],
@@ -98,112 +100,259 @@ const SYNONYMS: Array<[RegExp, string]> = [
   [/^(turai|tori|ridge gourd)$/, 'ridge gourd'],
   [/^(tindora|ivy gourd)$/, 'ivy gourd'],
   [/^(mooli|daikon|daikon radish|white radish)$/, 'daikon radish'],
-  [/^(kaddu|pumpkin)$/, 'pumpkin'],
-  [/^(gajar|carrots?)$/, 'carrot'],
+  [/^(kaddu|green pumpkin|pumpkin)$/, 'pumpkin'],
+  [/^(gajar|red carrot|carrots?)$/, 'carrot'],
   [/^(patta gobi|band gobi|cabbage)$/, 'cabbage'],
-  [/^(hari mirch|green chill?ies?|green chill?i|fresh green chill?ies?|green chili peppers?)$/, 'green chili'],
-  [/^(dried |dry )?(kashmiri )?red chill?ies?$|^dried red chill?i$|^red chili pepper$/, 'dried red chili'],
+  [/^(hari mirch|(?:slit )?(?:fresh )?green chili(?:es|s| peppers?)?)$/, 'green chili'],
+  [/^(?:dried |dry )?(?:kashmiri |byadgi |guntur )?red chili(?:es|s| pepper)?$|^byadgi (?:dried )?red chili$|^guntur red chili$|^kashmiri dried red chili$|^dried kashmiri red chili$/, 'dried red chili'],
+  [/^bird'?s? eye chili$/, "bird's eye chili"],
+  [/^(chili|chili pepper|red chili)$/, 'red chili'],
+  [/^(jalapeno|jalapeño)s?$/, 'jalapeño'],
+  [/^serrano( pepper)?$/, 'serrano pepper'],
+  [/^ancho( chili)?$/, 'dried ancho chili'],
+  [/^guajillo( chili)?$/, 'dried guajillo chili'],
   [/^(beetroots?|beets?)$/, 'beet'],
   [/^(french beans|haricots verts|green beans)$/, 'green beans'],
+  [/^brussels? sprouts?$/, 'brussels sprouts'],
   [/^(methi leaves|fresh fenugreek leaves|fenugreek leaves)$/, 'fenugreek leaves'],
-  [/^(lemon juice|fresh lemon juice|lemons?|nimbu)$/, 'lemon'],
-  [/^(lime juice|limes?)$/, 'lime'],
+  [/^(lemon juice|fresh lemon juice|lemons?|nimbu|lemon slice|lemon wheel|lemon zest)$/, 'lemon'],
+  [/^(lime juice|limes?|lime zest)$/, 'lime'],
+  [/^(green |honeycrisp )?apples?$/, 'apple'],
+  [/^pears?( of any kind)?$/, 'pear'],
   [/^(basil|basil leaves|fresh basil)$/, 'basil'],
-  [/^thai basil leaves$/, 'thai basil'],
+  [/^thai basil( leaves)?$/, 'thai basil'],
   [/^(parsley|chopped (fresh )?parsley|fresh parsley|packed fresh parsley)$/, 'parsley'],
   [/^(dill|chopped fresh dill|fresh dill( fronds)?|dill fronds?)$/, 'dill'],
+  [/^(thyme|thyme leaves)$/, 'thyme'],
+  [/^(sage|sage leaves)$/, 'sage'],
+  [/^chives?$/, 'chives'],
+  [/^celery( leaves)?$/, 'celery'],
   [/^(curry leaves|curry leaf|kadi patta|kariveppilai)$/, 'curry leaves'],
-  [/^pomegranate( arils?| seeds)?$/, 'pomegranate'],
+  [/^pomegranate( arils?| seeds| pearls?)?$/, 'pomegranate'],
+  [/^mango( cubes?)?$/, 'mango'],
+  [/^(alphonso )?mango (pulp|puree)$/, 'mango puree'],
+  [/^passion ?fruit puree$/, 'passion fruit puree'],
+  [/^(bagged coleslaw|coleslaw mix)$/, 'coleslaw mix'],
+  [/^(romaine heart|romaine lettuce)$/, 'romaine lettuce'],
+  [/^lettuce( leaves)?$/, 'lettuce'],
+  [/^fennel( bulb)?$/, 'fennel bulb'],
+  [/^globe artichoke$/, 'artichoke'],
+  [/^artichoke hearts?$/, 'artichoke hearts'],
+  [/^portobello mushroom( cap)?$/, 'portobello mushroom'],
+  [/^lion'?s? mane mushroom$/, "lion's mane mushroom"],
+  [/^(raw|young) jackfruit$/, 'young jackfruit'],
+  [/^barberr(y|ies)$/, 'barberries'],
+  [/^blackberr(y|ies)$/, 'blackberries'],
+  [/^blueberr(y|ies)$/, 'blueberries'],
+  [/^cherr(y|ies)$/, 'cherries'],
+  [/^dried cherr(y|ies)$/, 'dried cherries'],
+  [/^currants?$/, 'currants'],
+  [/^goji berr(y|ies)$/, 'goji berries'],
+  [/^capers?$/, 'capers'],
+  [/^olives?$/, 'olives'],
+  [/^kalamata olives?$/, 'kalamata olives'],
+  [/^(medium-firm |firm |extra-firm )?tofu$/, 'tofu'],
+  [/^silken tofu( block)?$/, 'silken tofu'],
+  [/^tender coconut( malai)?$/, 'young coconut'],
 
-  // Dairy & Fats — Indian / British → American / Western
-  [/^(plain )?(whole-milk |full-fat )?(curd|dahi|yog(h)?urt)$/, 'yogurt'],
-  [/^greek yog(h)?urt$|^hung curd$/, 'greek yogurt'],
+  // Dairy, Eggs, Proteins & Fats — Indian / British → American / Western
+  [/^(plain )?(whole-milk |full-fat |milk )?(curd|dahi|yogurt)$/, 'yogurt'],
+  [/^greek yogurt$|^hung curd$/, 'greek yogurt'],
   [/^(malai|fresh cream|cream|heavy cream|double cream|whipping cream)$/, 'heavy cream'],
   [/^(paneer|firm paneer|low-fat paneer|cottage cheese)$/, 'paneer'],
   [/^(melted |white )?butter$/, 'butter'],
   [/^(ghee|desi ghee|clarified butter)$/, 'ghee'],
-  [/^parmesan cheese$/, 'parmesan'],
-  [/^mozzarella cheese$/, 'mozzarella'],
-  [/^(eggs?)$/, 'egg'],
+  [/^(shaved )?parmesan( cheese| rind)?$/, 'parmesan'],
+  [/^mozzarella( cheese)?$/, 'mozzarella'],
+  [/^ricotta( cheese)?$/, 'ricotta'],
+  [/^gouda( cheese)?$/, 'gouda'],
+  [/^crumbled feta$/, 'feta'],
+  [/^(cheese slice|processed cheese)$/, 'american cheese'],
+  [/^boursin( cheese)?$/, 'boursin cheese'],
+  [/^(beaten |soft-boiled )?eggs?( beaten| white| yolk)?$/, 'egg'],
+  [/^unsweetened almond milk$/, 'almond milk'],
+  [/^mawa$/, 'khoya'],
+  [/^(nova lox|smoked salmon)$/, 'smoked salmon'],
+  [/^impossible ground$/, 'plant-based ground'],
+  [/^vegetarian pepperoni( slice)?$/, 'plant-based pepperoni'],
   [/^(extra[- ]virgin |virgin |good )?olive oil$/, 'olive oil'],
-  [/^(neutral |cooking |vegetable |sunflower |refined )?oil$/, 'cooking oil'],
+  [/^refined avocado oil$/, 'avocado oil'],
+  [/^groundnut oil$/, 'peanut oil'],
+  [/^(neutral |cooking |vegetable |sunflower |refined |hot )?oil$/, 'cooking oil'],
 
-  // Spices & Masalas — Indian → American / Western where equivalent exists
+  // Spices & Masalas — Unified American spellings, zero duplicates
   [/^(hing|asafoetida|asafetida)$/, 'asafoetida'],
   [/^(kasuri|kasturi) methi( powder)?$|^dry fenugreek leaves$|^dried fenugreek leaves$/, 'dried fenugreek leaves'],
   [/^(methi seeds?|fenugreek seeds?)$/, 'fenugreek seeds'],
   [/^(jeera|cumin)( seeds?)?$/, 'cumin seeds'],
+  [/^(shah zeera|shahi jeera|black cumin( seeds?)?)$/, 'black cumin seeds'],
   [/^(ground cumin|cumin powder|roasted cumin powder|jeera powder)$/, 'cumin powder'],
   [/^(ground coriander|coriander powder|dhania powder|dhaniya powder)$/, 'coriander powder'],
   [/^(haldi|turmeric)( powder)?$/, 'turmeric'],
-  [/^(kashmiri )?(red )?chill?i powder$|^kashmiri red chill?i powder$|^red chili powder$|^lal mirch( powder)?$/, 'red chili powder'],
+  [/^(kashmiri )?(red )?chili powder$|^lal mirch( powder)?$/, 'red chili powder'],
+  [/^(?:red )?(?:chili|pepper) flakes$/, 'red pepper flakes'],
   [/^(amchur|amchoor)( powder)?$|^dry mango powder$|^mango powder$/, 'mango powder'],
+  [/^(anardana|dry pomegranate seeds?) powder$/, 'pomegranate powder'],
   [/^(ajwain|carom seeds?)$/, 'carom seeds'],
   [/^(saunf|fennel seeds?)$/, 'fennel seeds'],
-  [/^(rai|sarson|mustard seeds?)$/, 'mustard seeds'],
-  [/^(elaichi|cardamom|green cardamom|cardamom powder|ground cardamom)$/, 'cardamom'],
+  [/^(rai|sarson|(?:yellow |black )?mustard seeds?)$/, 'mustard seeds'],
+  [/^(elaichi|cardamom|green cardamom|cardamom powder|ground cardamom|green cardamom powder)$/, 'cardamom'],
   [/^(dalchini|cinnamon|ground cinnamon|cinnamon stick)$/, 'cinnamon'],
   [/^(laung|cloves?)$/, 'cloves'],
+  [/^(blade mace|mace blade|mace)$/, 'mace'],
   [/^(tej patta|bay leaf|bay leaves)$/, 'bay leaf'],
   [/^(kalonji|nigella seeds?)$/, 'nigella seeds'],
-  [/^(til|sesame seeds?)$/, 'sesame seeds'],
-  [/^(imli|tamarind)$/, 'tamarind'],
+  [/^(til|(?:white )?sesame seeds?)$/, 'sesame seeds'],
   [/^(black pepper|freshly ground black pepper|black pepper powder|ground black pepper|pepper|kali mirch)$/, 'black pepper'],
+  [/^black peppercorns?$/, 'black peppercorns'],
+  [/^white pepper( powder|corns?)?$/, 'white pepper'],
+  [/^sichuan pepper(corn)?s?$/, 'sichuan peppercorns'],
+  [/^(kabab chini|tail pepper)$/, 'cubeb pepper'],
   [/^(salt|fine salt|kosher salt|flaky salt|sea salt|namak)$/, 'salt'],
   [/^(kala namak|black salt)$/, 'black salt'],
+  [/^(sendha namak|rock salt)$/, 'rock salt'],
+  [/^(homemade )?garam masala( powder)?$/, 'garam masala'],
+  [/^(magic )?chaat masala$/, 'chaat masala'],
+  [/^(mdh )?pav bhaji masala$/, 'pav bhaji masala'],
+  [/^paprika( powder)?$/, 'paprika'],
+  [/^everything[- ]bagel (spice|seasoning)$/, 'everything bagel seasoning'],
+  [/^(dried )?oregano$/, 'dried oregano'],
+  [/^dried italian herbs?$/, 'italian seasoning'],
+  [/^dried (?:edible )?rose petals?$/, 'dried rose petals'],
+  [/^organic yellow food color$/, 'yellow food coloring'],
 
-  // Flours, Grains & Legumes — Indian → American / Western
+  // Flours, Grains, Pastas & Legumes
   [/^(cornflour|cornstarch|corn starch)$/, 'cornstarch'],
   [/^(maida|all-purpose flour|plain flour|refined flour|flour)$/, 'all-purpose flour'],
-  [/^(atta|whole wheat flour|whole wheat flour \(atta\)|chapati flour)$/, 'whole wheat flour'],
-  [/^(besan|gram flour|chickpea flour)$/, 'chickpea flour'],
+  [/^(atta|whole wheat flour|whole wheat flour \(atta\)|chapati flour|dry wheat flour|wheat flour)$/, 'whole wheat flour'],
+  [/^strong bread flour$/, 'bread flour'],
+  [/^(?:coarse )?(besan|gram flour|chickpea flour)$/, 'chickpea flour'],
   [/^(sooji|suji|rava|rawa|upma rawa|semolina|fine semolina|semolina \(rava\))$/, 'semolina'],
   [/^(poha|flattened rice|beaten rice)$/, 'flattened rice'],
   [/^(sabudana|tapioca pearls|sago)$/, 'tapioca pearls'],
   [/^(puffed rice|murmura|kurmura|mamra)$/, 'puffed rice'],
   [/^(rajma|red kidney beans?|kidney beans?)$/, 'kidney beans'],
-  [/^(kabuli chana|chole|garbanzo beans?|chickpeas?)$/, 'chickpeas'],
+  [/^(dried )?(kabuli chana|chole|garbanzo beans?|chickpeas?)$/, 'chickpeas'],
   [/^(kala chana|black chickpeas?)$/, 'black chickpeas'],
   [/^(green moong|whole moong|mung beans?)$/, 'mung beans'],
-  [/^white urad dal$/, 'urad dal'],
+  [/^cannellini( beans?)?$/, 'cannellini beans'],
+  [/^(toor|tur) dal$/, 'toor dal'],
+  [/^(white urad dal|urad gota|urad dal)$/, 'urad dal'],
+  [/^(yellow )?moong dal$/, 'moong dal'],
   [/^sona masuri rice$/, 'sona masoori rice'],
-  [/^tukda basmati rice$/, 'basmati rice'],
+  [/^(aged long-grain |tukda )?basmati rice$/, 'basmati rice'],
+  [/^raw rice$/, 'rice'],
+  [/^penne( pasta)?$/, 'penne pasta'],
+  [/^rigatoni( pasta)?$/, 'rigatoni pasta'],
+  [/^lasagna sheets?$/, 'lasagna noodles'],
 
-  // Sauces, Nuts & Sweeteners
+  // Oils, Sauces, Pastes & Condiments
   [/^(soy sauce|light soy sauce)$/, 'soy sauce'],
-  [/^(cashews?|cashew nuts?|kaju)$/, 'cashews'],
-  [/^(badam|almonds?)$/, 'almonds'],
-  [/^(slivered )?pistachio( powder)?$/, 'pistachio'],
+  [/^(reduced-fat )?coconut milk$/, 'coconut milk'],
+  [/^ginger[- ]garlic paste$/, 'ginger-garlic paste'],
+  [/^(vegetarian )?chili oil$/, 'chili oil'],
+  [/^hoisin( sauce)?$/, 'hoisin sauce'],
+  [/^marinara( sauce)?$/, 'marinara sauce'],
+  [/^(mayo|mayonnaise)$/, 'mayonnaise'],
+  [/^(tomato )?ketchup$/, 'ketchup'],
+  [/^tahini( paste)?$/, 'tahini'],
+  [/^crunchy peanut butter$/, 'peanut butter'],
+  [/^(imli|tamarind)( pulp| extract| juice)?$/, 'tamarind'],
+  [/^(sweet )?(tamarind|imli)( date)? chutney$|^(sweet|meethi) chutney$/, 'tamarind chutney'],
+  [/^(green )?(mint-coriander|coriander-mint|mint|hari) chutney$|^green chutney$/, 'green chutney'],
+  [/^(?:ml )?(?:strong |warm )?vegetable stock$/, 'vegetable stock'],
+  [/^vegetable (bouillon|stock) cube$/, 'vegetable bouillon'],
+  [/^rose ?water$/, 'rose water'],
+  [/^vanilla$/, 'vanilla extract'],
+
+  // Bakery & Snacks
+  [/^(crusty |sandwich |grain )?bread$/, 'bread'],
+  [/^sourdough( bread)?$/, 'sourdough bread'],
+  [/^danish rye bread$/, 'rye bread'],
+  [/^breadcrumbs mixed$/, 'breadcrumbs'],
+  [/^(sesame )?bagels?$/, 'bagels'],
+  [/^pav( bun)?$/, 'pav buns'],
+  [/^(tortillas?|tortilla wrap|flour wrap)$/, 'flour tortillas'],
+  [/^wonton (sheet|wrapper)s?$/, 'wonton wrappers'],
+  [/^shrak bread$/, 'flatbread'],
+  [/^chocolate cream biscuit$/, 'chocolate sandwich cookies'],
+  [/^sev$|^(thin |thick )?sev$/, 'sev'],
+  [/^(khasta )?kachoris?$/, 'kachori'],
+  [/^papdis?$/, 'papdi'],
+
+  // Nuts, Seeds & Sweeteners
+  [/^(broken )?(cashews?|cashew nuts?|kaju)$/, 'cashews'],
+  [/^(blanched )?(badam|almonds?)$/, 'almonds'],
+  [/^(slivered )?pistachios?( powder)?$/, 'pistachios'],
+  [/^pecans?( halve)?$/, 'pecans'],
+  [/^walnuts?( halve)?$/, 'walnuts'],
+  [/^(pepitas?|pumpkin seeds?)$/, 'pumpkin seeds'],
+  [/^(dried |medjool )?dates?$/, 'dates'],
+  [/^(golden )?raisins?$/, 'raisins'],
+  [/^(dry |desiccated )coconut$/, 'desiccated coconut'],
   [/^(gud|gur|jaggery)$/, 'jaggery'],
   [/^(castor|caster|white) sugar$/, 'sugar'],
-  [/^(icing sugar|confectioners'? sugar|powdered sugar)$/, 'powdered sugar'],
-  [/^tahini paste$/, 'tahini'],
-  [/^vanilla$/, 'vanilla extract'],
-  [/^(sweet )?(tamarind|imli)( date)?( chutney)?$|^(sweet|meethi) chutney$/, 'tamarind chutney'],
-  [/^(green )?(mint-coriander|coriander-mint|mint|hari) chutney$|^green chutney$/, 'green chutney'],
-  [/^sev$|^(thin |thick )?sev$/, 'sev'],
-  [/^(khasta )?kachori$/, 'kachori'],
-  [/^papdi$/, 'papdi'],
+  [/^(icing sugar|confectioners'? sugar|powdered sugar|boora)$/, 'powdered sugar'],
+  [/^(agave|agave syrup|herradura agave nectar)$/, 'agave syrup'],
+  [/^(sugar-free )?maple syrup$|^maple pearl$/, 'maple syrup'],
+
+  // Bar & Drinks — Strip boutique brand names & prep adjectives into buyable bottles/drinks
+  [/^(double |pulled )?espresso$/, 'espresso'],
+  [/^(strong |loose-leaf )?black tea$|^loose-leaf tea$/, 'black tea'],
+  [/^argyle vintage brut sparkling wine$/, 'sparkling wine'],
+  [/^brut prosecco$/, 'prosecco'],
+  [/^(empress 1908 |leopold'?s? |yu )?gin$/, 'gin'],
+  [/^jameson irish whiskey$/, 'irish whiskey'],
+  [/^kraken dark spiced rum$|^spiced rum$/, 'spiced rum'],
+  [/^aged dark rum$/, 'dark rum'],
+  [/^laphroaig scotch$/, 'scotch'],
+  [/^luxardo maraschino liqueur$/, 'maraschino liqueur'],
+  [/^(herradura )?(blanco tequila|tequila blanco)$/, 'blanco tequila'],
+  [/^dry sherry$/, 'sherry'],
+  [/^angostura bitters?$/, 'angostura bitters'],
+  [/^orange bitters?$/, 'orange bitters'],
+  [/^mol[eé] bitters?$/, 'mole bitters'],
+  [/^fire bitters?$/, 'spicy bitters'],
 ];
 
 const JUNK =
-  /^(water|ice|if required|optional|as needed|to taste|to .*|chopped|diced|cubed|crushed|grated|cooled.*|cold.*|drained|crumbled|halved.*|cut .*|in .*|added gradually|dry-roasted.*|flash-fried|soaked.*|seeds? (removed|scooped out)|separated.*|sieved.*|smashed|split.*|squeezed.*|strained.*|thawed.*|torn|unpeeled|wilted.*|rehydrated|slices?|pureed|small|large|black|white|green|red|yellow|fresh|or|palm|handful|pinch|each|per .*|masala|herbs?|whole spices?|beech|puy|seared|prepared.*|the .*|pan-fried.*|and|in|%.*|.*\bwater\b(?<!rose water).*|ice.*|slightly.*|rubbed|gravy|sauce|paste|spice|vegetable|th .*|cups? .*|liters? .*|litres? .*|g .*|kombu and|\d.*|cleaned|between palm|thoroughly .*|trimming|white roughly|zest|live charcoal.*|silken|milk infused|puree of .*|reserved .*|coriander stem|diagonally|slit lengthwise|head trimmed|stem trimmed|medium-thick|slab.*|slivered|sprinkle|rinsed .*|bloomed in .*|moisture blotted|green cut into .*|hung|degi|or oil)$/;
+  /^(water|ice|clear ice cube|little ice|little foam|foam|if required|if needed|optional|as needed|as binder|to taste|to .*|chopped|diced|cubed|crushed|grated|cooled.*|cold.*|drained|crumbled.*|halved.*|cut .*|in .*|added.*|dry-roasted.*|flash-fried|soaked.*|seeds? (removed|scooped out)|separated.*|sieved.*|smashed|split.*|squeezed.*|strained.*|thawed.*|torn|unpeeled|wilted.*|rehydrated|slices?|sliced|slit|shredded|minced|mixed|packed|paper-thin|seasoned|toasted|warmed|made|hard-boiled|horizontally|diagonally|pureed|small|large|black|white|green|red|yellow|fresh|or|or .*|for .*|from .*|palm|handful|pinch|each|per .*|masala|herbs?|whole spices?|beech|puy|seared|prepared.*|the .*|pan-fried.*|and|in|%.*|.*\bwater\b(?<!rose water).*|ice.*|slightly.*|rubbed|gravy|sauce|paste|spice|vegetable|th .*|cups? .*|liters? .*|litres? .*|g .*|kombu and|\d.*|cleaned|between palm|thoroughly .*|trimming|white roughly|zest|live charcoal.*|silken|milk infused|puree of .*|reserved .*|coriander (stem|root.*)|slit lengthwise|head trimmed|stem trimmed|tough stem trimmed|stem removed|stamen removed|casing removed|leaves torn|medium-thick|medium grind|slab.*|slivered|sprinkle|rinsed .*|bloomed in .*|moisture blotted|green cut into .*|green part blended|hung|degi|or oil|blitzed.*|cap sliced.*|stem cut.*|cook .*|dissolved.*|enough to cover|kept whole|worked into.*|stock reduced.*|rind only|pod|seeds|pickled or|juice of choice|steamed silky|beans|nuts|cheese|sweetener|aperitif|autumn vegetable|flavor syrup|cornstarch slurry|buttered sourdough toast|orange twist|wide orange peel|rosewater spritz|fried onion|fried garlic|fried onion paste|birista|lazzat-e-taam:?|peri peri french fry|chile vodka|citrus juice|garlic & green chili paste|ginger garlic green chili paste|ginger-garlic-chili paste|blackberry fig syrup|brown sugar apple syrup|clove syrup|demerara syrup|fig syrup|ginger syrup|honey syrup|jalapeño syrup|saffron-infused syrup|scarborough syrup|spiced honey syrup|spiced masala chai syrup|sweet potato syrup)$/;
+
+/** Reject obvious sentence fragments, homemade infusions, or non-buyable phrases even in future/custom recipes */
+const NON_BUYABLE_PHRASE_RE =
+  /(?:^for the |^or |^from \d|-infused\b|fat-washed\b|\bremoved$|\btrimmed$|\bsliced\b|\bblended$|\bto deep amber\b|\bin a small\b|\bto a glossy\b|\boff heat\b|\binto the mixture\b|\bof choice\b|\bstore-bought\b|[:&]|\d)/;
 
 const LEAD_NOISE =
-  /^(?:about |approx\.? |a |an |some |few |a few |big |large |small |generous |loose |heaped |lots? of |more |extra |half (?:a |an )?|one full bag of |package |thumb-sized piece of |lemon-sized (?:ball|piece) of |(?:juice|zest)(?: and (?:zest|juice))? of (?:[\d½¼¾⅓⅔⅛\/–-]+ )?)*(?:(?:big |large |small |generous )?(?:handfuls?|pinch(?:es)?|sprinkles?|dash(?:es)?|splash|knob|bunch(?:es)?|sprigs?|piece|sliver|swipe|squeeze|drizzle|cups?|tbsp|tsp|inch(?:es)?|g|kg|ml)(?: each)?(?: of)? )?/;
+  /^(?:about |approx\.? |a |an |some |few |a few |big |large |small |generous |loose |heaped |lots? of |more |extra |little |half (?:a |an )?|one full bag of |package |thumb-sized piece of |lemon-sized (?:ball |piece )?(?:of )?|(?:juice|zest)(?: and (?:zest|juice))? of (?:[\d½¼¾⅓⅔⅛\/–-]+ )?)*(?:(?:big |large |small |generous )?(?:handfuls?|pinch(?:es)?|sprinkles?|dash(?:es)?|splash|knob|bunch(?:es)?|sprigs?|piece|sliver|swipe|squeeze|drizzle|drops?|bar spoons?|box|tub|cups?|tbsp|tsp|inch(?:es)?|g|kg|ml)(?: each)?(?: of)? )?/;
 
 const ADJECTIVES =
   /^(?:(?:crisp|crispy|firm|chilled|fine|nylon|soft|tender(?! coconut)|fresh|freshly|ripe|warm|hot|cold|good|thick|thin|plain|full-fat|light|low-fat|whole|prepared|seared|marinated|whisked|pan-fried|salted|unsalted|roasted|toasted|charred|frozen|canned|shelled|mixed|finely|roughly|thinly|chopped|diced|minced|sliced|grated|crushed|ground|boiled|cooked|shredded|torn|sweet(?= corn)|spicy|baby|english|button|new|yellow(?= onion)|white(?= onion)|red(?= onion))\s+)+/;
 
-function singular(s: string): string {
+function normalizeSpelling(s: string): string {
   return s
-    .replace(/\b(\w+?)ies\b/g, (_, w) => `${w}y`)
-    .replace(/\b(tomato|potato|mango)es\b/g, '$1')
-    .replace(/\b(\w+[^s])s\b/g, (m, w) => (/(?:leave|pea|bean|noodle|oat|seed|chickpea|lentil|sprout|olive|crumb|chip|nut|flake|grape|cashew|molasse|hummu)$/.test(w) ? m : w))
-    .replace(/\bchilly\b/g, 'chilli');
+    .replace(/’/g, "'")
+    .replace(/\bchillies\b/g, 'chilies')
+    .replace(/\bchilli\b/g, 'chili')
+    .replace(/\bchilly\b/g, 'chili')
+    .replace(/\byoghurt\b/g, 'yogurt')
+    .replace(/\bcolour(ing)?\b/g, 'color$1')
+    .replace(/\bflavour(ed|ing)?\b/g, 'flavor$1')
+    .replace(/\bjalapenos?\b/g, 'jalapeño');
 }
 
-/** Clean an ingredient name into a canonical key, or null if it isn't something you'd buy. */
+function singular(s: string): string {
+  return s
+    .replace(/\b(\w+?)ies\b/g, (_, w) => (w === 'chil' ? 'chili' : `${w}y`))
+    .replace(/\b(tomato|potato|mango)es\b/g, '$1')
+    .replace(/(^|\s)([a-z]+[^suis])s\b/g, (m, pre, w) =>
+      /(?:leave|pea|bean|noodle|oat|seed|chickpea|lentil|sprout|olive|crumb|chip|nut|flake|grape|cashew|molasse|hummu|bitter|caper|chive|almond|walnut|pecan|pistachio|raisin|date|currant|berr|cherr|heart|bun|tortilla|wrapper|petal|peppercorn|bagel|cookie|frie)$/.test(w)
+        ? m
+        : `${pre}${w}`
+    )
+    .replace(/\bchil(ly|y)\b/g, 'chili');
+}
+
+/** Clean an ingredient name into a canonical buyable key, or null if it isn't something you'd buy. */
 export function canonicalName(raw: string): string | null {
   let n = raw.toLowerCase().trim();
   if (/[^\x00-\x7F½¼¾⅓⅔⅛éèñäöü'’–—]/.test(n)) return null; // non-Latin glosses (the English line is parsed too)
@@ -214,15 +363,17 @@ export function canonicalName(raw: string): string | null {
   n = n.replace(LEAD_NOISE, '');
   n = n.replace(/^[\d½¼¾⅓⅔⅛\/.\s–-]+/, '');
   n = n.split(/,| or | and | with | - | – | — | plus |\//)[0].trim();
+  n = normalizeSpelling(n);
   n = n.replace(ADJECTIVES, '');
   n = n.replace(/\s+(?:and|soaked in .*|under the .*|of any kind|to serve.*|for serving.*)$/, '').trim();
   n = n.replace(/\s+(to taste|as needed|optional|to garnish|for garnish|for frying|for greasing|per sandwich|finely|squeezed|wedges?|floret|florets|kernels?|cap|strands?|threads?|sticks?|pods?|cloves?(?= of)?)$/, '').trim();
-  if (/^cloves?$/.test(n)) n = 'clove';
+  if (/^cloves?$/.test(n)) n = 'cloves';
   if (!n || n.length < 2 || n.length > 36 || JUNK.test(n)) return null;
   for (const [re, canon] of SYNONYMS) if (re.test(n)) return canon;
   const s1 = singular(n);
   if (JUNK.test(s1)) return null;
   for (const [re, canon] of SYNONYMS) if (re.test(s1)) return canon;
+  if (NON_BUYABLE_PHRASE_RE.test(s1)) return null;
   return s1;
 }
 
@@ -231,16 +382,24 @@ export function displayName(key: string): string {
 }
 
 const AISLE_RULES: Array<[RegExp, Aisle]> = [
-  [/\b(bell pepper|capsicum|chill?i$|green chill?i|jalape|serrano|bird' eye|french beans|green beans|snow peas)\b/, 'Fruit & Veg'],
-  [/\b(seeds?)\b/, 'Spices & Masalas'],
-  [/\b(cilantro|coriander leaves|mint|basil|parsley|dill|curry leaves|chives|thyme|rosemary|sage|oregano leaves|lemongrass|kaffir|thai basil|microgreens|fenugreek leaves|herbs?)/, 'Herbs'],
-  [/\b(paneer|milk|curd|yogurt|cream|cheese|butter(?!nut)|ghee|egg(?!plant)|feta|mozzarella|parmesan|ricotta|halloumi|khoya|condensed|mascarpone|cheddar|gouda|mayonnaise)/, 'Dairy & Eggs'],
-  [/\b(powder|masala|seeds?|turmeric|hing|asafoetida|cardamom|cloves?|cinnamon|pepper(corn)?s?|salt|chaat|bay leaf|kasuri methi|dried fenugreek|saffron|nutmeg|mace|javitri|star anise|ajwain|carom|chill?i flakes|paprika|cayenne|oregano|za'atar|sumac|amchur|mango powder|fenugreek|dried red chill?i|byadgi|guntur|black pepper|garam|seasoning|spice)\b/, 'Spices & Masalas'],
-  [/\b(rice|dal|lentil|flour|atta|besan|chickpea flour|cornstarch|semolina|rava|poha|flattened rice|tapioca|oats?|millet|quinoa|pasta|penne|spaghetti|noodle|gnocchi|tortellini|couscous|bean|chickpea|rajma|chana|moong|mung|urad|toor|masoor|sabudana|vermicelli|jowar|bajra|ragi|sattu)/, 'Grains, Dals & Flours'],
-  [/\b(oil|sauce|vinegar|ketchup|chutney|green chutney|tamarind|paste|mustard|miso|tahini|stock|broth|wine|mirin|sriracha|hoisin|doubanjiang|gochujang|chill?i crisp|pesto|hummus|salsa|coconut milk)\b/, 'Oils, Sauces & Condiments'],
-  [/\b(bread|pav|bun|tortilla|bagel|pita|naan|roti|sev|papdi|puri|farsan|biscuit|cracker|lavash|filo|pastry|breadcrumb|kachori|chips|crisps|murmura|puffed rice)/, 'Bakery & Snacks'],
-  [/\b(cashew|almond|pistachio|walnut|peanut|nut|raisin|date|sugar|jaggery|honey|maple|chocolate|cocoa|coconut|sesame|desiccated)/, 'Nuts & Sweeteners'],
-  [/\b(onion|tomato|potato|garlic|ginger|chill?i|lemon|lime|carrot|pea|cabbage|cauliflower|broccoli|spinach|palak|capsicum|bell pepper|cucumber|mushroom|eggplant|brinjal|baingan|okra|bhindi|zucchini|pumpkin|corn|beet|radish|daikon|avocado|mango|banana|apple|pear|pineapple|pomegranate|berr|grape|celery|leek|kale|lettuce|arugula|rocket|sprout|tofu|edamame|gourd|melon|drumstick|jalape|shallot|scallion|spring onion|fruit|vegetable|greens|olive|asparagus|squash|sweet potato|yam|bean sprouts)/, 'Fruit & Veg'],
+  // 1. Oils, Vinegars, Sauces, Pastes, Condiments & Jarred Liquids (before Bar & Dairy so wine vinegar, apple cider vinegar, peanut butter & coconut milk land here!)
+  [/\b(vinegar|peanut butter|coconut milk|pomegranate molasses|tomato passata|tomato puree|oil|sauce|ketchup|chutney|tamarind|paste|mustard(?! seeds)|miso|tahini|stock|broth|bouillon|mirin|sriracha|hoisin|doubanjiang|gochujang|chili crisp|pesto|hummus|salsa|capers?|mayonnaise|balsamic glaze|olive brine|aquafaba|zhoug|kombu|nori|wakame|vanilla extract|peppermint extract|rose water|rose essence|kewra|raspberry jam|liquid jameed)\b/, 'Oils, Sauces & Condiments'],
+  // 2. Bar, Spirits, Mixers, Coffee & Tea
+  [/\b(vodka|gin|bourbon|whiskey|scotch|rum|tequila|mezcal|amaro|amaretto|aperol|cointreau|triple sec|vermouth|sherry|liqueur|prosecco|sparkling wine|red wine|white wine|wine|allspice dram|cocchi americano|bitter bianco|bitters?|club soda|ginger ale|apple cider|apple juice|cranberry juice|grapefruit juice|lychee juice|pear juice|pomegranate juice|simple syrup|pineapple shrub|espresso|coffee|black tea|matcha)\b/, 'Bar & Drinks'],
+  // 3. Dairy, Eggs & Plant Proteins (check oat milk, milk powder, almond milk before Grains/Spices!)
+  [/\b(oat milk|almond milk|milk powder|condensed milk|paneer|khoya|milk|curd|yogurt|cream|cheese(?! tortellini)|butter(?!nut| beans)|ghee|egg(?!plant)|feta|mozzarella|parmesan|ricotta|halloumi|mascarpone|cheddar|gouda|camembert|boursin|smoked salmon|plant-based|seitan)\b/, 'Dairy & Eggs'],
+  // 4. Bakery, Tortillas & Snacks (before Grains/Fruit so flour tortillas & corn tortillas land here!)
+  [/\b(tortillas?|bread|breadcrumbs?|pav|buns?|bagels?|baguette|focaccia|pita|naan|roti|flatbread|sev|papdi|puri|farsan|biscuit|cookies?|cracker|lavash|filo|pastry|kachori|chips|crisps|murmura|puffed rice|wonton|papad)\b/, 'Bakery & Snacks'],
+  // 5. Nuts, Seeds, Dried Fruit, Chocolate & Sweeteners (before Spices so cocoa powder & dark chocolate chips land here!)
+  [/\b(cocoa powder|dark chocolate|chocolate|cashews?|almonds?|pistachios?|walnuts?|pecans?|peanuts?|chestnuts?|pine nuts?|raisins?|currants?|barberries|dried cherries|dried figs?|goji berries|dates?|sugar|jaggery|honey|maple|agave|caramel syrup|coconut|desiccated|marshmallow)\b/, 'Nuts & Sweeteners'],
+  // 6. Spices, Masalas, Dried Herbs & Baking Leaveners (before Fresh Herbs/Fruit so dried basil/mint/thyme/red chili land here!)
+  [/\b(dried red chili|dried ancho chili|dried guajillo chili|dried fenugreek|dried basil|dried mint|dried thyme|dried oregano|dried culinary lavender|dried rose petals|powder|masala|seeds?|turmeric|hing|asafoetida|cardamom|cloves?|cinnamon|peppercorns?|black pepper|white pepper|cubeb pepper|aleppo pepper|cayenne|salt|chaat|bay leaf|kasuri methi|saffron|nutmeg|mace|javitri|star anise|ajwain|carom|pepper flakes|chili flakes|paprika|oregano|za'atar|sumac|amchur|fenugreek|garam|seasoning|spice|gochugaru|baking soda|baking powder|instant yeast|nutritional yeast|citric acid|msg|agar agar|yellow food coloring)\b/, 'Spices & Masalas'],
+  // 7. Fresh Herbs
+  [/\b(cilantro|coriander leaves|mint|basil|parsley|dill|curry leaves|chives?|thyme|rosemary|sage|lemongrass|kaffir|thai basil|microgreens|fenugreek leaves)\b/, 'Herbs'],
+  // 8. Fresh Fruit, Veg & Sprouts (before Grains so green beans, bean sprouts & green peas land here!)
+  [/\b(green beans|bean sprouts|green moong sprouts|green peas|snow peas|onion|tomato|potato|garlic|ginger|galangal|chili|jalapeño|serrano|bell pepper|lemon|lime|orange|carrot|cabbage|cauliflower|broccoli|brussels sprouts|spinach|kale|lettuce|arugula|radicchio|rapini|coleslaw|cucumber|mushroom|truffle|eggplant|okra|zucchini|pumpkin|squash|corn(?! flour|starch)|beet|radish|daikon|parsnip|kohlrabi|horseradish|avocado|mango|banana|apple|pear|pineapple|pomegranate|fig|blackberries|blueberries|cherries|strawberries|raspberries|grapes?|passion fruit|celery|leek|fennel bulb|artichoke|tofu|edamame|gourd|melon|drumstick|jackfruit|shallot|scallions?|olives?|asparagus|sweet potato|yam|candied ginger)\b/, 'Fruit & Veg'],
+  // 9. Grains, Dals, Flours, Dried Beans & Pastas
+  [/\b(butter beans|cheese tortellini|rice|dal|lentils?|flour|atta|besan|cornstarch|semolina|rava|poha|tapioca|oats?|millet|quinoa|farro|barley|pasta|penne|spaghetti|capellini|fettuccine|fusilli|linguine|mafaldine|rigatoni|tagliatelle|lasagna|noodles?|gnocchi|tortellini|couscous|beans?|chickpeas?|rajma|chana|moong|mung|urad|toor|masoor|sabudana|vermicelli|jowar|bajra|ragi|sattu|vital wheat gluten|sprouted moth beans)\b/, 'Grains, Dals & Flours'],
 ];
 
 export function aisleOf(key: string): Aisle {
