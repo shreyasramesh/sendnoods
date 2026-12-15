@@ -70,12 +70,14 @@ export async function generateDishImageBytes(recipe: {
             generationConfig: { responseMimeType: 'application/json', responseSchema: DISH_CHECK_SCHEMA },
           })
         ) || '{}'
-      ) as { showsDish?: boolean; isMinimalBlackLineArt?: boolean; hasText?: boolean; reason?: string };
+      ) as { showsDish?: boolean; isPastelOneLineArt?: boolean; hasBorderOrFrame?: boolean; hasText?: boolean; reason?: string };
       lastReason = check.reason || '';
-      if (check.isMinimalBlackLineArt && !check.hasText && (check.showsDish || attempt === 2)) {
+      if (check.isPastelOneLineArt && !check.hasBorderOrFrame && !check.hasText && (check.showsDish || attempt === 2)) {
         return img;
       }
-      note = check.reason || 'Must be clean minimal black continuous one-line art on pure white with no text or shading';
+      note = check.hasBorderOrFrame
+        ? 'Remove any outer border, card edge, paper mat, or drop shadow — background must be full-bleed solid #FFFFFF white to all four edges'
+        : check.reason || 'Must be clean continuous black one-line art with 1-2 loose soft pastel splashes on full-bleed pure white, zero text';
     } catch {
       // If the verifier hits a transient error, still return the generated line-art image
       return img;
