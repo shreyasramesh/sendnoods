@@ -139,7 +139,7 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
         )}
       </div>
 
-      {/* Crisp 3-line Airbnb Editorial Metadata below photo */}
+      {/* Clean Editorial Metadata below photo: Title + Time & Difficulty */}
       <div className="mt-2.5 space-y-0.5 px-0.5">
         <h3
           className="m-0 line-clamp-2 text-[14px] leading-[1.28] font-semibold tracking-[-0.012em]"
@@ -152,12 +152,8 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
           style={{ color: 'var(--ink-2)' }}
         >
           <span className="truncate">
-            {subtitle ??
-              [fmtDuration(enriched.timeMinutes), enriched.cleanFat !== 'None' ? enriched.cleanFat : null].filter(Boolean).join(' · ')}
+            {subtitle ?? [fmtDuration(enriched.timeMinutes), enriched.difficulty].filter(Boolean).join(' · ')}
           </span>
-        </div>
-        <div className="text-[12.5px] tabular-nums" style={{ color: 'var(--ink-3)' }}>
-          ${enriched.costPerServing.toFixed(2)}/serving
         </div>
       </div>
     </motion.article>
