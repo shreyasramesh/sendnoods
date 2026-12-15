@@ -23,7 +23,7 @@ import {
 import { parseBaseServings } from './lib/scaling';
 import { DayKey, DAYS, DEFAULT_PLAN_SETTINGS, enrichRecipe, generateWeekPlan, getNextOfficeDay, isMainCourseMeal, MealSlotType, pickComplementaryDish, PlanSettings, SlotStatus, WeekPlan } from './lib/planner';
 import { computeStreakStats, dateKeyForWeekDay, toDateKey } from './lib/streaks';
-import { buildCartGroceries, buildCatalog, canonicalName, DEFAULT_STOCKED, STORE_BY_ID, type Aisle, type GroceryStore } from './lib/ingredients';
+import { aisleOf, buildCartGroceries, buildCatalog, canonicalName, DEFAULT_STOCKED, displayName, STORE_BY_ID, type Aisle, type GroceryStore } from './lib/ingredients';
 import { buildPath, currentUrl, findCollectionBySlug, getIsoWeekForOffset, parseRoute, slugify } from './lib/routes';
 import { YFL_CHANNEL, YFL_VIDEOS } from './data/yflVideos';
 import type { Route } from './lib/routes';
@@ -216,7 +216,18 @@ export const App: React.FC = () => {
         }
         if (raw.kitchenQty && typeof raw.kitchenQty === 'object') setKitchenQty(raw.kitchenQty);
         if (raw.kitchenPermanent && typeof raw.kitchenPermanent === 'object') setKitchenPermanent(raw.kitchenPermanent);
-        if (Array.isArray(raw.kitchenExtras)) setKitchenExtras(raw.kitchenExtras);
+        if (Array.isArray(raw.kitchenExtras)) {
+          const seen = new Set<string>();
+          const cleanedExtras: Array<{ key: string; name: string; aisle: Aisle }> = [];
+          for (const e of raw.kitchenExtras as Array<{ key?: string; name?: string; aisle?: Aisle }>) {
+            const rawKey = e?.key || e?.name || '';
+            const canon = canonicalName(rawKey);
+            if (!canon || seen.has(canon)) continue;
+            seen.add(canon);
+            cleanedExtras.push({ key: canon, name: displayName(canon), aisle: aisleOf(canon) });
+          }
+          setKitchenExtras(cleanedExtras);
+        }
         // Older saves stored store-channel grocery items; only keep the hand-added ones
         if (Array.isArray(raw.manualGroceries))
           setManualGroceries(
@@ -529,9 +540,14 @@ export const App: React.FC = () => {
   const catalog = useMemo(() => {
     const base = buildCatalog(allRecipes);
     const keys = new Set(base.map(c => c.key));
-    return [...base, ...kitchenExtras.filter(e => !keys.has(e.key)).map(e => ({ ...e, uses: 0 }))].sort((a, b) =>
-      a.name.localeCompare(b.name)
-    );
+    const extras: Array<{ key: string; name: string; aisle: Aisle; uses: number }> = [];
+    for (const e of kitchenExtras) {
+      const canon = canonicalName(e.key) || e.key;
+      if (!canon || keys.has(canon)) continue;
+      keys.add(canon);
+      extras.push({ key: canon, name: displayName(canon), aisle: aisleOf(canon), uses: 0 });
+    }
+    return [...base, ...extras].sort((a, b) => a.name.localeCompare(b.name));
   }, [allRecipes, kitchenExtras]);
   const cartSet = useMemo(() => new Set(cart), [cart]);
   const weekDinnerSlugs = useMemo(

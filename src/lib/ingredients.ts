@@ -139,6 +139,32 @@ const SYNONYMS: Array<[RegExp, string]> = [
   [/^globe artichoke$/, 'artichoke'],
   [/^artichoke hearts?$/, 'artichoke hearts'],
   [/^portobello mushroom( cap)?$/, 'portobello mushroom'],
+  [/^capellini$/, 'angel hair pasta'],
+  [/^mafaldine$/, 'mafaldine pasta'],
+  [/^rapini$/, 'broccoli rabe'],
+  [/^filo pastry$/, 'phyllo dough'],
+  [/^gochugaru$/, 'korean chili flakes'],
+  [/^doubanjiang$/, 'chili bean paste'],
+  [/^zhoug$/, 'zhoug sauce'],
+  [/^kombu$/, 'kombu seaweed'],
+  [/^nori$/, 'nori seaweed'],
+  [/^liquid jameed$/, 'jameed yogurt sauce'],
+  [/^allspice dram$/, 'allspice liqueur'],
+  [/^bitter bianco$/, 'bitter bianco liqueur'],
+  [/^cocchi americano$/, 'cocchi americano aperitif'],
+  [/^raw papaya paste$/, 'raw papaya'],
+  [/^cashew paste$/, 'cashews'],
+  [/^espresso beans$/, 'coffee beans'],
+  [/^flat rice noodles$/, 'rice noodles'],
+  [/^gluten-free penne$/, 'penne pasta'],
+  [/^rose essence$/, 'rose water'],
+  [/^white vinegar$/, 'vinegar'],
+  [/^tomato passata$/, 'tomato puree'],
+  [/^jowar$/, 'sorghum flour'],
+  [/^ragi$/, 'finger millet flour'],
+  [/^farsan$/, 'farsan snack mix'],
+  [/^kewra essence$/, 'kewra water'],
+  [/^aquafaba$/, 'chickpeas'],
   [/^lion'?s? mane mushroom$/, "lion's mane mushroom"],
   [/^(raw|young) jackfruit$/, 'young jackfruit'],
   [/^barberr(y|ies)$/, 'barberries'],
@@ -261,7 +287,7 @@ const SYNONYMS: Array<[RegExp, string]> = [
   [/^(sweet )?(tamarind|imli)( date)? chutney$|^(sweet|meethi) chutney$/, 'tamarind chutney'],
   [/^(green )?(mint-coriander|coriander-mint|mint|hari) chutney$|^green chutney$/, 'green chutney'],
   [/^(?:ml )?(?:strong |warm )?vegetable stock$/, 'vegetable stock'],
-  [/^vegetable (bouillon|stock) cube$/, 'vegetable bouillon'],
+  [/^vegetable (bouillon|stock)( cube)?$/, 'vegetable bouillon'],
   [/^rose ?water$/, 'rose water'],
   [/^vanilla$/, 'vanilla extract'],
 
@@ -316,7 +342,7 @@ const SYNONYMS: Array<[RegExp, string]> = [
 ];
 
 const JUNK =
-  /^(water|ice|clear ice cube|little ice|little foam|foam|if required|if needed|optional|as needed|as binder|to taste|to .*|chopped|diced|cubed|crushed|grated|cooled.*|cold.*|drained|crumbled.*|halved.*|cut .*|in .*|added.*|dry-roasted.*|flash-fried|soaked.*|seeds? (removed|scooped out)|separated.*|sieved.*|smashed|split.*|squeezed.*|strained.*|thawed.*|torn|unpeeled|wilted.*|rehydrated|slices?|sliced|slit|shredded|minced|mixed|packed|paper-thin|seasoned|toasted|warmed|made|hard-boiled|horizontally|diagonally|pureed|small|large|black|white|green|red|yellow|fresh|or|or .*|for .*|from .*|palm|handful|pinch|each|per .*|masala|herbs?|whole spices?|beech|puy|seared|prepared.*|the .*|pan-fried.*|and|in|%.*|.*\bwater\b(?<!rose water).*|ice.*|slightly.*|rubbed|gravy|sauce|paste|spice|vegetable|th .*|cups? .*|liters? .*|litres? .*|g .*|kombu and|\d.*|cleaned|between palm|thoroughly .*|trimming|white roughly|zest|live charcoal.*|silken|milk infused|puree of .*|reserved .*|coriander (stem|root.*)|slit lengthwise|head trimmed|stem trimmed|tough stem trimmed|stem removed|stamen removed|casing removed|leaves torn|medium-thick|medium grind|slab.*|slivered|sprinkle|rinsed .*|bloomed in .*|moisture blotted|green cut into .*|green part blended|hung|degi|or oil|blitzed.*|cap sliced.*|stem cut.*|cook .*|dissolved.*|enough to cover|kept whole|worked into.*|stock reduced.*|rind only|pod|seeds|pickled or|juice of choice|steamed silky|beans|nuts|cheese|sweetener|aperitif|autumn vegetable|flavor syrup|cornstarch slurry|buttered sourdough toast|orange twist|wide orange peel|rosewater spritz|fried onion|fried garlic|fried onion paste|birista|lazzat-e-taam:?|peri peri french fry|chile vodka|citrus juice|garlic & green chili paste|ginger garlic green chili paste|ginger-garlic-chili paste|blackberry fig syrup|brown sugar apple syrup|clove syrup|demerara syrup|fig syrup|ginger syrup|honey syrup|jalapeño syrup|saffron-infused syrup|scarborough syrup|spiced honey syrup|spiced masala chai syrup|sweet potato syrup)$/;
+  /^(water|ice|clear ice cube|little ice|little foam|foam|if required|if needed|optional|as needed|as binder|to taste|to .*|chopped|diced|cubed|crushed|grated|cooled.*|cold.*|drained|crumbled.*|halved.*|cut .*|in .*|added.*|dry-roasted.*|flash-fried|soaked.*|seeds? (removed|scooped out)|separated.*|sieved.*|smashed|split.*|squeezed.*|strained.*|thawed.*|torn|unpeeled|wilted.*|rehydrated|slices?|sliced|slit|shredded|minced|mixed|packed|paper-thin|seasoned|toasted|warmed|made|hard-boiled|horizontally|diagonally|pureed|small|large|black|white|green|red|yellow|fresh|or|or .*|for .*|from .*|palm|handful|pinch|each|per .*|masala|herbs?|whole spices?|beech|puy|seared|prepared.*|the .*|pan-fried.*|and|in|%.*|.*\bwater\b(?<!rose water).*|ice.*|slightly.*|rubbed|gravy|sauce|paste|spice|vegetable|th .*|cups? .*|liters? .*|litres? .*|g .*|kombu and|\d.*|cleaned|between palm|thoroughly .*|trimming|white roughly|zest|live charcoal.*|silken|milk infused|puree of .*|reserved .*|coriander (stem|root.*)|slit lengthwise|head trimmed|stem trimmed|tough stem trimmed|stem removed|stamen removed|casing removed|leaves torn|medium-thick|medium grind|slab.*|slivered|sprinkle|rinsed .*|bloomed in .*|moisture blotted|green cut into .*|green part blended|hung|degi|or oil|blitzed.*|cap sliced.*|stem cut.*|cook .*|dissolved.*|enough to cover|kept whole|worked into.*|stock reduced.*|rind only|pod|seeds|pickled or|juice of choice|steamed silky|beans|nuts|cheese|sweetener|aperitif|autumn vegetable|flavor syrup|cornstarch slurry|buttered sourdough toast|orange twist|wide orange peel|rosewater spritz|fried onion|fried garlic|fried onion paste|birista|lazzat-e-taam:?|peri peri french fry|chile vodka|citrus juice|garlic & green chili paste|ginger garlic green chili paste|ginger-garlic-chili paste|pineapple shrub|blackberry fig syrup|brown sugar apple syrup|clove syrup|demerara syrup|fig syrup|ginger syrup|honey syrup|jalapeño syrup|saffron-infused syrup|scarborough syrup|spiced honey syrup|spiced masala chai syrup|sweet potato syrup)$/;
 
 /** Reject obvious sentence fragments, homemade infusions, or non-buyable phrases even in future/custom recipes */
 const NON_BUYABLE_PHRASE_RE =
@@ -382,24 +408,29 @@ export function displayName(key: string): string {
 }
 
 const AISLE_RULES: Array<[RegExp, Aisle]> = [
-  // 1. Oils, Vinegars, Sauces, Pastes, Condiments & Jarred Liquids (before Bar & Dairy so wine vinegar, apple cider vinegar, peanut butter & coconut milk land here!)
-  [/\b(vinegar|peanut butter|coconut milk|pomegranate molasses|tomato passata|tomato puree|oil|sauce|ketchup|chutney|tamarind|paste|mustard(?! seeds)|miso|tahini|stock|broth|bouillon|mirin|sriracha|hoisin|doubanjiang|gochujang|chili crisp|pesto|hummus|salsa|capers?|mayonnaise|balsamic glaze|olive brine|aquafaba|zhoug|kombu|nori|wakame|vanilla extract|peppermint extract|rose water|rose essence|kewra|raspberry jam|liquid jameed)\b/, 'Oils, Sauces & Condiments'],
-  // 2. Bar, Spirits, Mixers, Coffee & Tea
-  [/\b(vodka|gin|bourbon|whiskey|scotch|rum|tequila|mezcal|amaro|amaretto|aperol|cointreau|triple sec|vermouth|sherry|liqueur|prosecco|sparkling wine|red wine|white wine|wine|allspice dram|cocchi americano|bitter bianco|bitters?|club soda|ginger ale|apple cider|apple juice|cranberry juice|grapefruit juice|lychee juice|pear juice|pomegranate juice|simple syrup|pineapple shrub|espresso|coffee|black tea|matcha)\b/, 'Bar & Drinks'],
-  // 3. Dairy, Eggs & Plant Proteins (check oat milk, milk powder, almond milk before Grains/Spices!)
-  [/\b(oat milk|almond milk|milk powder|condensed milk|paneer|khoya|milk|curd|yogurt|cream|cheese(?! tortellini)|butter(?!nut| beans)|ghee|egg(?!plant)|feta|mozzarella|parmesan|ricotta|halloumi|mascarpone|cheddar|gouda|camembert|boursin|smoked salmon|plant-based|seitan)\b/, 'Dairy & Eggs'],
-  // 4. Bakery, Tortillas & Snacks (before Grains/Fruit so flour tortillas & corn tortillas land here!)
-  [/\b(tortillas?|bread|breadcrumbs?|pav|buns?|bagels?|baguette|focaccia|pita|naan|roti|flatbread|sev|papdi|puri|farsan|biscuit|cookies?|cracker|lavash|filo|pastry|kachori|chips|crisps|murmura|puffed rice|wonton|papad)\b/, 'Bakery & Snacks'],
-  // 5. Nuts, Seeds, Dried Fruit, Chocolate & Sweeteners (before Spices so cocoa powder & dark chocolate chips land here!)
-  [/\b(cocoa powder|dark chocolate|chocolate|cashews?|almonds?|pistachios?|walnuts?|pecans?|peanuts?|chestnuts?|pine nuts?|raisins?|currants?|barberries|dried cherries|dried figs?|goji berries|dates?|sugar|jaggery|honey|maple|agave|caramel syrup|coconut|desiccated|marshmallow)\b/, 'Nuts & Sweeteners'],
-  // 6. Spices, Masalas, Dried Herbs & Baking Leaveners (before Fresh Herbs/Fruit so dried basil/mint/thyme/red chili land here!)
-  [/\b(dried red chili|dried ancho chili|dried guajillo chili|dried fenugreek|dried basil|dried mint|dried thyme|dried oregano|dried culinary lavender|dried rose petals|powder|masala|seeds?|turmeric|hing|asafoetida|cardamom|cloves?|cinnamon|peppercorns?|black pepper|white pepper|cubeb pepper|aleppo pepper|cayenne|salt|chaat|bay leaf|kasuri methi|saffron|nutmeg|mace|javitri|star anise|ajwain|carom|pepper flakes|chili flakes|paprika|oregano|za'atar|sumac|amchur|fenugreek|garam|seasoning|spice|gochugaru|baking soda|baking powder|instant yeast|nutritional yeast|citric acid|msg|agar agar|yellow food coloring)\b/, 'Spices & Masalas'],
-  // 7. Fresh Herbs
-  [/\b(cilantro|coriander leaves|mint|basil|parsley|dill|curry leaves|chives?|thyme|rosemary|sage|lemongrass|kaffir|thai basil|microgreens|fenugreek leaves)\b/, 'Herbs'],
-  // 8. Fresh Fruit, Veg & Sprouts (before Grains so green beans, bean sprouts & green peas land here!)
-  [/\b(green beans|bean sprouts|green moong sprouts|green peas|snow peas|onion|tomato|potato|garlic|ginger|galangal|chili|jalapeño|serrano|bell pepper|lemon|lime|orange|carrot|cabbage|cauliflower|broccoli|brussels sprouts|spinach|kale|lettuce|arugula|radicchio|rapini|coleslaw|cucumber|mushroom|truffle|eggplant|okra|zucchini|pumpkin|squash|corn(?! flour|starch)|beet|radish|daikon|parsnip|kohlrabi|horseradish|avocado|mango|banana|apple|pear|pineapple|pomegranate|fig|blackberries|blueberries|cherries|strawberries|raspberries|grapes?|passion fruit|celery|leek|fennel bulb|artichoke|tofu|edamame|gourd|melon|drumstick|jackfruit|shallot|scallions?|olives?|asparagus|sweet potato|yam|candied ginger)\b/, 'Fruit & Veg'],
-  // 9. Grains, Dals, Flours, Dried Beans & Pastas
-  [/\b(butter beans|cheese tortellini|rice|dal|lentils?|flour|atta|besan|cornstarch|semolina|rava|poha|tapioca|oats?|millet|quinoa|farro|barley|pasta|penne|spaghetti|capellini|fettuccine|fusilli|linguine|mafaldine|rigatoni|tagliatelle|lasagna|noodles?|gnocchi|tortellini|couscous|beans?|chickpeas?|rajma|chana|moong|mung|urad|toor|masoor|sabudana|vermicelli|jowar|bajra|ragi|sattu|vital wheat gluten|sprouted moth beans)\b/, 'Grains, Dals & Flours'],
+  // 1. Exact compound overrides that contain words from other aisles
+  [/\b(coffee beans|matcha powder)\b/, 'Bar & Drinks'],
+  [/\b(coconut milk|peanut butter)\b/, 'Oils, Sauces & Condiments'],
+  [/\b(green beans)\b/, 'Fruit & Veg'],
+  [/\b(flour tortillas|puffed rice|chocolate sandwich cookies)\b/, 'Bakery & Snacks'],
+  // 2. Nuts, Dried Fruit, Chocolate & Sweeteners (before Spices/Dairy so cocoa powder, dark chocolate chips, candied ginger land here!)
+  [/\b(cocoa powder|powdered sugar|dark chocolate|chocolate|candied ginger|caramel syrup|marshmallow|agave|maple|honey|jaggery|sugar|cashews?|almonds?(?! milk| flour)|pistachios?|walnuts?|pecans?|peanuts?(?! butter| oil)|chestnuts?|pine nuts?|pumpkin seeds|melon seeds|raisins?|currants?|barberries|dried cherries|dried figs?|goji berries|dates?|desiccated coconut|young coconut|\bcoconut\b(?! milk| oil))\b/, 'Nuts & Sweeteners'],
+  // 3. Dairy, Eggs & Plant Proteins
+  [/\b(oat milk|almond milk|milk powder|condensed milk|paneer|khoya|milk|curd|yogurt(?! sauce)|cream|cheese(?! tortellini)|butter(?!nut| beans)|ghee|egg(?!plant)|feta|mozzarella|parmesan|ricotta|halloumi|mascarpone|cheddar|gouda|camembert|boursin|tofu|smoked salmon|plant-based|seitan)\b/, 'Dairy & Eggs'],
+  // 4. Spices, Masalas, Dried Herbs & Baking Leaveners BEFORE Bakery/Fruit (so pav bhaji masala, everything bagel seasoning, dried ginger land here!)
+  [/\b(masala|seasoning|spice|dried red chili|dried ancho chili|dried guajillo chili|dried fenugreek|dried basil|dried mint|dried thyme|dried oregano|dried culinary lavender|dried rose petals|dried ginger|korean chili flakes|turmeric|asafoetida|cardamom|cloves?|cinnamon|peppercorns?|black pepper|white pepper|cubeb pepper|aleppo pepper|cayenne|salt|bay leaf|saffron|nutmeg|mace|star anise|carom seeds|fennel seeds|fennel powder|fenugreek seeds|mustard seeds|nigella seeds|sesame seeds|poppy seeds|coriander seeds|coriander powder|cumin seeds|cumin powder|black cumin|chili powder|mango powder|pomegranate powder|garlic powder|onion powder|curry powder|paprika|red pepper flakes|oregano|za'atar|sumac|baking soda|baking powder|instant yeast|nutritional yeast|citric acid|msg|agar agar|yellow food coloring|eno fruit salt)\b/, 'Spices & Masalas'],
+  // 5. Oils, Vinegars, Sauces, Pastes, Jarred Condiments & Purees BEFORE Bar/Fruit
+  [/\b(vinegar|oil|sauce|paste|pesto|chutney|ketchup|mayonnaise|mustard(?! seeds)|miso|tahini|stock|broth|bouillon|tamarind|tomato puree|mango puree|passion fruit puree|pomegranate molasses|balsamic glaze|olive brine|olives?|pickled|preserved lemon|capers?|hummus|salsa|seaweed|extract|rose water|kewra|jam|mirin|sriracha|hoisin|gochujang)\b/, 'Oils, Sauces & Condiments'],
+  // 6. Grains, Dals, Flours, Pastas & Gnocchi BEFORE Bakery/Fruit (so bread flour, almond flour, cauliflower gnocchi, potato gnocchi, cheese tortellini land here!)
+  [/\b(flour|gnocchi|tortellini|pasta|noodles?|spaghetti|penne|rigatoni|fettuccine|fusilli|linguine|mafaldine|tagliatelle|lasagna|farro|barley|quinoa|millet|oats?|rice(?! papad| paper)|dal|lentils?|chickpeas?|beans?(?! sprouts)|cornstarch|semolina|tapioca|vital wheat gluten|flattened rice|rice paper)\b/, 'Grains, Dals & Flours'],
+  // 7. Bar, Spirits, Wine, Mixers, Coffee & Tea
+  [/\b(vodka|gin|bourbon|whiskey|scotch|rum|tequila|mezcal|amaro|amaretto|aperol|cointreau|triple sec|vermouth|sherry|liqueur|aperitif|prosecco|sparkling wine|red wine|white wine|wine|bitters?|club soda|ginger ale|apple cider|juice|simple syrup|espresso|coffee|black tea|matcha)\b/, 'Bar & Drinks'],
+  // 8. Bakery, Tortillas & Snacks
+  [/\b(tortillas?|bread|breadcrumbs?|pav buns?|bagels?|baguette|focaccia|pita|naan|roti|flatbread|sev|papdi|puri|farsan|cookies?|biscuit|cracker|lavash|phyllo|pastry|kachori|chips|crisps|wonton|papad)\b/, 'Bakery & Snacks'],
+  // 9. Fresh Herbs
+  [/\b(cilantro|mint|basil|parsley|dill|curry leaves|chives?|thyme|rosemary|sage|lemongrass|kaffir|thai basil|fenugreek leaves)\b/, 'Herbs'],
+  // 10. Fresh Fruit, Veg & Sprouts
+  [/\b(bean sprouts|green moong sprouts|green peas|snow peas|onion|tomato|potato|garlic|ginger|galangal|chili|jalapeño|serrano|bell pepper|lemon|lime|orange|carrot|cabbage|cauliflower|broccoli|brussels sprouts|spinach|kale|lettuce|arugula|radicchio|coleslaw|cucumber|mushroom|truffle|eggplant|okra|zucchini|pumpkin|squash|corn|beet|radish|daikon|parsnip|kohlrabi|horseradish|avocado|mango|papaya|banana|apple|pear|pineapple|pomegranate|fig|blackberries|blueberries|cherries|strawberries|raspberries|grapes?|celery|leek|fennel bulb|artichoke|edamame|gourd|melon|drumstick|jackfruit|shallot|scallions?|asparagus|sweet potato|yam)\b/, 'Fruit & Veg'],
 ];
 
 export function aisleOf(key: string): Aisle {
