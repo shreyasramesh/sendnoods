@@ -25,6 +25,7 @@ export const POST = handle(async request => {
     image?: string;
     mimeType?: string;
     inline?: boolean;
+    customPrompt?: string;
   };
   const title = (body.title || '').trim();
   if (!title) throw new HttpError(400, 'Missing title.');
@@ -42,7 +43,14 @@ export const POST = handle(async request => {
 
   // 2) Return base64 bytes inline (used by CLI batch generation for local static assets)
   if (body.inline) {
-    const img = await generateDishImageBytes({ slug, title, collections: body.collections, lines: body.lines, steps: body.steps });
+    const img = await generateDishImageBytes({
+      slug,
+      title,
+      collections: body.collections,
+      lines: body.lines,
+      steps: body.steps,
+      customPrompt: body.customPrompt,
+    });
     return { data: img.data, mimeType: img.mimeType, generated: true };
   }
 

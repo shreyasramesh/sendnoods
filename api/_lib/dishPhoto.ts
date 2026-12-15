@@ -42,7 +42,13 @@ export async function generateDishImageBytes(recipe: {
   collections?: string[];
   lines?: string[];
   steps?: string[];
+  customPrompt?: string;
 }): Promise<{ data: string; mimeType: string }> {
+  if (recipe.customPrompt) {
+    const img = await callImageModel(recipe.customPrompt);
+    if (!img) throw new HttpError(502, 'No image returned for customPrompt.');
+    return img;
+  }
   const title = recipe.title.trim();
   let note: string | undefined;
   let lastReason = '';
