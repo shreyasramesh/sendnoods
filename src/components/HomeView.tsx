@@ -331,8 +331,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Recipe Photo (or quiet empty slot square) */}
           {recipe ? (
             <div
-              className="relative h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[16px] border p-0.5 shadow-sm transition-transform group-hover:scale-[1.03] md:h-[72px] md:w-[72px] lg:h-[84px] lg:w-[84px]"
-              style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+              className="relative h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[16px] shadow-sm transition-transform group-hover:scale-[1.03] md:h-[72px] md:w-[72px] lg:h-[84px] lg:w-[84px]"
+              style={{ background: 'var(--surface-muted)' }}
             >
               <DishImage recipe={recipe} />
               {isCooked && (
@@ -717,8 +717,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <div className="mb-3.5 flex items-center gap-3 border-b pb-3.5" style={{ borderColor: 'var(--hairline)' }}>
                   {recipe && (
                     <div
-                      className="h-12 w-12 shrink-0 overflow-hidden rounded-xl border p-0.5"
-                      style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+                      className="h-12 w-12 shrink-0 overflow-hidden rounded-xl"
+                      style={{ background: 'var(--surface-muted)' }}
                     >
                       <DishImage recipe={recipe} />
                     </div>

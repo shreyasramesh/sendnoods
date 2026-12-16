@@ -24,7 +24,7 @@ import {
   type CatalogItem,
 } from '../lib/ingredients';
 import type { Recipe } from '../types/recipe';
-import { parsePantryItems, runAiRecipeSearch, type AiSearchResult, type ParsedPantryItem } from '../lib/aiSearch';
+import { parsePantryItems, type ParsedPantryItem } from '../lib/aiSearch';
 import { IngredientStudioIcon } from './IngredientStudioIcon';
 import { AirbnbRecipeCard } from './AirbnbRecipeShelf';
 import { NeonWordplaySign } from './CategoryNeonIcons';
@@ -99,12 +99,6 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
   const [parseError, setParseError] = useState('');
   const [detected, setDetected] = useState<ParsedPantryItem[]>([]);
 
-  // Cook-from-pantry AI craving input
-  const [pantryCraving, setPantryCraving] = useState('');
-  const [aiPantryLoading, setAiPantryLoading] = useState(false);
-  const [aiPantryError, setAiPantryError] = useState('');
-  const [aiPantryRes, setAiPantryRes] = useState<AiSearchResult | null>(null);
-
   const catalogKeys = useMemo(() => new Set(catalog.map(c => c.key)), [catalog]);
   const stockedItems = useMemo(() => catalog.filter(c => inStock(c.key)), [catalog, inStock]);
   const stockedCount = stockedItems.length;
@@ -118,14 +112,6 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
 
   const indianStocked = indianKeys.filter(k => inStock(k)).length;
   const basicsStocked = basicKeys.filter(k => inStock(k)).length;
-
-  const bySlug = useMemo(() => {
-    const m: Record<string, Recipe> = {};
-    recipes.forEach(r => {
-      m[r.slug] = r;
-    });
-    return m;
-  }, [recipes]);
 
   // Top recipes maximizing current pantry
   const bestPantryRecipes = useMemo(() => {
@@ -221,30 +207,6 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
     setAddQty('');
     setAddPermanent(false);
     setAddOpen(false);
-  };
-
-  const handleRunPantryAi = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    setAiPantryLoading(true);
-    setAiPantryError('');
-    try {
-      const res = await runAiRecipeSearch({
-        query:
-          pantryCraving.trim() ||
-          'Pick the best dinners and lunches I can make right now using as much of my current pantry as possible.',
-        mode: 'pantry',
-        recipes,
-        inKitchen: inStock,
-        pantryCatalog: catalog,
-        kitchenQty,
-        limit: 12,
-      });
-      setAiPantryRes(res);
-    } catch (err) {
-      setAiPantryError(err instanceof Error ? err.message : 'AI pantry search failed.');
-    } finally {
-      setAiPantryLoading(false);
-    }
   };
 
   const selectedDetectedCount = detected.filter(d => d.selected).length;
@@ -814,75 +776,6 @@ export const KitchenView: React.FC<KitchenViewProps> = ({
       {/* TAB 3: COOK FROM PANTRY — Maximize Pantry Usage + AI Craving Match */}
       {tab === 'cook' && (
         <div className="space-y-6">
-          <form
-            onSubmit={handleRunPantryAi}
-            className="space-y-3 rounded-2xl border p-4"
-            style={{ background: 'var(--surface)', borderColor: 'var(--hairline-strong)' }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="m-0 text-[17px] font-extrabold" style={{ color: 'var(--ink)' }}>
-                  AI Pantry Chef
-                </h2>
-                <p className="m-0 text-[12.5px]" style={{ color: 'var(--ink-2)' }}>
-                  Add an optional craving or mood and AI picks the best dishes using your {stockedCount} stocked items.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <input
-                type="text"
-                value={pantryCraving}
-                onChange={e => setPantryCraving(e.target.value)}
-                placeholder="Optional craving (e.g. quick spicy dinner, comforting soup, high protein)…"
-                className="min-w-[200px] flex-1 rounded-full border px-4 py-2 text-[14px] outline-none"
-                style={{ background: 'var(--surface-raised)', borderColor: 'var(--hairline-strong)', color: 'var(--ink)' }}
-              />
-              <Button type="submit" variant="primary" disabled={aiPantryLoading}>
-                {aiPantryLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                Match my pantry
-              </Button>
-            </div>
-            {aiPantryError && (
-              <div className="text-[13px] font-medium" style={{ color: 'var(--accent)' }}>
-                {aiPantryError}
-              </div>
-            )}
-            {aiPantryRes && (
-              <div className="space-y-3 border-t pt-3" style={{ borderColor: 'var(--hairline)' }}>
-                <p className="m-0 text-[13.5px] font-semibold" style={{ color: 'var(--ink)' }}>
-                  {aiPantryRes.summary}
-                </p>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  {aiPantryRes.picks
-                    .map(p => ({ recipe: bySlug[p.slug], why: p.why, badge: p.badge }))
-                    .filter((x): x is { recipe: Recipe; why: string; badge: string | undefined } => !!x.recipe)
-                    .map(({ recipe, why }) => {
-                      const m = pantryMatchForRecipe(recipe, inStock);
-                      return (
-                        <div key={recipe.slug} className="space-y-1.5">
-                          <AirbnbRecipeCard
-                            recipe={recipe}
-                            onOpen={() => onOpenRecipe(recipe.slug)}
-                            inCart={cartSlugs?.has(recipe.slug)}
-                            onToggleCart={onToggleCart ? () => onToggleCart(recipe.slug) : undefined}
-                          />
-                          <div className="space-y-0.5 px-0.5">
-                            <div className="font-mono-num text-[11px] font-bold" style={{ color: 'var(--herb-deep)' }}>
-                              {m.have}/{m.total} in pantry ({m.pct}%)
-                            </div>
-                            <p className="m-0 text-[11.5px] leading-snug" style={{ color: 'var(--ink-2)' }}>
-                              {why}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            )}
-          </form>
-
           {/* Deterministic Top Pantry Coverage Recipes */}
           <section className="space-y-3">
             <div className="flex items-baseline justify-between gap-2">

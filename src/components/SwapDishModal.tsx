@@ -142,10 +142,7 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
               className="flex items-center gap-3 rounded-2xl border p-2.5"
               style={{ background: 'var(--surface)', borderColor: 'var(--hairline)' }}
             >
-              <div
-                className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border p-0.5"
-                style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
-              >
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
                 <DishImage recipe={currentRecipe} />
               </div>
               <div className="min-w-0 flex-1">
@@ -306,10 +303,7 @@ export const SwapDishModal: React.FC<SwapDishModalProps> = ({
                     borderColor: isCurrent ? 'var(--herb-solid)' : 'var(--hairline)',
                   }}
                 >
-                  <span
-                    className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-xl border p-0.5"
-                    style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
-                  >
+                  <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-xl">
                     <DishImage recipe={r} />
                   </span>
                   <span className="min-w-0 flex-1">

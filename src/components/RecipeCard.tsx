@@ -455,8 +455,8 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           <div className="flex min-w-0 flex-[1_1_240px] items-center gap-3.5 sm:flex-[1_1_360px] sm:gap-5">
             <div
               data-testid="recipe-hero-image"
-              className="relative h-[82px] w-[82px] shrink-0 overflow-hidden rounded-[18px] border p-1 sm:h-[116px] sm:w-[116px] sm:rounded-[22px] sm:p-1.5"
-              style={{ background: 'var(--surface-muted)', borderColor: 'var(--hairline)' }}
+              className="relative h-[82px] w-[82px] shrink-0 overflow-hidden rounded-[18px] shadow-sm sm:h-[116px] sm:w-[116px] sm:rounded-[22px]"
+              style={{ background: 'var(--surface-muted)' }}
             >
               <DishImage recipe={recipe} eager />
             </div>

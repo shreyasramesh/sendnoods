@@ -152,7 +152,7 @@ async function main() {
         const png = await generateImage(key, attempt === 1 ? prompt : `${prompt} Make it unmistakably ${r.title}.`);
         const check = await verifyImage(key, png, r.title);
         last = check.reason;
-        if (check.isPastelOneLineArt && !check.hasBorderOrFrame && !check.hasText && (check.showsDish || attempt === 3)) {
+        if (check.showsDish && !check.hasMeatOrFish && !check.hasText) {
           saveJpeg(png, path.join(OUT, `${slug}.jpg`));
           ok = true;
           console.log(`✓ ${slug} (attempt ${attempt})`);

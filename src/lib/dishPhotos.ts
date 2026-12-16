@@ -1,8 +1,7 @@
 import type { Recipe } from '../types/recipe';
+import { YFL_VIDEOS } from '../data/yflVideos';
 
-const ART_VERSION = 'pastel1';
-
-// All 134 built-in recipes + 28 craft cocktails have dedicated continuous one-line ink drawings
+// All 134 Notion recipes + 3 starter cocktails have dedicated, verified dish photos
 // stored locally in /assets/recipes/<slug>.jpg.
 const DEDICATED_SLUGS = new Set([
   'aloo-gobi', 'aloo-paratha', 'apollo-bagels', 'avocado-toast-with-egg', 'baba-ganoush',
@@ -53,20 +52,34 @@ export interface DishImageInfo {
   credit?: string;
 }
 
+const PHOTO_VERSION = 'food1';
+
 function localPhoto(recipe: Recipe): string {
-  if (DEDICATED_SLUGS.has(recipe.slug)) return `/assets/recipes/${recipe.slug}.jpg?v=${ART_VERSION}`;
+  if (DEDICATED_SLUGS.has(recipe.slug)) return `/assets/recipes/${recipe.slug}.jpg?v=${PHOTO_VERSION}`;
   const cols = (recipe.collections || []).join(' ').toLowerCase();
-  if (cols.includes('cocktail')) return `/assets/recipes/spicy-mango-margarita.jpg?v=${ART_VERSION}`;
-  if (cols.includes('dessert')) return `/assets/recipes/gulab-jamun.jpg?v=${ART_VERSION}`;
-  if (cols.includes('south indian')) return `/assets/recipes/chuppi-masala-dosa.jpg?v=${ART_VERSION}`;
-  if (cols.includes('paneer')) return `/assets/recipes/paneer-butter-masala.jpg?v=${ART_VERSION}`;
-  return `/assets/recipes/dal-tadka.jpg?v=${ART_VERSION}`;
+  if (cols.includes('cocktail')) return `/assets/recipes/spicy-mango-margarita.jpg?v=${PHOTO_VERSION}`;
+  if (cols.includes('dessert')) return `/assets/recipes/gulab-jamun.jpg?v=${PHOTO_VERSION}`;
+  if (cols.includes('south indian')) return `/assets/recipes/chuppi-masala-dosa.jpg?v=${PHOTO_VERSION}`;
+  if (cols.includes('paneer')) return `/assets/recipes/paneer-butter-masala.jpg?v=${PHOTO_VERSION}`;
+  return `/assets/recipes/dal-tadka.jpg?v=${PHOTO_VERSION}`;
 }
 
-/** Continuous one-line ink illustration for every recipe (cloud Blob artwork → local static artwork). */
+/** Best photo for a recipe: its own imported video → Your Food Lab video → local photo. */
 export function getDishImage(recipe: Recipe): DishImageInfo {
   const local = localPhoto(recipe);
   if (recipe.photoUrl) return { src: recipe.photoUrl, fallback: local };
+  if (recipe.source && !YFL_VIDEOS[recipe.slug]) {
+    return {
+      src: `https://i.ytimg.com/vi/${recipe.source.videoId}/maxresdefault.jpg`,
+      fallback: local,
+      crop: { x: 50, y: 50, z: 1 },
+      credit: recipe.source.channel,
+    };
+  }
+  const yfl = YFL_VIDEOS[recipe.slug];
+  if (yfl) {
+    return { src: `https://i.ytimg.com/vi/${yfl.videoId}/maxresdefault.jpg`, fallback: local, crop: yfl.crop, credit: 'Your Food Lab' };
+  }
   return { src: local };
 }
 

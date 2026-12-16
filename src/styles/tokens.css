@@ -343,32 +343,6 @@ textarea:focus-visible {
   filter: invert(1) contrast(1.14) brightness(0.94);
 }
 
-/* Continuous one-line + 2-color pastel splash artwork — blends into Light paper & keeps true hues in Dark mode */
-.dish-line-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-  filter: contrast(1.06) saturate(1.08);
-  user-select: none;
-}
-
-[data-theme="hearth"] .dish-line-art {
-  mix-blend-mode: screen;
-  filter: invert(1) hue-rotate(180deg) saturate(1.45) contrast(1.08) brightness(1.04);
-}
-
-.dish-line-art-dark {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: screen;
-  filter: invert(1) hue-rotate(180deg) saturate(1.45) contrast(1.08) brightness(1.04);
-  user-select: none;
-}
-
 .sketch-plaque {
   background: var(--surface-raised);
   border-color: var(--hairline-strong);

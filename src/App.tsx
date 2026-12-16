@@ -1336,8 +1336,6 @@ export const App: React.FC = () => {
                 progressMap={progressMap}
                 onOpenRecipe={openRecipe}
                 inKitchen={inKitchen}
-                pantryCatalog={catalog}
-                kitchenQty={kitchenQty}
               />
             )}
 
@@ -1623,8 +1621,6 @@ export const App: React.FC = () => {
         recipes={allRecipes}
         onSelect={openRecipe}
         inKitchen={inKitchen}
-        pantryCatalog={catalog}
-        kitchenQty={kitchenQty}
       />
 
       <AddRecipeModal
