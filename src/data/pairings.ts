@@ -206,6 +206,7 @@ export const RECIPE_PAIRINGS: Record<string, string> = {
   // ── North Indian (16) ─────────────────────────────────────────────────────
   'aloo-gobi': 'Pair with chapatis, jeera rice, or plain yogurt',
   'bhindi-masala': 'Pair with hot phulkas, dal tadka, and jeera rice',
+  'bhindi-masala-gravy': 'Pair with hot phulkas, garlic naan, or jeera rice',
   'chainsoo-dal': 'Pair with steamed basmati rice, ghee, and kachumber salad',
   'chole': 'Pair with bhature, garlic naan, jeera rice, or chapatis',
   'dal-makhani': 'Pair with garlic naan, jeera rice, or lachha paratha',
@@ -216,6 +217,7 @@ export const RECIPE_PAIRINGS: Record<string, string> = {
   'khatti-meethi-kaddu-ki-sabzi': 'Pair with hot pooris, phulkas, or dal-rice',
   'kosha-kathal-jackfruit-kosha-mangsho-style': 'Pair with steamed basmati rice, luchi, or flaky paratha',
   'lasooni-corn-palak': 'Pair with garlic naan, chapatis, or jeera rice',
+  'maharashtrian-bharli-vangi': 'Pair with jowar bhakri, hot chapatis, or steamed basmati rice',
   'malai-kofta': 'Pair with garlic naan, jeera rice, or saffron pulao',
   'mushroom-masala': 'Pair with chapatis, garlic naan, or jeera rice',
   'rajma': 'Pair with steamed basmati rice, kachumber salad, and pickled onions',
