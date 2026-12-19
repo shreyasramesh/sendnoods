@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Heart, LibraryBig, List, Search, Shuffle, X } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
-import { bookOrder, dishArt } from '../lib/cookbook';
-import { RecipePage } from './RecipePages';
+import { bookOrder, dishArt, warmIllustrations } from '../lib/cookbook';
+import { BookLeaves, type Direction, type Page } from './BookLeaves';
 
 type Props = {
   recipe: Recipe;
@@ -11,8 +11,17 @@ type Props = {
   onOpenLibrary: () => void;
   disabled: boolean;
 };
-type Side = 'left' | 'right';
-type Direction = 1 | -1;
+function useMedia(query: string) {
+  const [matches, setMatches] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const mq = matchMedia(query);
+    const change = () => setMatches(mq.matches);
+    mq.addEventListener('change', change);
+    return () => mq.removeEventListener('change', change);
+  }, [query]);
+  return matches;
+}
+
 const SAVED = 'send-noods-bookmarks';
 function savedRecipes(): string[] {
   try {
@@ -76,48 +85,51 @@ export function Cookbook({ recipe, recipes, onSelect, onOpenLibrary, disabled }:
   const index = ordered.findIndex(r => r.slug === recipe.slug);
   const [contents, setContents] = useState(false);
   const [saved, setSaved] = useState(savedRecipes);
-  const [side, setSide] = useState<Side>('left');
-  const nextSide = useRef<Side>('left');
-  const [turn, setTurn] = useState<{ previous: Recipe; index: number; dir: Direction } | null>(null);
-  const [single, setSingle] = useState(() => matchMedia('(max-width: 639px)').matches);
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const single = useMedia('(max-width: 639px)');
+  const reduced = useMedia('(prefers-reduced-motion: reduce)');
+  const [selection, setSelection] = useState<{ slug: string; side: Page['side']; dir: Direction } | null>(null);
+  const current = selection?.slug === recipe.slug ? selection : null;
+  const side = single && current ? current.side : 'left';
+  const page = useMemo<Page>(() => ({ recipe, number: index + 1, side }), [recipe, index, side]);
   const liked = saved.includes(recipe.slug);
 
   useEffect(() => {
-    const mq = matchMedia('(max-width: 639px)');
-    const change = () => setSingle(mq.matches);
-    mq.addEventListener('change', change);
-    return () => mq.removeEventListener('change', change);
-  }, []);
+    if (selection && !current) setSelection(null);
+  }, [current, selection]);
+
   useEffect(() => {
-    setSide(nextSide.current);
-    nextSide.current = 'left';
-  }, [recipe.slug]);
-  useEffect(() => {
-    if (!turn) return;
-    const id = setTimeout(() => setTurn(null), 550);
-    return () => clearTimeout(id);
-  }, [turn]);
+    // Let the current page load first and skip over recipes during fast paging.
+    const timer = window.setTimeout(() => {
+      const previous = ordered[(index - 1 + ordered.length) % ordered.length];
+      const next = ordered[(index + 1) % ordered.length];
+      warmIllustrations(single ? [recipe, next, previous] : [next, previous]);
+    }, 160);
+    return () => clearTimeout(timer);
+  }, [ordered, index, single, recipe]);
 
   function toggleSaved() {
     const next = liked ? saved.filter(s => s !== recipe.slug) : [...saved, recipe.slug];
     setSaved(next);
     try { localStorage.setItem(SAVED, JSON.stringify(next)); } catch { /* Session only */ }
   }
+  function nearbyRecipe(dir: Direction, distance = 1): Page {
+    const i = (index + dir * distance + ordered.length) % ordered.length;
+    return { recipe: ordered[i], number: i + 1, side: 'left' };
+  }
+  function adjacent(dir: Direction): Page {
+    if (!single) return nearbyRecipe(dir);
+    if (dir === 1) return side === 'left' ? { ...page, side: 'right' } : nearbyRecipe(1);
+    return side === 'right' ? { ...page, side: 'left' } : { ...nearbyRecipe(-1), side: 'right' };
+  }
+  function select(p: Page, dir: Direction) {
+    setSelection({ slug: p.recipe.slug, side: p.side, dir });
+    onSelect(p.recipe.slug);
+  }
   function change(dir: Direction, distance = 1) {
-    const next = ordered[(index + dir * distance + ordered.length) % ordered.length];
-    if (!single && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTurn({ previous: recipe, index, dir });
-    }
-    onSelect(next.slug);
+    select(nearbyRecipe(dir, distance), dir);
   }
   function flip(dir: Direction) {
-    if (single && ((dir === 1 && side === 'left') || (dir === -1 && side === 'right'))) {
-      setSide(side === 'left' ? 'right' : 'left');
-    } else {
-      if (single && dir < 0) nextSide.current = 'right';
-      change(dir);
-    }
+    select(adjacent(dir), dir);
   }
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -130,42 +142,15 @@ export function Cookbook({ recipe, recipes, onSelect, onOpenLibrary, disabled }:
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
-  function onSwipeEnd(e: TouchEvent) {
-    const from = start.current;
-    start.current = null;
-    if (!from || e.changedTouches.length !== 1 || e.touches.length) return;
-    const { clientX, clientY } = e.changedTouches[0];
-    const dx = clientX - from.x;
-    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(clientY - from.y) * 1.5) flip(dx > 0 ? -1 : 1);
-  }
 
-  const front = turn?.dir === 1 ? 'right' : 'left';
-  const back = front === 'right' ? 'left' : 'right';
   return (
     <>
       <div className="book-stage">
-        <article className="cookbook" aria-label={recipe.title}
-          onTouchStart={e => {
-            const t = e.touches[0];
-            start.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
-          }}
-          onTouchEnd={onSwipeEnd} onTouchCancel={() => { start.current = null; }}>
+        <article className="cookbook" aria-label={recipe.title}>
           <div className="binding" aria-hidden="true" />
           {[0, 1, 2, 3].map(n => <div key={n} className={'page-edge layer-' + n} aria-hidden="true" />)}
-          <div className="spread" key={recipe.slug}>
-            {(!single || side === 'left') && <RecipePage recipe={recipe} side="left" number={index + 1} />}
-            {(!single || side === 'right') && <RecipePage recipe={recipe} side="right" number={index + 1} />}
-          </div>
-          {turn && !single && (
-            <div aria-hidden="true" inert key={'flip-' + recipe.slug} className={'turning from-' + front}
-              onAnimationEnd={() => setTurn(null)}>
-              <div className="stationary"><RecipePage side={back} recipe={turn.previous} number={turn.index + 1} /></div>
-              <div className="turning-sheet">
-                <div className="sheet-front"><RecipePage side={front} recipe={turn.previous} number={turn.index + 1} /></div>
-                <div className="sheet-back"><RecipePage side={back} recipe={recipe} number={index + 1} /></div>
-              </div>
-            </div>
-          )}
+          <BookLeaves key={`${single}-${reduced}`} page={page} single={single} reduced={reduced}
+            adjacent={adjacent} onFlip={flip} direction={current?.dir} />
           <button className="book-ribbon" onClick={toggleSaved} aria-pressed={liked}
             aria-label={liked ? 'Remove from saved recipes' : 'Save recipe'} title={liked ? 'Remove from saved recipes' : 'Save recipe'}>
             <Heart fill={liked ? 'currentColor' : 'none'} />
@@ -174,8 +159,8 @@ export function Cookbook({ recipe, recipes, onSelect, onOpenLibrary, disabled }:
       </div>
       {single && (
         <div className="side-switch" role="group" aria-label="Page">
-          <button aria-pressed={side === 'left'} onClick={() => setSide('left')}>Ingredients</button>
-          <button aria-pressed={side === 'right'} onClick={() => setSide('right')}>Method</button>
+          <button aria-pressed={side === 'left'} onClick={() => side === 'right' && flip(-1)}>Ingredients</button>
+          <button aria-pressed={side === 'right'} onClick={() => side === 'left' && flip(1)}>Method</button>
         </div>
       )}
       <nav className="book-controls" aria-label="Cookbook navigation">

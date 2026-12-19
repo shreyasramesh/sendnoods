@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Clock3, UsersRound } from 'lucide-react';
 import { art, decoration, directions, dishArt, ingredientSections } from '../lib/cookbook';
 import { FIRST_RECIPE } from '../lib/routes';
@@ -101,14 +101,15 @@ function PageText({ children, label }: { children: ReactNode; label: string }) {
   );
 }
 
-export function RecipePage({ side, recipe, number }: { side: 'left' | 'right'; recipe: Recipe; number: number }) {
+export const RecipePage = memo(function RecipePage({ side, recipe, number }: { side: 'left' | 'right'; recipe: Recipe; number: number }) {
   const left = side === 'left';
   return (
     <div className={'paper paper-' + side}>
       <PageText label={left ? 'ingredients' : 'directions'}>
         {left ? <Ingredients recipe={recipe} /> : <Method recipe={recipe} />}
       </PageText>
+      <span className="page-shade" aria-hidden="true" />
       <span className="folio" aria-hidden="true">{number * 2 - (left ? 1 : 0)}</span>
     </div>
   );
-}
+});

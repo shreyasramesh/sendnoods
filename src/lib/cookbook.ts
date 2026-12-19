@@ -127,3 +127,22 @@ export function directions(r: Recipe) {
     return { title, text, img };
   });
 }
+
+// Decode the nearby artwork ahead of a turn. Keep the browser's image cache
+// in charge of eviction rather than retaining the entire book in memory.
+export function warmIllustrations(recipes: Recipe[]) {
+  const sources = new Set<string>();
+  for (const r of recipes) {
+    sources.add(dishArt(r));
+    const garnish = decoration(r);
+    if (garnish) sources.add(garnish);
+    if (r.slug === FIRST_RECIPE) sources.add(art('deco-1'));
+    for (const step of directions(r)) sources.add(step.img);
+  }
+  for (const src of sources) {
+    const image = new Image();
+    image.fetchPriority = 'low';
+    image.src = src;
+    image.decode().catch(() => { /* Regular image loading can retry. */ });
+  }
+}

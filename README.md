@@ -3,11 +3,13 @@
 Send Noods opens as an illustrated cookbook at `/`. The book and interactive recipe cards read the same built-in and cloud recipes.
 
 - Open a spread at `/book/:slug` or its card at `/recipe/:slug`. The Book and Cards switch keeps the selected recipe.
-- Swipe or use the arrow keys to turn pages. Below 640 CSS pixels the book shows one page at a time. Each page scrolls independently for longer recipes.
+- Drag a page to preview the next spread, release to turn, or pull back to cancel. The arrow keys also turn pages. Below 640 CSS pixels the book shows one page at a time. Each page scrolls independently for longer recipes.
 - Find a dish in the recipe index, save it in this browser with the heart ribbon, or open the card library at `/library`. The weekly menu lives at `/home`.
 - The book uses original WebP artwork in `src/assets/book/`. To illustrate a new recipe, add a file named for its slug and rebuild. Until then, a drawing matching a preparation step appears. Method and ingredient drawings are shared between recipes.
 
 Run `npm ci` and `npm run dev` for local development or `npm run build` to type-check and build for Vercel.
+
+Run `npx playwright install chromium` once, then `npm run test:book` to check page turns, touch gestures, folding during a turn, and reduced motion. To use an existing Chrome installation, run `PLAYWRIGHT_CHANNEL=chrome npm run test:book`. The tests start their own local server and use the bundled recipes.
 
 ## Original card project
 

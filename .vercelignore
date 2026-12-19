@@ -13,3 +13,5 @@ scripts/dish-photo-report.json
 android
 .playwright
 .taste-skill
+test-results/
+playwright-report/

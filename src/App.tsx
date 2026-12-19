@@ -45,6 +45,7 @@ import { getDefaultGroceryMap } from './lib/shortcuts';
 import { deleteRecipeFromCloud, fetchCloudLibrary, fetchCloudRecipes, getPasscode, PasscodeError, renameRecipeInCloud, saveRecipeToCloud, setPasscode, syncFromNotion } from './lib/videoImport';
 
 const LS_KEY = 'yesschef-full-v1';
+const LAST_RECIPE_KEY = 'send-noods-last-recipe';
 const NO_RATINGS: Record<string, 'up' | 'down'> = {};
 
 /**
@@ -204,7 +205,8 @@ export const App: React.FC = () => {
       const raw = PERSISTED_STATE;
       if (raw) {
         // A recipe in the URL wins over the last-opened recipe
-        if (raw.activeSlug && !initialRoute.route.slug) setActiveSlug(raw.activeSlug);
+        const lastRecipe = localStorage.getItem(LAST_RECIPE_KEY) || raw.activeSlug;
+        if (lastRecipe && !initialRoute.route.slug) setActiveSlug(lastRecipe);
         if (raw.theme && THEMES.includes(raw.theme)) setTheme(raw.theme);
         if (raw.progressMap) setProgressMap(raw.progressMap);
         if (raw.settings) setSettings({ ...DEFAULT_PLAN_SETTINGS, ...raw.settings });
@@ -265,12 +267,16 @@ export const App: React.FC = () => {
     void syncPlanReminders(settings.cookingDays, settings.officeDays);
   }, [settings.cookingDays, settings.officeDays]);
 
+  // Page turns only change a slug. Avoid serializing the whole library on each turn.
+  useEffect(() => {
+    try { localStorage.setItem(LAST_RECIPE_KEY, activeSlug); } catch { /* Session only */ }
+  }, [activeSlug]);
+
   useEffect(() => {
     try {
       localStorage.setItem(
         LS_KEY,
         JSON.stringify({
-          activeSlug,
           theme,
           progressMap,
           settings,
@@ -294,7 +300,7 @@ export const App: React.FC = () => {
     } catch {
       // ignore
     }
-  }, [activeSlug, theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenQty, kitchenPermanent, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, cookedLog, customRecipes, titleOverrides]);
+  }, [theme, progressMap, settings, weekPlans, cart, kitchenStock, kitchenQty, kitchenPermanent, kitchenExtras, manualGroceries, checkedGroceryIds, groceryStoreOverrides, substitutions, recipeOneTimeSubs, recipeAlwaysSubs, cookedLog, customRecipes, titleOverrides]);
 
   // Load all 134 Notion recipes
   useEffect(() => {
