@@ -99,19 +99,26 @@ test('reduced motion skips the turn in both layouts', async ({ page }) => {
   await expect(page.locator('.paper-right')).toHaveCount(1);
 });
 
-test('only committed page turns play audio and the Sound switch survives reload', async ({ page }) => {
+async function listenToTurns(page: Page) {
   await page.addInitScript(() => {
-    // Observe actual decoded sources without replacing browser audio playback.
+    // Identify the recordings by their decoded lengths, independent of
+    // playback speed. Leave the browser's audio graph and playback intact.
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
-      if (this.buffer && Math.abs(this.buffer.duration - .49) < .01) {
+      if (this.buffer) {
+        const ms = Math.round(this.buffer.duration * 1000);
+        const direction = ms === 431 ? 'F' : ms === 494 ? 'B' : '';
         const root = document.documentElement;
-        root.dataset.pageTurns = String(Number(root.dataset.pageTurns ?? 0) + 1);
+        root.dataset.pageTurns = (root.dataset.pageTurns ?? '') + direction;
       }
       return start.apply(this, args);
     };
   });
-  const turns = () => page.evaluate(() => Number(document.documentElement.dataset.pageTurns ?? 0));
+  return () => page.evaluate(() => document.documentElement.dataset.pageTurns ?? '');
+}
+
+test('only committed page turns play audio and the Sound switch survives reload', async ({ page }) => {
+  const turns = await listenToTurns(page);
   const setSound = async (enabled: boolean) => {
     await page.getByRole('button', { name: 'Open menu' }).click();
     const toggle = page.getByRole('button', { name: 'Sound', exact: true });
@@ -126,11 +133,19 @@ test('only committed page turns play audio and the Sound switch survives reload'
   await expect(page.locator('.spread')).toHaveCount(2);
   await finger('touchCancel');
   await expect(page.locator('.spread')).toHaveCount(1);
-  expect(await turns()).toBe(0);
+  expect(await turns()).toBe('');
   await finger('touchStart', 680);
   await finger('touchMove', 390);
   await finger('touchEnd');
-  await expect.poll(turns).toBe(1);
+  await expect.poll(turns).toBe('F');
+  await expect(page.locator('.spread')).toHaveCount(1);
+  await finger('touchStart', 170);
+  await finger('touchMove', 440);
+  await finger('touchEnd');
+  await expect.poll(turns).toBe('FB');
+  await expect(page.locator('.spread')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Next recipe' }).click();
+  await expect.poll(turns).toBe('FBF');
   await expect(page.locator('.spread')).toHaveCount(1);
   await setSound(false);
   await page.reload();
@@ -138,9 +153,27 @@ test('only committed page turns play audio and the Sound switch survives reload'
   await page.keyboard.press('ArrowLeft');
   await expect(page).toHaveURL('/');
   await expect(page.locator('.spread')).toHaveCount(1);
-  expect(await turns()).toBe(0);
+  expect(await turns()).toBe('');
   await setSound(true);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Method', exact: true }).tap();
-  await expect.poll(turns).toBe(1);
+  await expect.poll(turns).toBe('F');
+  await page.getByRole('button', { name: 'Ingredients', exact: true }).tap();
+  await expect.poll(turns).toBe('FB');
+});
+
+test('audio follows physical direction on reversal, wraparound and reduced motion', async ({ page }) => {
+  const turns = await listenToTurns(page);
+  await open(page);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(turns).toBe('F');
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(turns).toBe('FB');
+  await expect(page.locator('.spread')).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Previous recipe' }).click();
+  await expect.poll(turns).toBe('FBB');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(turns).toBe('FBBF');
+  await expect(page).toHaveURL('/');
 });

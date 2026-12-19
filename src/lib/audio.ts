@@ -1,6 +1,7 @@
 import { nativeHaptic, type HapticKind } from './native';
 
 const SOUND_KEY = 'send-noods-sound';
+type PageTurn = 'forward' | 'back';
 
 /**
  * Warm Acoustic Culinary Foley & Tactile Confirmation Engine (Web Audio API).
@@ -16,7 +17,7 @@ class CulinaryAudioEngine {
   private timerClipBuf: AudioBuffer | null = null;
   private timerClipLoading: Promise<AudioBuffer | null> | null = null;
   private activeTimerSrc: AudioBufferSourceNode | null = null;
-  private pageClip: Promise<AudioBuffer | null> | null = null;
+  private pageClips: Partial<Record<PageTurn, Promise<AudioBuffer | null>>> = {};
   private pageVoice: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
   private pageRequest = 0;
   public enabled = true;
@@ -36,8 +37,13 @@ class CulinaryAudioEngine {
   }
 
   // Decode ahead of the first gesture without starting a live audio context.
-  preparePageTurn() {
-    this.pageClip ??= fetch('/assets/audio/page-turn.wav')
+  preparePageTurns() {
+    void this.loadPageTurn('forward');
+    void this.loadPageTurn('back');
+  }
+
+  private loadPageTurn(direction: PageTurn) {
+    return this.pageClips[direction] ??= fetch(`/assets/audio/page-${direction}.wav`)
       .then(async res => {
         if (!res.ok) throw new Error('Page audio unavailable');
         const bytes = await res.arrayBuffer();
@@ -45,10 +51,9 @@ class CulinaryAudioEngine {
         return decoder.decodeAudioData(bytes);
       })
       .catch(() => {
-        this.pageClip = null;
+        delete this.pageClips[direction];
         return null;
       });
-    return this.pageClip;
   }
 
   stopPageTurn() {
@@ -61,22 +66,28 @@ class CulinaryAudioEngine {
     this.pageVoice = null;
   }
 
-  async pageTurn(single: boolean) {
+  async pageTurn(direction: PageTurn) {
     if (!this.enabled) return;
     this.unlock();
     if (!this.ctx || !this.bus) return;
     this.stopPageTurn();
     const request = this.pageRequest;
     const started = performance.now();
-    const clip = await this.preparePageTurn();
+    const clip = await this.loadPageTurn(direction);
     if (!clip || request !== this.pageRequest || performance.now() - started > 200) return;
 
     const source = this.ctx.createBufferSource();
     source.buffer = clip;
-    source.playbackRate.value = (single ? 1.2 : 1) * (.97 + Math.random() * .06);
     const gain = this.ctx.createGain();
     gain.gain.value = this.phone ? .46 : .88;
-    source.connect(gain).connect(this.bus);
+    // A slight stereo sweep follows the sheet. Each recording also has its
+    // own paper texture and landing, so direction stays audible in mono.
+    const pan = this.ctx.createStereoPanner();
+    const edge = direction === 'forward' ? .22 : -.22;
+    const now = this.ctx.currentTime;
+    pan.pan.setValueAtTime(edge, now);
+    pan.pan.linearRampToValueAtTime(-edge, now + clip.duration * .72);
+    source.connect(pan).connect(gain).connect(this.bus);
     source.onended = () => {
       if (this.pageVoice?.source === source) this.pageVoice = null;
     };

@@ -95,7 +95,7 @@ export function Cookbook({ recipe, recipes, onSelect, onOpenLibrary, disabled }:
   const liked = saved.includes(recipe.slug);
 
   useEffect(() => {
-    void sound.preparePageTurn();
+    sound.preparePageTurns();
     return () => sound.stopPageTurn();
   }, []);
 

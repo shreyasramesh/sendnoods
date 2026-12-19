@@ -79,7 +79,7 @@ export function BookLeaves({ page, single, reduced, direction, adjacent, onFlip 
   const animations = useRef<Animation[]>([]);
   const [shown, setShown] = useState(page);
   const [turn, setTurn] = useState<Turn | null>(null);
-  const lastAudiblePage = useRef(keyOf(page));
+  const lastAudiblePage = useRef(page);
 
   // Keep each spread mounted under its original key, including its scroll
   // position. During rapid navigation the latest requested page wins.
@@ -92,11 +92,16 @@ export function BookLeaves({ page, single, reduced, direction, adjacent, onFlip 
   // sheet during queued turns, and the selection when motion is reduced.
   useLayoutEffect(() => {
     if (swipe.current?.drag) return;
-    const target = turn && keyOf(page) !== keyOf(shown) ? turn.to : page;
-    if (lastAudiblePage.current === keyOf(target)) return;
-    lastAudiblePage.current = keyOf(target);
-    void sound.pageTurn(single);
-  }, [page, shown, turn, single]);
+    const reversing = keyOf(page) === keyOf(shown);
+    const target = turn && !reversing ? turn.to : page;
+    const previous = lastAudiblePage.current;
+    if (keyOf(previous) === keyOf(target)) return;
+    lastAudiblePage.current = target;
+    const dir = turn
+      ? (reversing ? -turn.dir : turn.dir)
+      : direction ?? (target.number < previous.number ? -1 : 1);
+    void sound.pageTurn(dir === 1 ? 'forward' : 'back');
+  }, [page, shown, turn, direction]);
 
   useLayoutEffect(() => {
     if (!turn) return;
