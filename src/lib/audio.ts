@@ -20,6 +20,8 @@ class CulinaryAudioEngine {
   private pageClips: Partial<Record<PageTurn, Promise<AudioBuffer | null>>> = {};
   private pageVoice: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
   private pageRequest = 0;
+  private brushes: Partial<Record<PageTurn, AudioBuffer>> = {};
+  private brush: { direction: PageTurn; source: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode } | null = null;
   public enabled = true;
   /** Phones (coarse pointer) get a louder, brighter mix — tiny speakers can't reproduce the low "wood" body */
   private readonly phone =
@@ -36,10 +38,16 @@ class CulinaryAudioEngine {
     try { localStorage.setItem(SOUND_KEY, enabled ? 'on' : 'off'); } catch { /* Session only */ }
   }
 
-  // Decode ahead of the first gesture without starting a live audio context.
+  // Keep device setup off the first swipe. The context stays suspended until input.
   preparePageTurns() {
     void this.loadPageTurn('forward');
     void this.loadPageTurn('back');
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(() => {
+        if (!this.ctx) this.ensure(true);
+      });
+      return () => window.cancelIdleCallback(id);
+    }
   }
 
   private loadPageTurn(direction: PageTurn) {
@@ -48,7 +56,21 @@ class CulinaryAudioEngine {
         if (!res.ok) throw new Error('Page audio unavailable');
         const bytes = await res.arrayBuffer();
         const decoder = this.ctx ?? new OfflineAudioContext(1, 1, 24000);
-        return decoder.decodeAudioData(bytes);
+        const clip = await decoder.decodeAudioData(bytes);
+        // Only the first part of each recording is paper sliding. Crossfade
+        // its ends to make a quiet continuous texture without the landing.
+        const length = Math.round(clip.sampleRate * .145);
+        const fade = Math.round(clip.sampleRate * .028);
+        const loop = decoder.createBuffer(1, length, clip.sampleRate);
+        const input = clip.getChannelData(0);
+        const out = loop.getChannelData(0);
+        out.set(input.subarray(0, length));
+        for (let i = 0; i < fade; i++) {
+          const angle = i / fade * Math.PI / 2;
+          out[i] = input[length + i] * Math.cos(angle) + input[i] * Math.sin(angle);
+        }
+        this.brushes[direction] = loop;
+        return clip;
       })
       .catch(() => {
         delete this.pageClips[direction];
@@ -56,17 +78,52 @@ class CulinaryAudioEngine {
       });
   }
 
+  // The hand controls the paper friction. If input stops, the scheduled
+  // fade silences it even while the user holds the sheet in mid-air.
+  brushPage(speed: number, position: number) {
+    if (!this.enabled || Math.abs(speed) < .025) return;
+    const direction = speed > 0 ? 'forward' : 'back';
+    const loop = this.brushes[direction];
+    if (!loop) return;
+    if (!this.ctx) this.unlock();
+    if (!this.ctx || !this.bus || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    if (this.brush?.direction !== direction) {
+      this.stopPageTurn();
+      const source = this.ctx.createBufferSource();
+      const gain = this.ctx.createGain();
+      const pan = this.ctx.createStereoPanner();
+      source.buffer = loop;
+      source.loop = true;
+      gain.gain.value = 0;
+      source.connect(pan).connect(gain).connect(this.bus);
+      source.start();
+      this.brush = { direction, source, gain, pan };
+    }
+    const { source, gain, pan } = this.brush;
+    const intensity = Math.min(1, Math.sqrt(Math.abs(speed) / 2.8));
+    source.playbackRate.setTargetAtTime(.78 + .34 * intensity, now, .025);
+    pan.pan.setTargetAtTime(.22 - position * .44, now, .016);
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime((this.phone ? .29 : .56) * intensity, now, .012);
+    gain.gain.setTargetAtTime(0, now + .04, .019);
+  }
+
   stopPageTurn() {
     this.pageRequest++;
-    if (!this.ctx || !this.pageVoice) return;
-    const { source, gain } = this.pageVoice;
+    if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    gain.gain.setTargetAtTime(0, t, .004);
-    source.stop(t + .02);
+    for (const voice of [this.brush, this.pageVoice]) {
+      if (!voice) continue;
+      voice.gain.gain.cancelScheduledValues(t);
+      voice.gain.gain.setTargetAtTime(0, t, .006);
+      voice.source.stop(t + .03);
+    }
+    this.brush = null;
     this.pageVoice = null;
   }
 
-  async pageTurn(direction: PageTurn) {
+  async pageTurn(direction: PageTurn, seconds = .45, progress = 0) {
     if (!this.enabled) return;
     this.unlock();
     if (!this.ctx || !this.bus) return;
@@ -74,25 +131,33 @@ class CulinaryAudioEngine {
     const request = this.pageRequest;
     const started = performance.now();
     const clip = await this.loadPageTurn(direction);
-    if (!clip || request !== this.pageRequest || performance.now() - started > 200) return;
+    const remaining = seconds - (performance.now() - started) / 1000;
+    if (!clip || request !== this.pageRequest || remaining < .025) return;
 
+    // Place the soft impact near contact. Seek past the brush already heard
+    // during a drag, keeping the recording close to its natural pitch.
     const source = this.ctx.createBufferSource();
     source.buffer = clip;
+    const rate = Math.min(1.12, Math.max(.92, Math.sqrt(.44 / seconds)));
+    source.playbackRate.value = rate;
+    const impact = direction === 'forward' ? .296 : .29;
+    const contact = Math.max(.016, remaining * .73 - .016);
+    const offset = Math.max(0, impact - contact * rate);
+    const delay = Math.max(0, contact - impact / rate);
     const gain = this.ctx.createGain();
-    gain.gain.value = this.phone ? .46 : .88;
-    // A slight stereo sweep follows the sheet. Each recording also has its
-    // own paper texture and landing, so direction stays audible in mono.
+    const now = this.ctx.currentTime + delay;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime((this.phone ? .46 : .88) * rate, now + .012);
     const pan = this.ctx.createStereoPanner();
     const edge = direction === 'forward' ? .22 : -.22;
-    const now = this.ctx.currentTime;
-    pan.pan.setValueAtTime(edge, now);
-    pan.pan.linearRampToValueAtTime(-edge, now + clip.duration * .72);
+    pan.pan.setValueAtTime(edge * (1 - 2 * progress), now);
+    pan.pan.linearRampToValueAtTime(-edge, now + contact - delay);
     source.connect(pan).connect(gain).connect(this.bus);
     source.onended = () => {
       if (this.pageVoice?.source === source) this.pageVoice = null;
     };
     this.pageVoice = { source, gain };
-    source.start();
+    source.start(now, offset);
   }
 
   /**
@@ -184,14 +249,15 @@ class CulinaryAudioEngine {
     return this.timerClipLoading;
   }
 
-  private ensure() {
+  private ensure(prepare = false) {
     if (!this.enabled) return;
     if (!this.ctx) {
       const Ctx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctx) return;
-      this.ctx = new Ctx();
+      try { this.ctx = new Ctx(); } catch { return; }
+      if (prepare) void this.ctx.suspend().catch(() => {});
 
       // Master warmth bus: gentle low-shelf body -> smooth 3.2kHz low-pass -> soft compressor
       const lowShelf = this.ctx.createBiquadFilter();
@@ -240,7 +306,7 @@ class CulinaryAudioEngine {
       // Warm up custom timer-tick MP3 buffer immediately on first interaction
       void this.loadTimerClip();
     }
-    if (this.ctx.state === 'suspended') {
+    if (!prepare && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
   }

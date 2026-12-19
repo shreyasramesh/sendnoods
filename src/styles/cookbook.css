@@ -328,24 +328,69 @@ body { padding: 0; }
   .book-ribbon:hover { transform: translateY(3px); }
 }
 
-/* Only the two faces rotating around the spine sit over the stationary pages. */
-.leaves:is(.forward, .backward) .spread { pointer-events: none; }
-.forward .spread:first-child .leaf-right, .backward .spread:last-child .leaf-right,
-.forward .spread:last-child .leaf-left, .backward .spread:first-child .leaf-left {
-  z-index: 1;
-  backface-visibility: hidden;
+/* Each window clips one side of the same moving fold. Its contents stay
+   full-size, so text layout and the reader's scroll position are unchanged. */
+.fold-window, .fold-face { position: absolute; inset: 0; }
+.leaves, .page-scroll { touch-action: pan-y pinch-zoom; }
+.leaves:is(.forward, .backward) { user-select: none; cursor: grabbing; }
+.leaves:is(.forward, .backward) .spread, .unprinted { pointer-events: none; }
+.leaf[data-sheet="front"] { z-index: 1; }
+.leaf[data-sheet="back"] { z-index: 2; }
+.leaf:is([data-sheet="front"], [data-sheet="back"]) .fold-window {
+  inset: -100% auto auto -200%;
+  width: 200%;
+  height: 200%;
+  overflow: hidden;
+  transform-origin: 100% 50%;
 }
-.leaf-right { transform-origin: left center; }
-.leaf-left { transform-origin: right center; }
+.leaf:is([data-sheet="front"], [data-sheet="back"]) .fold-face {
+  inset: 50% auto auto 100%;
+  width: 50%;
+  height: 50%;
+  transform-origin: 0 0;
+}
+.leaves.backward .leaf:is([data-sheet="front"], [data-sheet="back"]) .fold-window {
+  left: 0;
+  transform-origin: 0 50%;
+}
+.leaves.backward .leaf:is([data-sheet="front"], [data-sheet="back"]) .fold-face { left: 0; }
+.leaf[data-sheet="back"] .fold-face::before {
+  content: "";
+  position: absolute;
+  inset: 1.5% 1px 1.7%;
+  border-radius: 1.1cqw;
+  box-shadow: 0 2px 3px #4b31192b, 0 7px 16px #40291740, 0 13px 34px #452d1c29;
+}
+.leaf[data-sheet] .paper { overflow: clip; }
 .page-shade {
   pointer-events: none;
   position: absolute;
-  inset: 0;
+  width: 55%;
+  height: 250%;
+  top: -125%;
+  left: -55%;
+  transform-origin: 100% 50%;
   z-index: 2;
   opacity: 0;
-  background: linear-gradient(90deg, #4e301582, #74451744 62%, #79440e21);
 }
-.paper-left .page-shade { transform: scaleX(-1); }
+.leaf[data-sheet="back"] .page-shade {
+  background: linear-gradient(90deg, transparent 0%, #86623816 23%, #a7866014 38%, #fff7e31c 51%, #fffdf298 69%,
+    #fffceb68 76%, #c6a67523 86%, #936b3f4d 94%, #62411780 99.2%, #ffefc5);
+}
+.leaf[data-sheet="below"] .page-shade {
+  background: linear-gradient(90deg, transparent 18%, #6647240a 46%, #5a3c191e 70%, #5336134a 92%, #462c116e);
+}
+.unprinted { position: absolute; inset: 0; }
+.unprinted .paper { background: var(--paper); }
+.unprinted .paper::before {
+  content: "";
+  position: absolute;
+  inset: 5% 7%;
+  border: 2px solid #bc935536;
+  outline: 1px solid #bc935531;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
 .noods-dialog {
   margin: auto;
   padding: 0;
@@ -435,11 +480,6 @@ body { padding: 0; }
   .book-stage { padding-block: 10px 15px; }
   .cookbook { max-height: none; }
   .leaves { overflow: clip; border-radius: 12px; }
-  .forward .spread:first-child, .backward .spread:last-child {
-    z-index: 1;
-    box-shadow: 6px 1px 12px #45230e30;
-    border-radius: 12px;
-  }
   .paper { clip-path: none; border-radius: 12px; background: linear-gradient(90deg,#7a66422b,transparent 6%,transparent 97%,#7a664211), var(--paper); }
   .page-scroll, .paper-right .page-scroll { inset: 7% 6% 6.5%; font-size: clamp(16px,4.6cqw,21px); }
   .book-ribbon { right: 3%; top: -.8%; min-height: 45px; min-width: 30px; }

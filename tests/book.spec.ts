@@ -13,8 +13,8 @@ async function open(page: Page, path = '/') {
 
 async function touch(page: Page) {
   const cdp = await page.context().newCDPSession(page);
-  return (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', x = 0) =>
-    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 340 }] : [] });
+  return (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', x = 0, y = 340) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y }] : [] });
 }
 
 test('the sheet follows a held swipe and returns to the same scroll position on cancellation', async ({ page }) => {
@@ -25,12 +25,12 @@ test('the sheet follows a held swipe and returns to the same scroll position on 
   expect(top).toBeGreaterThan(0);
   await finger('touchStart', 680);
   await finger('touchMove', 590);
-  const sheet = page.locator('.spread:first-child .leaf-right');
-  const angle = () => sheet.evaluate(el => Math.acos(new DOMMatrix(getComputedStyle(el).transform).m11));
-  await expect.poll(angle).toBeGreaterThan(.1);
-  const first = await angle();
+  const sheet = page.locator('[data-sheet="back"] .fold-window');
+  const crease = () => sheet.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41);
+  await expect(sheet).toHaveCount(1);
+  const first = await crease();
   await finger('touchMove', 420);
-  await expect.poll(angle).toBeGreaterThan(first + .1);
+  await expect.poll(crease).toBeLessThan(first - 50);
   await finger('touchCancel');
   await expect(page.locator('.spread')).toHaveCount(1);
   await expect(page).toHaveURL(/gyoza-soup$/);
@@ -117,7 +117,7 @@ async function listenToTurns(page: Page) {
   return () => page.evaluate(() => document.documentElement.dataset.pageTurns ?? '');
 }
 
-test('only committed page turns play audio and the Sound switch survives reload', async ({ page }) => {
+test('only committed page turns play a landing and the Sound switch survives reload', async ({ page }) => {
   const turns = await listenToTurns(page);
   const setSound = async (enabled: boolean) => {
     await page.getByRole('button', { name: 'Open menu' }).click();
@@ -176,4 +176,69 @@ test('audio follows physical direction on reversal, wraparound and reduced motio
   await page.keyboard.press('ArrowRight');
   await expect.poll(turns).toBe('FBBF');
   await expect(page).toHaveURL('/');
+});
+
+test('the fold lifts the touched corner and a return stroke cancels the turn', async ({ page }) => {
+  await open(page);
+  const finger = await touch(page);
+  const fold = page.locator('[data-sheet="back"] .fold-window');
+  const slope = () => fold.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m12);
+  for (const y of [190, 670]) {
+    await finger('touchStart', 690, y);
+    await finger('touchMove', 465, y);
+    await expect(fold).toHaveCount(1);
+    if (y < 400) expect(await slope()).toBeLessThan(-.02);
+    else expect(await slope()).toBeGreaterThan(.02);
+    await finger('touchMove', 680, y);
+    await finger('touchEnd');
+    await expect(page.locator('.spread')).toHaveCount(1);
+    await expect(page).toHaveURL('/');
+  }
+});
+
+test('flicks advance the landing sound while a held page stops rustling', async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const root = document.documentElement;
+      if (this.loop) root.dataset.brush = 'started';
+      if (this.buffer && this.buffer.duration > .4 && this.buffer.duration < .5) {
+        root.dataset.offset = String(args[1] || 0);
+      }
+      return start.apply(this, args);
+    };
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (this: AudioNode, target: AudioNode, ...args: number[]) {
+      if (target instanceof AudioDestinationNode && this instanceof GainNode) {
+        const analyser = this.context.createAnalyser();
+        analyser.fftSize = 1024;
+        Reflect.apply(connect, this, [analyser]);
+        const values = new Float32Array(analyser.fftSize);
+        setInterval(() => {
+          analyser.getFloatTimeDomainData(values);
+          const sample = values.some(v => Math.abs(v) > .0001);
+          if (sample) document.documentElement.dataset.heard = 'yes';
+          document.documentElement.dataset.audible = String(sample);
+        }, 16);
+      }
+      return Reflect.apply(connect, this, [target, ...args]);
+    } as typeof connect;
+  });
+  await open(page);
+  const finger = await touch(page);
+  const root = page.locator('html');
+  const offset = () => root.evaluate(el => Number(el.dataset.offset));
+  await finger('touchStart', 715);
+  for (const x of [590, 540, 480, 420]) await finger('touchMove', x);
+  await expect(root).toHaveAttribute('data-brush', 'started');
+  await expect(root).toHaveAttribute('data-heard', 'yes');
+  await expect(root).toHaveAttribute('data-audible', 'false');
+  await finger('touchEnd');
+  await expect(page.locator('.spread')).toHaveCount(1);
+  const slow = await offset();
+  await finger('touchStart', 105);
+  for (const x of [155, 220, 300, 400]) await finger('touchMove', x);
+  await finger('touchEnd');
+  await expect(page).toHaveURL('/');
+  await expect.poll(offset).toBeGreaterThan(slow + .015);
 });

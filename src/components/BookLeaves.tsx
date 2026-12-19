@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef, useState, type TouchEvent } from 'react';
-import { cubicBezier } from 'motion';
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { sound } from '../lib/audio';
+import { clamp, PageCurl, type Direction } from '../lib/pageCurl';
 import type { Recipe } from '../types/recipe';
 import { RecipePage } from './RecipePages';
 
-export type Direction = 1 | -1;
+export type { Direction };
 export type Page = { recipe: Recipe; number: number; side: 'left' | 'right' };
 type Turn = { to: Page; dir: Direction };
 type Props = {
@@ -17,177 +17,163 @@ type Props = {
 };
 
 const keyOf = (p: Page) => p.recipe.slug + ':' + p.side;
-function motion(duration: number, x1: number, y1: number, x2: number, y2: number) {
-  // Invert the easing when seeking. A held page tracks the finger and
-  // continues on the exact same timeline when the finger lifts.
-  const timeAt = cubicBezier(y1, x1, y2, x2);
-  return {
-    duration, easing: `cubic-bezier(${x1},${y1},${x2},${y2})`,
-    seek: (progress: number) => timeAt(progress) * duration,
-  };
-}
-const slide = motion(350, .24, .12, .25, 1);
-const fold = motion(490, .29, .14, .45, 1);
-
-// Both faces share a single easing curve all the way through the spine.
-// Only transforms and opacity change after the browser lays out the paper.
-function animateTurn(root: HTMLDivElement, single: boolean, dir: Direction) {
-  const [leaving, entering] = root.querySelectorAll<HTMLElement>('.spread');
-  const [front, back] = dir === 1 ? [leaving, entering] : [entering, leaving];
-  const { duration, easing } = single ? slide : fold;
-  const transform = (target: Element, from: string, to: string) =>
-    target.animate({ transform: dir === 1 ? [from, to] : [to, from] }, { duration, easing, fill: 'both' });
-  const shade = (target: Element, ...opacity: number[]) =>
-    target.querySelector('.page-shade')!.animate({ opacity: dir === 1 ? opacity : opacity.reverse() },
-      { duration, easing, fill: 'both' });
-
-  if (single) {
-    return [
-      transform(front, 'translateX(0)', 'translateX(-101%)'),
-      transform(back, 'translateX(20%)', 'translateX(0)'),
-      shade(back, .42, 0),
-    ];
-  }
-  const right = front.querySelector('.leaf-right')!;
-  const left = back.querySelector('.leaf-left')!;
-  const flat = 'perspective(3800px) rotateY(0deg)';
-  return [
-    transform(right, flat, 'perspective(3800px) rotateY(-180deg)'),
-    transform(left, 'perspective(3800px) rotateY(180deg)', flat),
-    shade(right, 0, .45, 0),
-    shade(left, 0, .45, 0),
-    shade(front.querySelector('.leaf-left')!, 0, .08, .55),
-    shade(back.querySelector('.leaf-right')!, .55, .08, 0),
-  ];
-}
-
 type Swipe = {
-  x: number; y: number; width: number; started: number;
-  drag?: Direction; time: number;
+  id: number; x: number; y: number; width: number; height: number;
+  prevX: number; prevTime: number; speed: number; corner: number;
+  drag?: Direction; initialTilt?: number; initial: number; progress: number; tilt: number;
 };
-
-function scrub(animations: Animation[], time: number) {
-  for (const a of animations) {
-    if (a.playState !== 'paused') a.pause();
-    a.currentTime = time;
-  }
-}
 
 export function BookLeaves({ page, single, reduced, direction, adjacent, onFlip }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const swipe = useRef<Swipe | null>(null);
-  const animations = useRef<Animation[]>([]);
+  const curl = useRef<PageCurl | null>(null);
   const [shown, setShown] = useState(page);
   const [turn, setTurn] = useState<Turn | null>(null);
-  const lastAudiblePage = useRef(page);
+  const previous = useRef(page);
 
-  // Keep each spread mounted under its original key, including its scroll
-  // position. During rapid navigation the latest requested page wins.
   if (!turn && shown !== page) {
     if (reduced || keyOf(shown) === keyOf(page)) setShown(page);
     else setTurn({ to: page, dir: direction ?? (page.number < shown.number ? -1 : 1) });
   }
 
-  // The preview under a finger is silent until release. Follow the visible
-  // sheet during queued turns, and the selection when motion is reduced.
   useLayoutEffect(() => {
-    if (swipe.current?.drag) return;
-    const reversing = keyOf(page) === keyOf(shown);
-    const target = turn && !reversing ? turn.to : page;
-    const previous = lastAudiblePage.current;
-    if (keyOf(previous) === keyOf(target)) return;
-    lastAudiblePage.current = target;
-    const dir = turn
-      ? (reversing ? -turn.dir : turn.dir)
-      : direction ?? (target.number < previous.number ? -1 : 1);
-    void sound.pageTurn(dir === 1 ? 'forward' : 'back');
-  }, [page, shown, turn, direction]);
+    if (reduced && keyOf(previous.current) !== keyOf(page)) {
+      const dir = direction ?? (page.number < previous.current.number ? -1 : 1);
+      void sound.pageTurn(dir === 1 ? 'forward' : 'back');
+    }
+    previous.current = page;
+  }, [reduced, page, direction]);
 
   useLayoutEffect(() => {
     if (!turn) return;
-    const group = animateTurn(root.current!, single, turn.dir);
-    animations.current = group;
-    if (swipe.current?.drag) scrub(group, swipe.current.time);
-    group[0].onfinish = () => {
-      if (Number(group[0].currentTime) > 0) setShown(turn.to);
+    const sheet = new PageCurl(root.current!, single, turn.dir, completed => {
+      if (completed) setShown(turn.to);
       setTurn(null);
-    };
+    });
+    curl.current = sheet;
+    const s = swipe.current;
+    if (s?.drag) sheet.follow(s.progress, s.tilt);
     return () => {
-      animations.current = [];
-      group[0].onfinish = null;
-      group.forEach(a => a.cancel());
+      if (swipe.current?.drag) sound.stopPageTurn();
+      sheet.destroy();
+      curl.current = null;
     };
   }, [turn, single]);
 
   useLayoutEffect(() => {
     if (!turn || swipe.current?.drag) return;
-    const reversing = keyOf(page) === keyOf(shown);
-    const skipping = keyOf(page) !== keyOf(turn.to);
-    const rate = reversing ? -1.35 : skipping ? 1.85 : 1;
-    for (const a of animations.current) {
-      if (a.playbackRate !== rate) a.updatePlaybackRate(rate);
-      if (a.playState === 'paused') a.play();
-    }
+    const reverse = keyOf(page) === keyOf(shown);
+    const skipping = !reverse && keyOf(page) !== keyOf(turn.to);
+    curl.current?.release(reverse ? 0 : 1, { fast: skipping });
   }, [page, shown, turn]);
 
-  function start(e: TouchEvent<HTMLDivElement>) {
-    if (e.touches.length !== 1) return cancel();
-    const { clientX: x, clientY: y } = e.touches[0];
-    swipe.current = { x, y, width: e.currentTarget.clientWidth, started: e.timeStamp, time: 0 };
+  function start(e: PointerEvent<HTMLDivElement>) {
+    if (!e.isPrimary) return cancel();
+    if (e.button !== 0 || (e.target as Element).closest('button, a, input')) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const corner = 2 * (e.clientY - rect.top) / rect.height - 1;
+    if (e.pointerType === 'mouse') e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    swipe.current = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, width: rect.width, height: rect.height,
+      prevX: e.clientX, prevTime: e.timeStamp, speed: 0, corner,
+      initial: 0, progress: 0, tilt: 0,
+    };
   }
 
-  function move(e: TouchEvent) {
+  function move(e: PointerEvent) {
     const s = swipe.current;
-    if (!s || reduced || e.touches.length !== 1) return;
-    const dx = s.x - e.touches[0].clientX;
-    const dy = s.y - e.touches[0].clientY;
+    if (!s || e.pointerId !== s.id) return;
+    const dx = s.x - e.clientX, dy = s.y - e.clientY;
+    const elapsed = Math.max(1, e.timeStamp - s.prevTime);
+    const vx = clamp((s.prevX - e.clientX) * 1000 / elapsed / s.width, -6, 6);
+    // A short velocity history avoids a jump when the last sample is noisy.
+    s.speed += (vx - s.speed) * (1 - Math.exp(-elapsed / 32));
+    s.prevX = e.clientX;
+    s.prevTime = e.timeStamp;
+    if (reduced) return;
     if (!s.drag) {
-      if (turn || Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.5) return cancel();
-      s.drag = dx > 0 ? 1 : -1;
-      setTurn({ to: adjacent(s.drag), dir: s.drag });
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.4) return cancel();
+      const dir = dx > 0 ? 1 : -1;
+      if (turn && curl.current) {
+        // Catch a moving sheet on the return stroke. Consecutive flicks in
+        // the same direction advance through the queue instead.
+        if (dir === turn.dir && curl.current.target === 1) return;
+        s.initial = curl.current.progress;
+        s.initialTilt = curl.current.tilt;
+        s.drag = turn.dir;
+      } else {
+        s.drag = dir;
+        setTurn({ to: adjacent(dir), dir });
+      }
     }
-    const distance = Math.max(0, Math.min(.99, s.drag * dx / s.width));
-    // Project the horizontal travel of the outer edge onto the page's arc.
-    s.time = single ? slide.seek(distance) : fold.seek(Math.acos(1 - 2 * distance) / Math.PI);
-    scrub(animations.current, s.time);
+    // A reflected edge moves twice as far as its crease. On the cover
+    // screen only half of the sheet's full travel is visible.
+    const travel = single ? s.width * 2 : s.width;
+    s.progress = clamp(s.initial + s.drag * dx / travel);
+    const tilt = clamp(s.corner * .86 + dy / s.height * 1.6, -1, 1);
+    s.tilt = s.initialTilt === undefined ? tilt
+      : s.initialTilt + (tilt - s.initialTilt) * clamp(Math.abs(dx) / 100);
+    curl.current?.follow(s.progress, s.tilt);
+    sound.brushPage(s.speed, s.drag === 1 ? s.progress : 1 - s.progress);
   }
 
   function cancel() {
-    if (swipe.current?.drag) {
-      if (swipe.current.time === 0 || !animations.current.length) setTurn(null);
-      else animations.current.forEach(a => a.reverse());
-    }
+    const s = swipe.current;
     swipe.current = null;
+    if (!s?.drag) return;
+    const keep = keyOf(shown) !== keyOf(page);
+    if (curl.current) curl.current.release(keep ? 1 : 0, { speed: 0, quiet: true });
+    else {
+      sound.stopPageTurn();
+      setTurn(null);
+    }
   }
 
-  function end(e: TouchEvent) {
+  function end(e: PointerEvent) {
     const s = swipe.current;
-    if (!s || e.changedTouches.length !== 1 || e.touches.length) return cancel();
-    const dx = s.x - e.changedTouches[0].clientX;
-    const dy = s.y - e.changedTouches[0].clientY;
-    const dir = dx > 0 ? 1 : -1;
+    if (!s || e.pointerId !== s.id) return;
+    const dx = s.x - e.clientX, dy = s.y - e.clientY;
     const distance = Math.abs(dx);
-    const flick = distance > 26 && distance / Math.max(1, e.timeStamp - s.started) > .5;
-    if ((s.drag && s.drag !== dir) || distance < Math.abs(dy) * 1.5 || (!flick && distance < Math.min(88, s.width * .15))) {
-      return cancel();
+    const velocity = s.speed * Math.exp(-Math.max(0, e.timeStamp - s.prevTime - 32) / 48);
+    const dir = dx > 0 ? 1 : -1;
+    const flick = distance > 26 && dir * velocity > .76;
+    const advance = distance >= Math.abs(dy) * 1.4 && (flick || distance >= Math.min(96, s.width * .19));
+    if (!s.drag) {
+      swipe.current = null;
+      if (advance) onFlip(dir);
+      return;
     }
+    // A deliberate return stroke closes the curl even after a long drag.
+    if (!advance || dir * velocity < -.65) return cancel();
     swipe.current = null;
-    onFlip(dir);
+    const target = dir === s.drag ? 1 : 0;
+    curl.current?.release(target, { speed: s.drag * velocity * (single ? .5 : 1) });
+    const selected = keyOf(shown) === keyOf(page) ? 0 : 1;
+    if (target !== selected) onFlip(dir);
   }
 
   return (
     <div ref={root} className={'leaves' + (turn ? turn.dir === 1 ? ' forward' : ' backward' : '')}
-      onTouchStart={start} onTouchMove={move} onTouchEnd={end} onTouchCancel={cancel}>
+      onPointerDown={start} onPointerMove={move} onPointerUp={end}
+      onPointerCancel={cancel} onLostPointerCapture={cancel}>
       {(turn ? [shown, turn.to] : [shown]).map(p => (
         <div className="spread" key={keyOf(p)} inert={!!turn && p !== turn.to} aria-hidden={!!turn && p !== turn.to}>
           {(['left', 'right'] as const).map(side => (!single || p.side === side) && (
             <div className={'leaf leaf-' + side} key={side}>
-              <RecipePage side={side} recipe={p.recipe} number={p.number} />
+              <div className="fold-window"><div className="fold-face">
+                <RecipePage side={side} recipe={p.recipe} number={p.number} />
+              </div></div>
             </div>
           ))}
         </div>
       ))}
+      {single && turn && <div className="leaf unprinted" inert aria-hidden="true">
+        <div className="fold-window"><div className="fold-face">
+          <div className="paper"><span className="page-shade" /></div>
+        </div></div>
+      </div>}
     </div>
   );
 }
