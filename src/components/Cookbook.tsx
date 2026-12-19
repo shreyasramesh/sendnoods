@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Heart, LibraryBig, List, Search, Shuffle, X } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
 import { bookOrder, dishArt, warmIllustrations } from '../lib/cookbook';
+import { sound } from '../lib/audio';
 import { BookLeaves, type Direction, type Page } from './BookLeaves';
 
 type Props = {
@@ -92,6 +93,11 @@ export function Cookbook({ recipe, recipes, onSelect, onOpenLibrary, disabled }:
   const side = single && current ? current.side : 'left';
   const page = useMemo<Page>(() => ({ recipe, number: index + 1, side }), [recipe, index, side]);
   const liked = saved.includes(recipe.slug);
+
+  useEffect(() => {
+    void sound.preparePageTurn();
+    return () => sound.stopPageTurn();
+  }, []);
 
   useEffect(() => {
     if (selection && !current) setSelection(null);

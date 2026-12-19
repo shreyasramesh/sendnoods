@@ -183,7 +183,7 @@ export const App: React.FC = () => {
   const [subTarget, setSubTarget] = useState<{ ingredient: string; recipeSlug?: string; recipeTitle?: string } | null>(null);
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const [theme, setTheme] = useState<ThemeId>('atelier');
-  const [soundOn, setSoundOn] = useState<boolean>(true);
+  const [soundOn, setSoundOn] = useState(sound.enabled);
 
   const [cmdOpen, setCmdOpen] = useState<boolean>(initialRoute.route.modal === 'search');
   const [videoModalOpen, setVideoModalOpen] = useState<boolean>(initialRoute.route.modal === 'add');
@@ -1281,7 +1281,7 @@ export const App: React.FC = () => {
         soundOn={soundOn}
         onToggleSound={() => {
           const next = !soundOn;
-          sound.enabled = next;
+          sound.setEnabled(next);
           setSoundOn(next);
           showToast(next ? 'Sound & vibration on' : 'Sound & vibration off');
           if (next) sound.stepDone(2);

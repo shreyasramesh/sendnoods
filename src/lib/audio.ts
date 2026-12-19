@@ -1,5 +1,7 @@
 import { nativeHaptic, type HapticKind } from './native';
 
+const SOUND_KEY = 'send-noods-sound';
+
 /**
  * Warm Acoustic Culinary Foley & Tactile Confirmation Engine (Web Audio API).
  *
@@ -14,11 +16,73 @@ class CulinaryAudioEngine {
   private timerClipBuf: AudioBuffer | null = null;
   private timerClipLoading: Promise<AudioBuffer | null> | null = null;
   private activeTimerSrc: AudioBufferSourceNode | null = null;
+  private pageClip: Promise<AudioBuffer | null> | null = null;
+  private pageVoice: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private pageRequest = 0;
   public enabled = true;
   /** Phones (coarse pointer) get a louder, brighter mix — tiny speakers can't reproduce the low "wood" body */
   private readonly phone =
     typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
   private unlocked = false;
+
+  constructor() {
+    try { this.enabled = localStorage.getItem(SOUND_KEY) !== 'off'; } catch { /* Session only */ }
+  }
+
+  setEnabled(enabled: boolean) {
+    this.enabled = enabled;
+    if (!enabled) this.stopPageTurn();
+    try { localStorage.setItem(SOUND_KEY, enabled ? 'on' : 'off'); } catch { /* Session only */ }
+  }
+
+  // Decode ahead of the first gesture without starting a live audio context.
+  preparePageTurn() {
+    this.pageClip ??= fetch('/assets/audio/page-turn.wav')
+      .then(async res => {
+        if (!res.ok) throw new Error('Page audio unavailable');
+        const bytes = await res.arrayBuffer();
+        const decoder = this.ctx ?? new OfflineAudioContext(1, 1, 24000);
+        return decoder.decodeAudioData(bytes);
+      })
+      .catch(() => {
+        this.pageClip = null;
+        return null;
+      });
+    return this.pageClip;
+  }
+
+  stopPageTurn() {
+    this.pageRequest++;
+    if (!this.ctx || !this.pageVoice) return;
+    const { source, gain } = this.pageVoice;
+    const t = this.ctx.currentTime;
+    gain.gain.setTargetAtTime(0, t, .004);
+    source.stop(t + .02);
+    this.pageVoice = null;
+  }
+
+  async pageTurn(single: boolean) {
+    if (!this.enabled) return;
+    this.unlock();
+    if (!this.ctx || !this.bus) return;
+    this.stopPageTurn();
+    const request = this.pageRequest;
+    const started = performance.now();
+    const clip = await this.preparePageTurn();
+    if (!clip || request !== this.pageRequest || performance.now() - started > 200) return;
+
+    const source = this.ctx.createBufferSource();
+    source.buffer = clip;
+    source.playbackRate.value = (single ? 1.2 : 1) * (.97 + Math.random() * .06);
+    const gain = this.ctx.createGain();
+    gain.gain.value = this.phone ? .46 : .88;
+    source.connect(gain).connect(this.bus);
+    source.onended = () => {
+      if (this.pageVoice?.source === source) this.pageVoice = null;
+    };
+    this.pageVoice = { source, gain };
+    source.start();
+  }
 
   /**
    * Mobile browsers only allow audio after a user gesture, and an AudioContext created or resumed

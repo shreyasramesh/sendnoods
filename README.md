@@ -4,6 +4,7 @@ Send Noods opens as an illustrated cookbook at `/`. The book and interactive rec
 
 - Open a spread at `/book/:slug` or its card at `/recipe/:slug`. The Book and Cards switch keeps the selected recipe.
 - Drag a page to preview the next spread, release to turn, or pull back to cancel. The arrow keys also turn pages. Below 640 CSS pixels the book shows one page at a time. Each page scrolls independently for longer recipes.
+- Page turns use a trimmed, volume-adjusted recording of [Page Turn (1) by OwlStorm](https://freesound.org/people/OwlStorm/sounds/151220/) (CC0). Use **Menu → Sound** to mute sound and vibration on this device.
 - Find a dish in the recipe index, save it in this browser with the heart ribbon, or open the card library at `/library`. The weekly menu lives at `/home`.
 - The book uses original WebP artwork in `src/assets/book/`. To illustrate a new recipe, add a file named for its slug and rebuild. Until then, a drawing matching a preparation step appears. Method and ingredient drawings are shared between recipes.
 

@@ -98,3 +98,49 @@ test('reduced motion skips the turn in both layouts', async ({ page }) => {
   }
   await expect(page.locator('.paper-right')).toHaveCount(1);
 });
+
+test('only committed page turns play audio and the Sound switch survives reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Observe actual decoded sources without replacing browser audio playback.
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer && Math.abs(this.buffer.duration - .49) < .01) {
+        const root = document.documentElement;
+        root.dataset.pageTurns = String(Number(root.dataset.pageTurns ?? 0) + 1);
+      }
+      return start.apply(this, args);
+    };
+  });
+  const turns = () => page.evaluate(() => Number(document.documentElement.dataset.pageTurns ?? 0));
+  const setSound = async (enabled: boolean) => {
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    const toggle = page.getByRole('button', { name: 'Sound', exact: true });
+    await expect(toggle).toHaveAttribute('aria-pressed', String(!enabled));
+    await toggle.click();
+    await page.getByRole('button', { name: 'Close menu' }).click();
+  };
+  await open(page);
+  const finger = await touch(page);
+  await finger('touchStart', 680);
+  await finger('touchMove', 510);
+  await expect(page.locator('.spread')).toHaveCount(2);
+  await finger('touchCancel');
+  await expect(page.locator('.spread')).toHaveCount(1);
+  expect(await turns()).toBe(0);
+  await finger('touchStart', 680);
+  await finger('touchMove', 390);
+  await finger('touchEnd');
+  await expect.poll(turns).toBe(1);
+  await expect(page.locator('.spread')).toHaveCount(1);
+  await setSound(false);
+  await page.reload();
+  await expect(page.locator('.spread')).toHaveCount(1);
+  await page.keyboard.press('ArrowLeft');
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('.spread')).toHaveCount(1);
+  expect(await turns()).toBe(0);
+  await setSound(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Method', exact: true }).tap();
+  await expect.poll(turns).toBe(1);
+});

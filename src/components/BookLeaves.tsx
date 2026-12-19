@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type TouchEvent } from 'react';
 import { cubicBezier } from 'motion';
+import { sound } from '../lib/audio';
 import type { Recipe } from '../types/recipe';
 import { RecipePage } from './RecipePages';
 
@@ -78,6 +79,7 @@ export function BookLeaves({ page, single, reduced, direction, adjacent, onFlip 
   const animations = useRef<Animation[]>([]);
   const [shown, setShown] = useState(page);
   const [turn, setTurn] = useState<Turn | null>(null);
+  const lastAudiblePage = useRef(keyOf(page));
 
   // Keep each spread mounted under its original key, including its scroll
   // position. During rapid navigation the latest requested page wins.
@@ -85,6 +87,16 @@ export function BookLeaves({ page, single, reduced, direction, adjacent, onFlip 
     if (reduced || keyOf(shown) === keyOf(page)) setShown(page);
     else setTurn({ to: page, dir: direction ?? (page.number < shown.number ? -1 : 1) });
   }
+
+  // The preview under a finger is silent until release. Follow the visible
+  // sheet during queued turns, and the selection when motion is reduced.
+  useLayoutEffect(() => {
+    if (swipe.current?.drag) return;
+    const target = turn && keyOf(page) !== keyOf(shown) ? turn.to : page;
+    if (lastAudiblePage.current === keyOf(target)) return;
+    lastAudiblePage.current = keyOf(target);
+    void sound.pageTurn(single);
+  }, [page, shown, turn, single]);
 
   useLayoutEffect(() => {
     if (!turn) return;
