@@ -1,8 +1,15 @@
-# yeschef
+# Send Noods
 
-YesChef is a card-first cooking app. The recipe card is the whole interface: an ingredient column on the left, action cells on the right, one track per recipe component, and a merge where the components join. There are no recipe text pages and no step lists. The card replaces both.
+Send Noods opens as an illustrated cookbook at `/`. The book and interactive recipe cards read the same built-in and cloud recipes.
 
-## Contents
+- Open a spread at `/book/:slug` or its card at `/recipe/:slug`. The Book and Cards switch keeps the selected recipe.
+- Swipe or use the arrow keys to turn pages. Below 640 CSS pixels the book shows one page at a time. Each page scrolls independently for longer recipes.
+- Find a dish in the recipe index, save it in this browser with the heart ribbon, or open the card library at `/library`. The weekly menu lives at `/home`.
+- The book uses original WebP artwork in `src/assets/book/`. To illustrate a new recipe, add a file named for its slug and rebuild. Until then, a drawing matching a preparation step appears. Method and ingredient drawings are shared between recipes.
+
+Run `npm ci` and `npm run dev` for local development or `npm run build` to type-check and build for Vercel.
+
+## Original card project
 
 - `docs/card-first-app-design.md` — the full app design, built on the one card idea: Today, Library, and Plan tabs; shopping as a merged card; what the app deliberately leaves out; the pilot scope.
 - `docs/cook-mode-spec-section-21.md` — Section 21 of the App Build Spec: cells and selection, tracks and the merge, animations, timers, state, and the data source.

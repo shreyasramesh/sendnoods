@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Check, ChevronLeft, ChevronRight, RefreshCw, ShoppingBasket } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, RefreshCw, ShoppingBasket } from 'lucide-react';
 import type { Recipe } from '../types/recipe';
 import { DishImage } from './DishImage';
 import { enrichRecipe } from '../lib/planner';
@@ -16,6 +16,7 @@ interface AirbnbRecipeCardProps {
   onSwap?: (e: React.MouseEvent) => void;
   inCart?: boolean;
   onToggleCart?: () => void;
+  onRead?: () => void;
   compactWidth?: boolean;
 }
 
@@ -28,6 +29,7 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
   onSwap,
   inCart,
   onToggleCart,
+  onRead,
   compactWidth = true,
 }) => {
   const enriched = enrichRecipe(recipe);
@@ -139,22 +141,36 @@ export const AirbnbRecipeCard: React.FC<AirbnbRecipeCardProps> = ({
         )}
       </div>
 
-      {/* Clean Editorial Metadata below photo: Title + Time & Difficulty */}
-      <div className="mt-2.5 space-y-0.5 px-0.5">
-        <h3
-          className="m-0 line-clamp-2 text-[14px] leading-[1.28] font-semibold tracking-[-0.012em]"
-          style={{ color: 'var(--ink)' }}
-        >
-          {recipe.title}
-        </h3>
-        <div
-          className="flex items-center gap-1 text-[12.5px] leading-[1.3]"
-          style={{ color: 'var(--ink-2)' }}
-        >
-          <span className="truncate">
-            {subtitle ?? [fmtDuration(enriched.timeMinutes), enriched.difficulty].filter(Boolean).join(' · ')}
-          </span>
+      <div className="mt-2.5 flex items-start gap-1 px-0.5">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <h3
+            className="font-display m-0 line-clamp-2 text-[16px] leading-[1.28] font-semibold tracking-[-0.012em]"
+            style={{ color: 'var(--ink)' }}
+          >
+            {recipe.title}
+          </h3>
+          <div
+            className="flex items-center gap-1 text-[12.5px] leading-[1.3]"
+            style={{ color: 'var(--ink-2)' }}
+          >
+            <span className="truncate">
+              {subtitle ?? [fmtDuration(enriched.timeMinutes), enriched.difficulty].filter(Boolean).join(' · ')}
+            </span>
+          </div>
         </div>
+        {onRead && (
+          <a className="read-in-book" href={paths.book(recipe.slug)} title="Open in book"
+             aria-label={'Read ' + recipe.title + ' in book'}
+             onAuxClick={e => e.stopPropagation()}
+             onClick={e => {
+               e.stopPropagation();
+               if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+               e.preventDefault();
+               onRead();
+             }}>
+            <BookOpen size={18} />
+          </a>
+        )}
       </div>
     </motion.article>
   );
@@ -170,6 +186,7 @@ interface AirbnbRecipeShelfProps {
     onSwap?: () => void;
   }>;
   onOpenRecipe: (slug: string) => void;
+  onReadRecipe?: (slug: string) => void;
   onSeeAll?: () => void;
   cartSlugs?: Set<string>;
   onToggleCart?: (slug: string) => void;
@@ -179,6 +196,7 @@ export const AirbnbRecipeShelf: React.FC<AirbnbRecipeShelfProps> = ({
   title,
   items,
   onOpenRecipe,
+  onReadRecipe,
   onSeeAll,
   cartSlugs,
   onToggleCart,
@@ -293,6 +311,7 @@ export const AirbnbRecipeShelf: React.FC<AirbnbRecipeShelfProps> = ({
               badge={item.badge}
               subtitle={item.subtitle}
               onOpen={() => onOpenRecipe(item.recipe.slug)}
+              onRead={onReadRecipe ? () => onReadRecipe(item.recipe.slug) : undefined}
               inCart={cartSlugs?.has(item.recipe.slug)}
               onToggleCart={onToggleCart ? () => onToggleCart(item.recipe.slug) : undefined}
               onSwap={

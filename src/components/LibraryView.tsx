@@ -24,6 +24,7 @@ interface LibraryViewProps {
   notionSyncing?: boolean;
   progressMap: Record<string, RecipeProgress>;
   onOpenRecipe: (slug: string) => void;
+  onReadRecipe: (slug: string) => void;
   inKitchen?: (key: string) => boolean;
 }
 
@@ -40,6 +41,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   recentlyAdded = [],
   notionSyncing,
   onOpenRecipe,
+  onReadRecipe,
   inKitchen,
 }) => {
   const [localQuery, setLocalQuery] = useState('');
@@ -121,7 +123,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   return (
     <PageFrame>
       <PageHeader
-        title={selectedCollection === 'All' ? 'Library' : selectedCollection}
+        title={selectedCollection === 'All' ? 'Recipe cards' : selectedCollection}
         subtitle={
           pantryOnlySort
             ? `Ranked by highest pantry usage across ${filtered.length} recipes`
@@ -243,6 +245,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               title="Recently added"
               items={recentlyAdded.map(r => ({ key: r.slug, recipe: r }))}
               onOpenRecipe={onOpenRecipe}
+              onReadRecipe={onReadRecipe}
               cartSlugs={cartSlugs}
               onToggleCart={onToggleCart}
             />
@@ -253,6 +256,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               title={g.name}
               items={g.items.map(r => ({ key: r.slug, recipe: r }))}
               onOpenRecipe={onOpenRecipe}
+              onReadRecipe={onReadRecipe}
               onSeeAll={() => onSelectCollection(g.name)}
               cartSlugs={cartSlugs}
               onToggleCart={onToggleCart}
@@ -283,8 +287,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                       className="space-y-1"
                     >
                       <AirbnbRecipeCard
+                        compactWidth={false}
                         recipe={r}
                         onOpen={() => onOpenRecipe(r.slug)}
+                        onRead={() => onReadRecipe(r.slug)}
                         inCart={cartSlugs?.has(r.slug)}
                         onToggleCart={onToggleCart ? () => onToggleCart(r.slug) : undefined}
                       />

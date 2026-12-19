@@ -5,7 +5,9 @@ import type { AppView, CardMode } from '../types/recipe';
  * URL routing for YessChef (no router dependency — plain History API).
  *
  * Canonical routes
- *   /                              Home (this week's plan)
+ *   /                              Illustrated cookbook
+ *   /book/:slug                    A recipe spread
+ *   /home                          This week's plan
  *   /week/:weekNumber              Home for an ISO week of the current year (e.g. /week/50)
  *   /library                       Recipe library (all)
  *   /library/:collection           Library filtered to a collection (slugified, e.g. /library/north-indian)
@@ -21,7 +23,7 @@ import type { AppView, CardMode } from '../types/recipe';
  *   ?modal=add                     Add recipe from video
  *
  * Aliases (redirect to the canonical route)
- *   /home, /today               -> /
+ *   /today                      -> /home
  *   /recipes, /browse           -> /library
  *   /collection/:c, /c/:c       -> /library/:c
  *   /cook/:slug, /r/:slug       -> /recipe/:slug
@@ -36,12 +38,13 @@ import type { AppView, CardMode } from '../types/recipe';
  */
 
 export type RouteModal = 'search' | 'add' | null;
+export const FIRST_RECIPE = 'peanut-noodles-with-crunchy-veg';
 
 export interface Route {
   view: AppView;
   /** Collection slug (library only); null = All */
   collection: string | null;
-  /** Recipe slug (cook view only) */
+  /** Recipe slug (cook or book view) */
   slug: string | null;
   /** Cook/Shop mode for a recipe */
   mode: CardMode;
@@ -146,7 +149,10 @@ export function parseRoute(pathname: string, search = ''): { route: Route; notFo
   const [a, b, c] = parts.map(p => p.toLowerCase());
   const raw = parts; // keep original case for recipe slugs
 
-  if (parts.length === 0 || a === 'home' || a === 'today') return { route: base, notFound: false };
+  if (parts.length === 0 || a === 'book') {
+    return { route: { ...base, view: 'book', slug: raw[1] || FIRST_RECIPE }, notFound: false };
+  }
+  if (a === 'home' || a === 'today') return { route: base, notFound: false };
 
   switch (a) {
     case 'week': {
@@ -218,8 +224,11 @@ export function buildPath(r: Partial<Route>): string {
   const params = new URLSearchParams();
 
   switch (route.view) {
+    case 'book':
+      path = route.slug && route.slug !== FIRST_RECIPE ? '/book/' + encodeURIComponent(route.slug) : '/';
+      break;
     case 'home':
-      path = route.week ? `/week/${getIsoWeekForOffset(route.week)}` : '/';
+      path = route.week ? `/week/${getIsoWeekForOffset(route.week)}` : '/home';
       break;
     case 'library':
       path = route.collection ? `/library/${encodeURIComponent(route.collection)}` : '/library';
@@ -251,6 +260,7 @@ export function buildPath(r: Partial<Route>): string {
 
 /** Convenience builders for links. */
 export const paths = {
+  book: (slug: string) => buildPath({ view: 'book', slug }),
   home: (week = 0) => buildPath({ view: 'home', week }),
   library: (collectionName?: string | null, q = '') =>
     buildPath({ view: 'library', collection: collectionName && collectionName !== 'All' ? slugify(collectionName) : null, q }),

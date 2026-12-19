@@ -16,6 +16,7 @@ import type { Recipe } from '../types/recipe';
 import type { DayKey, MealSlot, MealSlotType, PlanSettings, SlotStatus, WeekPlan } from '../lib/planner';
 import { enrichRecipe, getNextOfficeDay, getWeekDateLabel } from '../lib/planner';
 import { fmtDuration } from '../lib/scaling';
+import { dishArt } from '../lib/cookbook';
 import { DishImage } from './DishImage';
 import { AirbnbCategoryBar, collectionToIcon3D } from './AirbnbIcons3D';
 import { Button, PageHeader } from './ui';
@@ -80,6 +81,7 @@ interface HomeViewProps {
   onSetSlotStatus: (day: DayKey, slot: MealSlotType, status: SlotStatus) => void;
   onUpdateNotes: (notes: string) => void;
   onOpenRecipe: (slug: string) => void;
+  onReadRecipe: (slug: string) => void;
   onJumpToCollection: (col: string) => void;
   onGoGrocery: () => void;
   onOpenSwipe?: () => void;
@@ -148,6 +150,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onSwapSlot,
   onSetSlotStatus,
   onOpenRecipe,
+  onReadRecipe,
   onJumpToCollection,
   onGoGrocery,
   onOpenSwipe,
@@ -311,13 +314,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
               suppressClickRef.current = false;
               return;
             }
-            if (recipe) onOpenRecipe(recipe.slug);
+            if (recipe) onReadRecipe(recipe.slug);
             else setSwapTarget({ day, slotType });
           }}
           onKeyDown={e => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              if (recipe) onOpenRecipe(recipe.slug);
+              if (recipe) onReadRecipe(recipe.slug);
               else setSwapTarget({ day, slotType });
             }
           }}
@@ -331,10 +334,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Recipe Photo (or quiet empty slot square) */}
           {recipe ? (
             <div
-              className="relative h-[66px] w-[66px] shrink-0 overflow-hidden rounded-[16px] shadow-sm transition-transform group-hover:scale-[1.03] md:h-[72px] md:w-[72px] lg:h-[84px] lg:w-[84px]"
-              style={{ background: 'var(--surface-muted)' }}
+              className="weekly-dish relative h-[76px] w-[76px] shrink-0 overflow-hidden transition-transform group-hover:scale-[1.03] md:h-[78px] md:w-[78px] lg:h-[98px] lg:w-[98px]"
             >
-              <DishImage recipe={recipe} />
+              <img src={dishArt(recipe)} alt="" className="h-full w-full object-contain" />
               {isCooked && (
                 <span
                   className="absolute inset-0 grid place-items-center"
@@ -388,7 +390,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
 
             <div
-              className="m-0 block truncate text-left text-[17px] leading-[1.2] font-extrabold tracking-[-0.02em] group-hover:underline sm:text-[19px]"
+              className="font-display m-0 block truncate text-left text-[17px] leading-[1.2] font-extrabold tracking-[-0.02em] group-hover:underline sm:text-[19px]"
               style={{
                 color: !label ? 'var(--ink-3)' : isCooked ? 'var(--ink-3)' : 'var(--ink)',
                 textDecoration: isCooked ? 'line-through' : 'none',
@@ -415,7 +417,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   )}
                 </div>
               ) : isBuyOutside ? (
-                <span className="text-[12.5px] font-medium" style={{ color: '#C2592B' }}>
+                <span className="text-[12.5px] font-medium" style={{ color: 'var(--accent)' }}>
                   Takeout / Eating out · no groceries needed
                 </span>
               ) : (
@@ -513,7 +515,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* === SECTION 1: WEEKLY MEAL PLAN (MORNING · LUNCH · DINNER) === */}
       <section className="space-y-5">
         <PageHeader
-          title={plan.weekOffset === 0 ? 'This week' : plan.weekOffset === 1 ? 'Next week' : getWeekDateLabel(plan.weekOffset)}
+          title="Weekly menu"
           subtitle={
             <span>
               {getWeekDateLabel(plan.weekOffset)}
@@ -524,7 +526,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <>
               {onOpenSwipe && (
                 <Button onClick={onOpenSwipe} title="Sunday Couple Swipe — swipe Lunch & Dinner cards together">
-                  <Heart className="h-4 w-4" style={{ color: '#FF2E88' }} />
+                  <Heart className="h-4 w-4" style={{ color: 'var(--accent)' }} />
                   Couple Swipe
                 </Button>
               )}
@@ -648,6 +650,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   slotIndex={idx}
                   compactWidth={false}
                   onOpen={() => onOpenRecipe(r.slug)}
+                  onRead={() => onReadRecipe(r.slug)}
                   inCart={cartSlugs?.has(r.slug)}
                   onToggleCart={onToggleCart ? () => onToggleCart(r.slug) : undefined}
                 />
@@ -662,6 +665,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 title={shelf.collection}
                 items={shelf.items.map(r => ({ key: r.slug, recipe: r }))}
                 onOpenRecipe={onOpenRecipe}
+                onReadRecipe={onReadRecipe}
                 onSeeAll={() => onJumpToCollection(shelf.collection)}
                 cartSlugs={cartSlugs}
                 onToggleCart={onToggleCart}

@@ -24,11 +24,12 @@ import { parseBaseServings } from './lib/scaling';
 import { DayKey, DAYS, DEFAULT_PLAN_SETTINGS, enrichRecipe, generateWeekPlan, getNextOfficeDay, isMainCourseMeal, MealSlotType, pickComplementaryDish, PlanSettings, SlotStatus, WeekPlan } from './lib/planner';
 import { computeStreakStats, dateKeyForWeekDay, toDateKey } from './lib/streaks';
 import { aisleOf, buildCartGroceries, buildCatalog, canonicalName, DEFAULT_STOCKED, displayName, STORE_BY_ID, type Aisle, type GroceryStore } from './lib/ingredients';
-import { buildPath, currentUrl, findCollectionBySlug, getIsoWeekForOffset, parseRoute, slugify } from './lib/routes';
+import { FIRST_RECIPE, buildPath, currentUrl, findCollectionBySlug, getIsoWeekForOffset, parseRoute, slugify } from './lib/routes';
 import { YFL_CHANNEL, YFL_VIDEOS } from './data/yflVideos';
 import type { Route } from './lib/routes';
 import { classifyAction } from './components/Icons';
-import { Sidebar } from './components/Sidebar';
+import { AppHeader } from './components/AppHeader';
+import { Cookbook } from './components/Cookbook';
 import { HomeView } from './components/HomeView';
 import { LibraryView } from './components/LibraryView';
 import { RecipeCard } from './components/RecipeCard';
@@ -60,8 +61,8 @@ const PERSISTED_STATE = (() => {
 })();
 const THEMES: ThemeId[] = ['atelier', 'hearth'];
 const THEME_COLORS: Record<ThemeId, string> = {
-  atelier: '#FFFFFF',
-  hearth: '#0F0F10',
+  atelier: '#bfdbea',
+  hearth: '#1b3243',
 };
 
 function spawnDopamineBurst(clientX: number, clientY: number, ptsText: string | null) {
@@ -107,9 +108,9 @@ export const App: React.FC = () => {
   // Initial state comes from the URL so deep links (/recipe/:slug, /library/:collection, …) work on first paint
   const [initialRoute] = useState(() => parseRoute(window.location.pathname, window.location.search));
   const [view, setView] = useState<AppView>(initialRoute.route.view);
-  const [returnView, setReturnView] = useState<AppView>('home');
+  const [returnView, setReturnView] = useState<AppView>('library');
   const [selectedCollection, setSelectedCollection] = useState<string>('All');
-  const [activeSlug, setActiveSlug] = useState<string>(initialRoute.route.slug ?? 'maharashtrian-baingan');
+  const [activeSlug, setActiveSlug] = useState<string>(initialRoute.route.slug ?? FIRST_RECIPE);
   const [libraryQuery, setLibraryQuery] = useState<string>(initialRoute.route.q);
   const [swipeId, setSwipeId] = useState<string | null>(initialRoute.route.swipeId);
   const [swipePartner, setSwipePartner] = useState<'a' | 'b' | null>(initialRoute.route.partner);
@@ -118,7 +119,7 @@ export const App: React.FC = () => {
   const pendingCollectionRef = useRef<string | null>(initialRoute.route.collection);
   /** Cook/Shop mode from the URL waiting for the recipe to load */
   const pendingModeRef = useRef<{ slug: string; mode: CardMode } | null>(
-    initialRoute.route.slug ? { slug: initialRoute.route.slug, mode: initialRoute.route.mode } : null
+    initialRoute.route.view === 'cook' && initialRoute.route.slug ? { slug: initialRoute.route.slug, mode: initialRoute.route.mode } : null
   );
   const [progressMap, setProgressMap] = useState<Record<string, RecipeProgress>>({});
   // Ratings/likes were removed from the UI; the planner still accepts a ratings map
@@ -182,7 +183,7 @@ export const App: React.FC = () => {
   const [timers, setTimers] = useState<ActiveTimer[]>([]);
   const [theme, setTheme] = useState<ThemeId>('atelier');
   const [soundOn, setSoundOn] = useState<boolean>(true);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+
   const [cmdOpen, setCmdOpen] = useState<boolean>(initialRoute.route.modal === 'search');
   const [videoModalOpen, setVideoModalOpen] = useState<boolean>(initialRoute.route.modal === 'add');
   const [toast, setToast] = useState<string | null>(null);
@@ -657,9 +658,14 @@ export const App: React.FC = () => {
     };
   }, [view, hasRunningTimer]);
 
-  // Android hardware / gesture Back button: close modals -> exit cook -> return Home -> exit app
+  // Close dialogs first, then return to the cookbook before leaving the app.
   useEffect(() => {
     return installAndroidBackHandler(() => {
+      const dialog = document.querySelector<HTMLDialogElement>('dialog[open]');
+      if (dialog) {
+        dialog.close();
+        return true;
+      }
       if (subTarget) {
         setSubTarget(null);
         return true;
@@ -676,23 +682,13 @@ export const App: React.FC = () => {
         setView(returnView);
         return true;
       }
-      if (view !== 'home') {
-        setView('home');
+      if (view !== 'book') {
+        setView('book');
         return true;
       }
       return false;
     });
   }, [subTarget, cmdOpen, videoModalOpen, view, returnView]);
-
-  const countsByCollection = useMemo(() => {
-    const counts: Record<string, number> = {};
-    allRecipes.forEach(r => {
-      r.collections.forEach(c => {
-        counts[c] = (counts[c] || 0) + 1;
-      });
-    });
-    return counts;
-  }, [allRecipes]);
 
   const getProgress = useCallback(
     (r: Recipe): RecipeProgress => {
@@ -898,8 +894,6 @@ export const App: React.FC = () => {
     },
     [weekOffset, currentPlan]
   );
-
-  const streakStats = useMemo(() => computeStreakStats(cookedLog), [cookedLog]);
 
   const logCookedDish = useCallback(
     (dateKey: string, recipe: Recipe, silent = false) => {
@@ -1130,6 +1124,7 @@ export const App: React.FC = () => {
       setCmdOpen(route.modal === 'search');
       setVideoModalOpen(route.modal === 'add');
       if (route.view === 'home') setWeekOffset(route.week);
+      if (route.view !== 'library') pendingCollectionRef.current = null;
       if (route.view === 'library') {
         setLibraryQuery(route.q);
         if (!route.collection) {
@@ -1145,6 +1140,8 @@ export const App: React.FC = () => {
           }
         }
       }
+      pendingModeRef.current = null;
+      if (route.view === 'book' && route.slug) setActiveSlug(route.slug);
       if (route.view === 'cook' && route.slug) {
         setActiveSlug(route.slug);
         pendingModeRef.current = { slug: route.slug, mode: route.mode };
@@ -1187,7 +1184,7 @@ export const App: React.FC = () => {
   }, [allCollections, recipesLoaded, cloudReady, showToast]);
 
   // Recipe from the URL that doesn't exist
-  const activeSlugMissing = view === 'cook' && !bySlug[activeSlug];
+  const activeSlugMissing = (view === 'cook' || view === 'book') && !bySlug[activeSlug];
   useEffect(() => {
     if (activeSlugMissing && recipesLoaded && cloudReady) {
       pendingModeRef.current = null;
@@ -1238,6 +1235,7 @@ export const App: React.FC = () => {
   // Page titles
   useEffect(() => {
     const titles: Record<AppView, string> = {
+      book: bySlug[activeSlug]?.title ?? 'Illustrated book',
       home: weekOffset ? `Week ${getIsoWeekForOffset(weekOffset)}` : 'This week',
       library: selectedCollection === 'All' ? 'Library' : selectedCollection,
       cook: bySlug[activeSlug]?.title ?? 'Recipe',
@@ -1252,20 +1250,28 @@ export const App: React.FC = () => {
   // Changes when the user moves to a different page (not on in-page filtering), drives the page transition
   const pageKey = view === 'cook' ? `cook-${activeSlug}` : view;
 
+  function openBook(slug: string) {
+    setActiveSlug(slug);
+    navigate('book');
+  }
+
+  function navigate(next: AppView) {
+    if (next === 'cook') {
+      openRecipe(activeSlug);
+      return;
+    }
+    setView(next);
+    window.scrollTo(0, 0);
+  }
+
   return (
-    <div className="min-h-dvh lg:flex">
-      <Sidebar
+    <div className={view === 'book' ? 'app-shell book-mode' : 'app-shell'}>
+      <a className="skip-link" href="#main">Skip to content</a>
+      <AppHeader
         view={view}
-        onViewChange={setView}
-        collections={allCollections}
-        countsByCollection={countsByCollection}
-        selectedCollection={selectedCollection}
-        onSelectCollection={setSelectedCollection}
-        totalCount={allRecipes.length}
+        slug={activeSlug}
+        onNavigate={navigate}
         groceryRemaining={groceryRemaining}
-        currentStreak={streakStats.currentStreak}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(c => !c)}
         soundOn={soundOn}
         onToggleSound={() => {
           const next = !soundOn;
@@ -1280,12 +1286,24 @@ export const App: React.FC = () => {
           setTheme(next);
           showToast(`Theme: ${next === 'atelier' ? 'Light' : 'Dark'}`);
         }}
-        onOpenCmd={() => setCmdOpen(true)}
-        onOpenAddVideo={() => setVideoModalOpen(true)}
-        hrefForView={v => (v === 'cook' ? buildPath({ view: 'cook', slug: activeSlug }) : buildPath({ view: v }))}
+        onSearch={() => setCmdOpen(true)}
+        onAdd={() => setVideoModalOpen(true)}
       />
 
-      <main className={`relative min-w-0 flex-1 ${view === 'cook' ? 'px-2.5 pt-3 md:px-5 md:pt-4 lg:px-8 lg:pt-8' : 'px-3.5 pt-4 md:px-6 md:pt-5 lg:px-8 lg:pt-8'}`}>
+      {view === 'book' ? (
+        <main id="main" className="book-main">
+          {bySlug[activeSlug] ? (
+            <Cookbook
+              recipe={bySlug[activeSlug]}
+              recipes={allRecipes}
+              onSelect={setActiveSlug}
+              onOpenLibrary={() => navigate('library')}
+              disabled={cmdOpen || videoModalOpen || Boolean(subTarget)}
+            />
+          ) : <p role="status" className="book-loading">Opening cookbook…</p>}
+        </main>
+      ) : (
+      <main id="main" data-view={view} className={`relative min-w-0 flex-1 ${view === 'cook' ? 'px-2.5 pt-3 md:px-5 md:pt-4 lg:px-8 lg:pt-8' : 'px-3.5 pt-4 md:px-6 md:pt-5 lg:px-8 lg:pt-8'}`}>
         <div key={`page-${pageKey}`} className="ai-page-enter mx-auto max-w-[1200px]">
           <AnimatePresence mode="wait">
             {view === 'home' && (
@@ -1304,6 +1322,7 @@ export const App: React.FC = () => {
                 onToggleLock={handleToggleLock}
                 onSetSlotStatus={handleSetSlotStatus}
                 onOpenRecipe={openRecipe}
+                onReadRecipe={openBook}
                 onJumpToCollection={col => {
                   setSelectedCollection(col);
                   setView('library');
@@ -1332,6 +1351,7 @@ export const App: React.FC = () => {
                 recentlyAdded={[...customRecipes]
                   .map(r => (titleOverrides[r.slug] ? { ...r, title: titleOverrides[r.slug] } : r))
                   .sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')))}
+                onReadRecipe={openBook}
                 onQueryChange={setLibraryQuery}
                 progressMap={progressMap}
                 onOpenRecipe={openRecipe}
@@ -1359,7 +1379,7 @@ export const App: React.FC = () => {
                       : 'Back to Library'
                     : returnView === 'grocery'
                       ? 'Back to Groceries'
-                      : 'Back to Home'
+                      : returnView === 'book' ? 'Back to book' : returnView === 'kitchen' ? 'Back to pantry' : 'Back to weekly menu'
                 }
                 onModeChange={mode => updateProgress(activeRecipe, p => ({ ...p, mode }))}
                 onServingsChange={nextServ => {
@@ -1614,12 +1634,13 @@ export const App: React.FC = () => {
           </AnimatePresence>
         </div>
       </main>
+      )}
 
       <CommandPalette
         open={cmdOpen}
         onClose={() => setCmdOpen(false)}
         recipes={allRecipes}
-        onSelect={openRecipe}
+        onSelect={view === 'book' ? setActiveSlug : openRecipe}
         inKitchen={inKitchen}
       />
 
